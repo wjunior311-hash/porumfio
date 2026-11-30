@@ -395,3 +395,44 @@ details.prontos summary { cursor: pointer; font-family: var(--label); letter-spa
 .arma-marcada { margin: 0 0 12px; }
 .arma-marcada .lbl { display: block; margin-bottom: 4px; }
 .arma-marcada .dmg { margin-top: 8px; }
+
+/* bonecos de pé no mapa: pés no ponto da peça, tamanho real, contorno no lugar da moldura */
+.mp-tok.mp-bon { width: auto; aspect-ratio: auto; transform: translate(-50%, -100%); border: 0; border-radius: 0; background: none !important; box-shadow: none !important; outline: 0; overflow: visible; animation: none; --c: rgba(215,211,200,.9); --o: 1px; }
+.mp-tok.mp-bon::after { content: none !important; }
+.mp-tok.mp-bon::before { content: ""; position: absolute; left: 10%; right: 10%; bottom: -4px; height: 8px; border-radius: 50%; background: radial-gradient(rgba(0,0,0,.65), rgba(0,0,0,0) 70%); pointer-events: none; }
+.mp-tok.mp-bon img { position: relative; left: auto; top: auto; display: block; width: auto; height: 100%; max-width: none; border-radius: 0; object-fit: contain; transform-origin: 50% 100%; pointer-events: auto;
+  -webkit-mask-image: none !important; mask-image: none !important;
+  filter: drop-shadow(var(--o) 0 0 var(--c)) drop-shadow(calc(var(--o) * -1) 0 0 var(--c)) drop-shadow(0 var(--o) 0 var(--c)) drop-shadow(0 calc(var(--o) * -1) 0 var(--c)) drop-shadow(0 3px 5px rgba(0,0,0,.7)) !important;
+  animation: bon-resp 3.6s ease-in-out infinite; animation-delay: var(--ph); }
+.mp-tok.mp-bon .nm { top: 100%; margin-top: 6px; }
+.mp-tok.mp-bon.k-assombro, .mp-tok.mp-bon.ef-rasg { --c: rgba(182,74,43,.95); }
+.mp-tok.mp-bon.k-assombro .nm { top: 100%; }
+.mp-tok.mp-bon.meu { --c: rgba(224,122,82,1); --o: 2px; }
+.mp-tok.mp-bon.sel { --c: #f2ede4; --o: 2px; z-index: 5; }
+.mp-tok.mp-bon.k-assombro.sel { --c: #ff9a62; }
+.mp-tok.mp-bon.oculto { opacity: .55; }
+.mp-tok.mp-bon.oculto::before { content: ""; }
+.mp-tok.mp-bon.ferido img, .mp-tok.mp-bon.est-ferido img { --c: rgba(220,60,40,1); animation: bon-resp 3.6s ease-in-out infinite, bon-ferido 1.6s ease-in-out infinite; }
+.mp-tok.mp-bon.est-caido img { filter: grayscale(1) brightness(.6) !important; rotate: -80deg; transform-origin: 50% 90%; animation: none; }
+.mp-tok.mp-bon.est-panico img { animation: bon-resp 3.6s ease-in-out infinite, est-treme .18s linear infinite; }
+/* cada tipo com seu jeito */
+.mp-tok.mp-bon.ef-gente img, .mp-tok.mp-bon.ef-vara img { animation: bon-resp 3.6s ease-in-out infinite, bon-pano 5s ease-in-out infinite; animation-delay: var(--ph); }
+.mp-tok.mp-bon.ef-fare img { animation: bon-resp 2.4s ease-in-out infinite, bon-fareja 4s ease-in-out infinite; animation-delay: var(--ph); }
+.mp-tok.mp-bon.ef-tis img { animation: bon-tis .22s steps(2) infinite; }
+.mp-tok.mp-bon.ef-corc img { animation: bon-resp 5s ease-in-out infinite; animation-delay: var(--ph); }
+.mp-tok.mp-bon.ef-corc::after { content: "" !important; position: absolute; left: 30%; top: 2%; width: 40%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(rgba(80,78,74,.55), rgba(80,78,74,0) 70%); animation: bon-fumo 3.2s ease-out infinite; pointer-events: none; }
+.mp-tok.mp-bon.k-assombro img, .mp-tok.mp-bon.ef-rasg img { animation-name: bon-resp, bon-brasa; animation-duration: 3.6s, 2.4s; animation-iteration-count: infinite; animation-timing-function: ease-in-out; }
+.mp-tok.mp-bon.ef-tis.k-assombro img { animation: bon-tis .22s steps(2) infinite, bon-brasa 2s ease-in-out infinite; }
+.mp-tok.mp-bon.anda img { animation: bon-passo .32s ease-in-out infinite !important; }
+@keyframes bon-resp { 50% { scale: var(--sx) 1.015; } }
+.mp-tok.mp-bon img { --sx: 1; scale: var(--sx) 1; }
+.mp-tok.mp-bon.esq img { --sx: -1; }
+@keyframes bon-pano { 0%, 100% { transform: skewX(0deg); } 50% { transform: skewX(-1.2deg); } }
+@keyframes bon-fareja { 0%, 70%, 100% { transform: rotate(0); } 80%, 90% { transform: rotate(6deg) translateY(1px); } }
+@keyframes bon-tis { 0% { transform: translate(0, 0); } 100% { transform: translate(1px, -1px); } }
+@keyframes bon-passo { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-3px) rotate(3deg); } }
+@keyframes bon-brasa { 50% { --c: rgba(182,74,43,.35); } }
+@keyframes bon-ferido { 50% { --c: rgba(220,60,40,.3); } }
+@keyframes bon-fumo { 0% { transform: translateY(0) scale(.6); opacity: 0; } 20% { opacity: .9; } 100% { transform: translateY(-120%) scale(1.6); opacity: 0; } }
+@property --c { syntax: '<color>'; inherits: true; initial-value: rgba(215,211,200,.9); }
+@media (prefers-reduced-motion: reduce) { .mp-tok.mp-bon img, .mp-tok.mp-bon::after { animation: none !important; } }

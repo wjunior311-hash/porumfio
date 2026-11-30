@@ -28,6 +28,12 @@ Object.values(FORMA).forEach((src) => { const im = new Image(); im.onload = () =
 const formaDe = (nome) => { const f = FORMA[semAcento(nome)]; return f && formaOk[f] ? f : null; };
 // peça do personagem: recorte de rosto em fundo claro, quando existe
 const TOK_PJ = ['tiao', 'flecha', 'inacio', 'damiao', 'priya', 'kaeleen'];
+// bonecos de pé, em tamanho real (1 passo ≈ 1 m): altura em metros
+const BON = { kaeleen: 1.97, priya: 1.55, inacio: 1.75, damiao: 1.85, flecha: 1.65, tiao: 1.75, rosario: 1.65, bras: 1.85, bento: 1.8, lindalva: 1.6, celeste: 1.65, zeca: 1.75, 'celeste-rasgada': 1.65, 'zeca-rasgado': 1.75,
+  'cinza-1': 0.45, 'cinza-2': 0.95, 'cinza-3': 2.6, 'cinza-4': 3.0, 'osso-1': 0.55, 'osso-2': 1.0, 'osso-3': 2.2, 'osso-4': 2.6 };
+const BON_EF = { 'cinza-1': 'tis', 'cinza-2': 'fare', 'cinza-3': 'vara', 'cinza-4': 'corc', 'osso-1': 'rola', 'osso-2': 'fare', 'osso-3': 'vara', 'osso-4': 'corc', 'celeste-rasgada': 'rasg', 'zeca-rasgado': 'rasg' };
+const bonDe = (src) => { const m = /img\/(?:tok|ass|npc|pj)\/([a-z0-9-]+)\.webp$/.exec(src || ''); return m && BON[m[1]] ? m[1] : null; };
+const fase = (id) => { let h = 0; for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) % 997; return (h % 40) / 10; };
 const tokDe = (src) => { const m = /img\/pj\/([a-z]+)\.webp$/.exec(src || ''); return m && TOK_PJ.includes(m[1]) ? `img/tok/${m[1]}.webp` : src; };
 const RAIOS = [{ n: 'Pequeno', r: 1 }, { n: 'Médio', r: 3 }, { n: 'Grande', r: 6 }];
 
@@ -442,6 +448,12 @@ export function criarMapa(ctx) {
       const src = t.img || (ch ? tokDe(picChar(ch)) : '');
       const d = t.data || {};
       const ferido = d.max && d.sangue != null && d.sangue <= d.max / 2;
+      const bk = bonDe(src);
+      if (bk) {
+        const hp = Math.max(t.kind === 'assombro' ? 22 : 34, BON[bk] * pp);
+        return `<div class="mp-tok mp-bon ef-${BON_EF[bk] || 'gente'} k-${t.kind} ${ch ? estCls(ch) : ''} ${MP.sel === t.id ? 'sel' : ''} ${t.visivel ? '' : 'oculto'} ${t.owner === uid() ? 'meu' : ''} ${podeMover(t) ? 'mov' : ''} ${ferido ? 'ferido' : ''} ${t._dir < 0 ? 'esq' : ''}" data-tok="${t.id}" style="height:${hp}px;left:${t.x * W}px;top:${t.y * H}px;--ph:-${fase(t.id)}s">
+          <img src="img/bon/${bk}.webp" alt="" draggable="false"><span class="nm">${nomeTok(t)}</span></div>`;
+      }
       return `<div class="mp-tok k-${t.kind} ${ch ? estCls(ch) : ''} ${MP.sel === t.id ? 'sel' : ''} ${t.visivel ? '' : 'oculto'} ${t.owner === uid() ? 'meu' : ''} ${podeMover(t) ? 'mov' : ''} ${ferido ? 'ferido' : ''}" data-tok="${t.id}" style="width:${sz}px;height:${sz}px;left:${t.x * W}px;top:${t.y * H}px">
         ${src ? `<img src="${esc(src)}" alt="" draggable="false">` : `<i>${esc((t.nome || '?')[0])}</i>`}<span class="nm">${nomeTok(t)}</span></div>`;
     }).join('');
@@ -453,7 +465,12 @@ export function criarMapa(ctx) {
   }
   function posToken(t) {
     const n = el?.querySelector(`[data-tok="${t.id}"]`); if (!n) return;
+    const dx = t.x * W - parseFloat(n.style.left || 0);
     n.style.left = t.x * W + 'px'; n.style.top = t.y * H + 'px';
+    if (n.classList.contains('mp-bon')) {
+      if (Math.abs(dx) > 0.5) { t._dir = dx < 0 ? -1 : 1; n.classList.toggle('esq', t._dir < 0); }
+      n.classList.add('anda'); clearTimeout(n._anda); n._anda = setTimeout(() => n.classList.remove('anda'), 350);
+    }
   }
   function showRing(t, forte) {
     const ring = el.querySelector('[data-mpring]'); const r = t.passos * passoPx();
