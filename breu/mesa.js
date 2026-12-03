@@ -134,7 +134,7 @@ export function criarMesa(ctx) {
         <a class="ms-logo" href="#/" aria-label="Fichas"><img src="img/logo-horizontal.webp" alt="Breu"></a>
         <div class="ms-cenas" data-ms-cenas>${cenasHtml()}</div>
         <div class="ms-rel" data-ms-rel>${relogioHtml()}</div>
-        <div class="ms-links"><button class="btn sm" data-ms="video" title="Toca a abertura em cima do mapa, para todos; no fim, mostra a estrada">▶ Abertura</button>${pres ? '<a class="ms-link" href="#/projetor" target="_blank" rel="noopener" title="Abre a tela do projetor numa janela nova">Projetor ↗</a>' : ''}<a class="ms-link" href="#/noite" title="Montar a noite e as regras">Noite</a><a class="ms-link" href="#/" title="As fichas">Fichas</a></div>
+        <div class="ms-links"><button class="btn sm" data-ms="video" title="Toca a abertura em cima do mapa, para todos; no fim, mostra a estrada">▶ Abertura</button>${pres ? '<a class="ms-link" href="#/projetor" target="_blank" rel="noopener" title="Abre a tela do projetor numa janela nova">Projetor ↗</a><a class="ms-link" href="#/tv" target="_blank" rel="noopener" title="Abre a tela da TV: a hora da noite, os vídeos e as aparições">TV ↗</a>' : ''}<a class="ms-link" href="#/noite" title="Montar a noite e as regras">Noite</a><a class="ms-link" href="#/" title="As fichas">Fichas</a></div>
       </header>
       <aside class="ms-guia" data-ms-guia>${G.html()}</aside>
       <section class="ms-centro">
@@ -710,6 +710,7 @@ export function criarMesa(ctx) {
     const tecla = (ev) => { if (ev.key === 'Escape') fechar(); };
     r.addEventListener('click', fechar); document.addEventListener('keydown', tecla);
     document.body.appendChild(r);
+    if (ctx.route().name === 'tv') setTimeout(fechar, 12000);
   }
   // o estado do próprio personagem pinta a borda da tela do jogador
   function estadoProprio() {
@@ -748,7 +749,8 @@ export function criarMesa(ctx) {
   // o vídeo toca para todos, por cima do mapa (não em tela cheia)
   async function tocarVideo(qual) {
     if (!isGM()) return;
-    const v = { id: uuid(), em: Date.now(), acao: 'tocar', qual: qualDe(qual) };
+    // na sessão presencial o vídeo vai só para a TV (e fica na tela do mestre); online, para todos
+    const v = { id: uuid(), em: Date.now(), acao: 'tocar', qual: qualDe(qual), ...(presencial() ? { onde: 'tv' } : {}) };
     S.video = v;
     const { error } = await sb.from('breu_state').upsert({ key: 'video', value: v, updated_at: new Date().toISOString() });
     if (error) toast('Não consegui mandar o vídeo para os jogadores.');
@@ -756,15 +758,17 @@ export function criarMesa(ctx) {
   }
   function onVideo(v) {
     S.video = v;
-    if (!v || (isGM() && ctx.route().name !== 'projetor')) return;
+    const naTV = ctx.route().name === 'tv';
+    if (!v || (v.onde === 'tv' && !naTV) || (isGM() && ctx.route().name !== 'projetor')) return;
     if (v.acao === 'tocar' && S.videoVisto !== v.id) { // só chega pelo tempo real: não compara relógios (o do celular pode estar adiantado ou atrasado)
       S.videoVisto = v.id;
-      if (!noMapa()) { ctx.go('mapa'); setTimeout(() => abrirVideo(v), 700); } else abrirVideo(v);
+      if (!noMapa() && !naTV) { ctx.go('mapa'); setTimeout(() => abrirVideo(v), 700); } else abrirVideo(v);
     } else if (v.acao === 'parar' && video) fimVideo(v);
   }
   // a caixa do vídeo fica exatamente em cima da área do mapa
   function encaixarVideo() {
     if (!video) return;
+    if (ctx.route().name === 'tv') return; // na TV o vídeo ocupa a tela inteira (CSS)
     const w = document.querySelector('.mp-wrap')?.getBoundingClientRect();
     const r = w && w.width > 200 && w.height > 150 ? { left: w.left, top: Math.max(0, w.top), width: w.width, height: Math.min(w.height, innerHeight - Math.max(0, w.top)) }
       : { left: Math.max(12, (innerWidth - 900) / 2), top: 80, width: Math.min(900, innerWidth - 24), height: Math.min(506, (Math.min(900, innerWidth - 24)) * 9 / 16) };
@@ -809,7 +813,7 @@ export function criarMesa(ctx) {
       if (c) await A.mostrarCena(c.id);
       if (G.estado().aqui === 'inicio') G.ir('corrida');
       repintar();
-    } else if (!noMapa()) ctx.go('mapa');
+    } else if (!noMapa() && ctx.route().name !== 'tv') ctx.go('mapa');
   }
 
   // ---------- eventos ----------

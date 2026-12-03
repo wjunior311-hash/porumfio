@@ -6,8 +6,9 @@ import * as C from './combate.js?v=1';
 import * as CT from './conteudo.js';
 import { ligado as fisico, chaveHtml as fisicoHtml, pedirDados, quandoMudar } from './fisico.js?v=1';
 import { criarMapa } from './mapa.js?v=54';
-import { criarMesa } from './mesa.js?v=57';
+import { criarMesa } from './mesa.js?v=58';
 import { criarPresencial } from './presencial.js?v=2';
+import { criarTV } from './tv.js?v=1';
 
 // Mesmo projeto e mesmas contas do Por Um Fio; as tabelas do Breu são separadas (breu_*).
 const SUPABASE_URL = 'https://pziqkepgluxvdikllfwq.supabase.co';
@@ -37,8 +38,9 @@ const canEditCreation = (c) => c && (isGM() || (c.owner === S.session?.user.id &
 
 // projetor: a tela que vai para a mesa; nela, mesmo logado como mestre, tudo aparece como os jogadores veem
 const proj = () => route().name === 'projetor';
+const tvR = () => route().name === 'tv';
 const naMesa = () => ['mapa', 'mestre', 'projetor'].includes(route().name);
-const MAPA = criarMapa({ sb, S, isGM: () => isGM() && !proj(), projetor: () => proj(), anelPx: () => PRES?.anel(), projTodos: () => PRES?.todos(), esc, toast, picOf: (p) => picOf(p), picChar: (c) => picChar(c), estCls: (c) => estCls(c), charById: (id) => charById(id), rerender: () => rerender(),
+const MAPA = criarMapa({ sb, S, isGM: () => isGM() && !proj() && !tvR(), projetor: () => proj(), anelPx: () => PRES?.anel(), projTodos: () => PRES?.todos(), esc, toast, picOf: (p) => picOf(p), picChar: (c) => picChar(c), estCls: (c) => estCls(c), charById: (id) => charById(id), rerender: () => rerender(),
   onCenas: () => MESA?.pintarTopo(), onSel: () => {},
   animar: (r) => MESA?.animar(r), efeito: (e) => MESA?.efeito(e), noite: () => S.noite, escolhe: (p) => MESA?.onEscolhe?.(p),
   ferir: (c, dano, txt) => { S.noite ||= novaNoite(); const t = trackerDe(c); t.sangue = Math.max(0, t.sangue - dano); logNoite(txt); salvarNoite(); MESA?.repintar(); },
@@ -46,9 +48,10 @@ const MAPA = criarMapa({ sb, S, isGM: () => isGM() && !proj(), projetor: () => p
   mexerNoite: (fn) => { if (!isGM()) return; S.noite ||= novaNoite(); fn(S.noite); salvarNoite(); MESA?.repintar(); },
   logNoite: (t) => { if (!isGM()) return; S.noite ||= novaNoite(); logNoite(t); salvarNoite(); } });
 let MESA = null, PRES = null;
+const TV = criarTV({ S, aoLigar: () => MESA?.baixarVideo() });
 quandoMudar(() => { if (route().name === 'ficha') rerender(); });
 function criarAMesa() {
-  MESA = criarMesa({ sb, S, esc, toast, isGM: () => isGM(), MAPA, route: () => route(), go: (p) => go(p), rerender: () => rerender(),
+  MESA = criarMesa({ sb, S, esc, toast, isGM: () => isGM() && !tvR(), MAPA, route: () => route(), go: (p) => go(p), rerender: () => rerender(),
     charById: (id) => charById(id), picChar: (c) => picChar(c), estCls: (c) => estCls(c), estadoDe: (c) => estadoDe(c), ESTADOS,
     trackerDe: (c) => trackerDe(c), garantirNoite: () => { S.noite ||= novaNoite(); }, virarFase: () => virarFase(), salvarNoite: () => salvarNoite(),
     registrar: (c, l, r, d) => registrar(c, l, r, d), logNoite: (t) => logNoite(t), mexerNoite: (fn) => { S.noite ||= novaNoite(); fn(S.noite); salvarNoite(); MESA?.repintar(); }, salvarChar: (c) => saveNow(c), pres: () => PRES });
@@ -120,7 +123,7 @@ function subscribe() {
       if (p.new?.key !== 'noite') return;
       if (noiteSalvando) return;
       S.noite = p.new.value; if (['', 'noite'].includes(route().name)) rerender();
-      else if (route().name === 'ficha') { const c = charById(route().arg), im = document.querySelector('.sheet-head .pic img'); if (c && im) im.src = picChar(c); } else if (proj()) { MAPA.redraw(); PRES?.pintar(); } else if (naMesa()) { MAPA.redraw(); MESA.onNoite(); }
+      else if (route().name === 'ficha') { const c = charById(route().arg), im = document.querySelector('.sheet-head .pic img'); if (c && im) im.src = picChar(c); } else if (proj()) { MAPA.redraw(); PRES?.pintar(); } else if (tvR()) TV.pintar(); else if (naMesa()) { MAPA.redraw(); MESA.onNoite(); }
     })
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'breu_rolls' }, (p) => {
       if (S.rolls.some((r) => r.id === p.new.id)) return;
@@ -155,6 +158,8 @@ function render() {
   app.classList.toggle('wide', r.name === 'admin');
   const pres = r.name === 'mestre' && S.me && isGM();
   const projOn = r.name === 'projetor' && S.me;
+  const tvOn = r.name === 'tv' && S.me;
+  app.classList.toggle('tv-app', !!tvOn); document.body.classList.toggle('tv-on', !!tvOn);
   const gmMesa = (r.name === 'mapa' && S.me && MESA?.desktop()) || pres;
   const jogMesa = r.name === 'mapa' && S.me && MESA?.jogDesktop();
   app.classList.toggle('mapa', r.name === 'mapa' && !gmMesa && !jogMesa);
@@ -174,11 +179,12 @@ function render() {
   else if (r.name === 'noite' && isGM()) html = viewNoite();
   else if (pres) html = MESA.viewGM(true);
   else if (projOn) html = PRES.view();
+  else if (tvOn) html = TV.view();
   else if (r.name === 'mapa') html = gmMesa ? MESA.viewGM() : jogMesa ? MESA.viewJogador() : top() + MAPA.view() + MESA.dockWrap();
   else if (r.name === '') html = viewMesa();
   else { location.replace('#/'); return; }
   app.innerHTML = html;
-  if (projOn) { MAPA.mount(); PRES.mount(); } else if (naMesa() && S.me) { MAPA.mount(); MESA.mount(); } else MAPA.unmount();
+  if (tvOn) { MAPA.mount(); TV.mount(); } else if (projOn) { MAPA.mount(); PRES.mount(); } else if (naMesa() && S.me) { MAPA.mount(); MESA.mount(); } else MAPA.unmount();
 }
 
 function top(extra = '') {
@@ -281,7 +287,7 @@ function viewMesa() {
   return `${top()}
     <section class="hero"><p class="lbl">Olá, ${esc(S.me.display_name)}</p><h1>A mesa</h1></section>
     ${faixaNoite()}
-    <a class="btn primary block mapa-cta" href="#/mapa">${isGM() ? 'Abrir a mesa do mestre' : assiste ? 'Assistir à mesa' : 'Abrir o mapa da mesa'}</a>${isGM() ? `<div class="pres-cta"><span class="lbl">Sessão presencial</span><a class="btn block" href="#/mestre">Mesa do mestre (presencial)</a><a class="btn block" href="#/projetor" target="_blank" rel="noopener">Tela do projetor ↗</a></div>` : ''}
+    <a class="btn primary block mapa-cta" href="#/mapa">${isGM() ? 'Abrir a mesa do mestre' : assiste ? 'Assistir à mesa' : 'Abrir o mapa da mesa'}</a>${isGM() ? `<div class="pres-cta"><span class="lbl">Sessão presencial</span><a class="btn block" href="#/mestre">Mesa do mestre (presencial)</a><a class="btn block" href="#/projetor" target="_blank" rel="noopener">Tela do projetor ↗</a><a class="btn block" href="#/tv" target="_blank" rel="noopener">Tela da TV ↗</a></div>` : ''}
     ${assiste ? '<div class="box" style="margin-top:12px"><b>Você está como espectador.</b> Abra a mesa para ver o mapa, os vídeos e as rolagens ao vivo, do jeito que os jogadores veem. Você não precisa de personagem.</div>' : ''}
     <div class="home"><div class="h-a">
     ${assiste ? '' : `<h2>${isGM() && meus.length > 1 ? 'Seus personagens' : 'Seu personagem'}</h2>`}
