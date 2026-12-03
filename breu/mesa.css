@@ -723,3 +723,82 @@ div.g-rec b { font-family: var(--display); color: var(--claro); }
 .g-agora-t { display: inline-block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--brasa); margin-bottom: 4px; }
 .g-fb { margin-top: 8px; border: 1px solid rgba(255,255,255,.16); background: transparent; color: var(--osso3); border-radius: 8px; padding: 4px 10px; font: inherit; font-size: 13px; cursor: pointer; }
 .g-fb.on { color: inherit; }
+
+/* ---------- sessão presencial: tela do projetor (o tabuleiro em cima da mesa) ---------- */
+html.modo-proj, html.modo-proj body { background: #000; overflow: hidden; }
+#app.proj-app { max-width: none; margin: 0; padding: 0; min-height: 0; }
+.proj { position: fixed; inset: 0; background: #000; padding: var(--pm, 6vmin); display: grid; gap: 1.6vmin;
+  grid-template-columns: minmax(0, 12vw) minmax(0, 1fr) minmax(0, 12vw); grid-template-rows: minmax(0, 18vh) minmax(0, 1fr) minmax(0, 18vh);
+  grid-template-areas: ". cima ." "esq tab dir" ". baixo ."; font-family: var(--body); color: #e8e3d8; }
+.pj-espera { margin: auto; color: #6d6a63; font-size: 2.4vmin; }
+.pj-tab { grid-area: tab; position: relative; min-width: 0; min-height: 0; display: flex; }
+.proj .mp-wrap { flex: 1; min-height: 0; max-height: none; display: flex; overflow: hidden; background: none; border: 0; }
+.proj .mp-stage { margin: auto; flex: none; box-shadow: 0 0 0 2px rgba(182,74,43,.55), 0 0 5vmin rgba(182,74,43,.18); border-radius: 4px; }
+.pj-grade { position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  background-image: linear-gradient(rgba(215,211,200,.13) 1px, transparent 1px), linear-gradient(90deg, rgba(215,211,200,.13) 1px, transparent 1px); }
+.proj:not(.grade) .pj-grade { display: none; }
+.pj-lado { display: flex; align-items: center; justify-content: space-around; gap: 2vmin; min-width: 0; min-height: 0; }
+.pj-cima { grid-area: cima; transform: rotate(180deg); flex-direction: row-reverse; }
+.pj-baixo { grid-area: baixo; }
+.pj-esq { grid-area: esq; justify-content: center; }
+.pj-dir { grid-area: dir; justify-content: center; }
+.pj-esq .pj-lugar { transform: rotate(90deg); flex: none; }
+.pj-dir .pj-lugar { transform: rotate(-90deg); flex: none; }
+.pj-lugar { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.4vmin; align-items: center; width: min(28vw, 40vh); padding: 1.2vmin 1.6vmin;
+  border: 1px solid rgba(215,211,200,.22); border-radius: 1.8vmin; background: #0b0f14; transition: box-shadow .4s, border-color .4s, opacity .4s; }
+.pj-lugar.vazio { visibility: hidden; }
+.pj-foto img { display: block; width: 11vmin; height: 11vmin; object-fit: cover; object-position: 50% 15%; border-radius: 50%; border: 2px solid rgba(215,211,200,.45); background: #d7d3c8; }
+.pj-info { display: grid; gap: .7vmin; min-width: 0; }
+.pj-nome { display: flex; align-items: baseline; gap: 1vmin; flex-wrap: wrap; }
+.pj-nome b { font-family: var(--display); font-size: 3vmin; line-height: 1; letter-spacing: .02em; }
+.pj-nome small { font-size: 1.5vmin; color: #8d887d; }
+.pj-nome em { font-style: normal; font-size: 1.6vmin; color: #e0a46a; }
+.pj-nome em.pj-vez { color: #f2c27a; }
+.pj-bar { display: grid; grid-template-columns: 8vmin minmax(0, 1fr) auto; align-items: center; gap: .8vmin; font-size: 1.5vmin; color: #b9b3a7; }
+.pj-bar i { height: 1.3vmin; background: #1f252c; border-radius: 1vmin; overflow: hidden; }
+.pj-bar i b { display: block; height: 100%; background: #b64a2b; border-radius: 1vmin; transition: width .6s; }
+.pj-bar.prumo i b { background: #7d93a6; }
+.pj-bar em { font-style: normal; font-size: 1.8vmin; color: #e8e3d8; }
+.pj-bar em small { color: #8d887d; font-size: 1.3vmin; }
+.pj-mini { display: flex; gap: 1.4vmin; align-items: center; min-height: 1.6vmin; }
+.pj-brasa { display: flex; gap: .5vmin; }
+.pj-brasa i { width: 1.3vmin; height: 1.3vmin; border-radius: 50%; border: 1px solid #b64a2b; }
+.pj-brasa i.on { background: #e0703f; box-shadow: 0 0 1vmin rgba(224,112,63,.8); }
+.pj-pavor { font-size: 1.5vmin; color: #9fb0c0; }
+.pj-lugar.vez { border-color: #f2c27a; box-shadow: 0 0 3.5vmin rgba(242,194,122,.45); }
+.pj-lugar.ferido { border-color: rgba(220,70,50,.7); }
+.pj-lugar.panico { border-color: rgba(125,147,166,.9); }
+.pj-lugar.caido { opacity: .55; filter: grayscale(.8); }
+/* as peças de verdade ficam em cima da mesa: na tela, só o círculo aceso */
+.mp-tok.mp-anel { background: radial-gradient(rgba(242,194,122,.2), rgba(242,194,122,0) 68%) !important; border: max(3px, .5vmin) solid rgba(242,194,122,.95) !important;
+  box-shadow: 0 0 2.4vmin rgba(242,181,107,.75), inset 0 0 2vmin rgba(242,181,107,.45) !important; animation: anel-pulsa 3.2s ease-in-out infinite; z-index: 3; }
+.mp-tok.mp-anel::after { content: none !important; }
+.mp-tok.mp-anel .nm { top: 100%; margin-top: .6vmin; font-size: max(11px, 1.6vmin); }
+.mp-tok.mp-anel.k-assombro { border-color: rgba(182,74,43,.95) !important; box-shadow: 0 0 2.4vmin rgba(182,74,43,.8), inset 0 0 2vmin rgba(182,74,43,.5) !important; }
+.mp-tok.mp-anel.k-npc { border-color: rgba(215,211,200,.85) !important; box-shadow: 0 0 2vmin rgba(215,211,200,.5) !important; }
+.mp-tok.mp-anel.ferido { border-color: rgba(230,70,50,.95) !important; }
+.mp-tok.mp-anel.est-caido { border-color: rgba(140,140,140,.7) !important; box-shadow: none !important; animation: none; }
+@keyframes anel-pulsa { 50% { box-shadow: 0 0 3.6vmin rgba(242,181,107,.95), inset 0 0 2.8vmin rgba(242,181,107,.6); } }
+@media (prefers-reduced-motion: reduce) { .mp-tok.mp-anel { animation: none; } }
+
+/* ---------- sessão presencial: tela do mestre (painel grande, mapa no canto) ---------- */
+.mesa.pres { grid-template-columns: minmax(400px, 34vw) minmax(0, 1fr); }
+.mesa.pres .ms-centro { position: fixed; right: 14px; bottom: 14px; width: min(600px, 40vw); height: min(420px, 48vh); z-index: 40; background: #0b0f14;
+  border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 14px 44px rgba(0,0,0,.65); padding: 8px 10px; overflow: hidden; }
+.mesa.pres.mapg .ms-centro { left: calc(max(400px, 34vw) + 14px); top: 70px; width: auto; height: auto; }
+.mesa.pres .ms-painel { display: grid; grid-template-columns: minmax(300px, 360px) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+.mesa.pres .ms-painel .ms-sel { max-height: none; grid-row: 1 / 3; border-right: 1px solid var(--line); overflow-y: auto; }
+.mesa.pres .ms-painel .ms-abas { grid-column: 2; }
+.mesa.pres .ms-painel .ms-aba { grid-column: 2; padding-bottom: calc(min(420px, 48vh) + 30px); }
+.mesa.pres:not(.mapg) .ms-centro .ms-add, .mesa.pres:not(.mapg) .ms-centro .mp-bar { display: none; }
+.ms-mapg { position: absolute; top: 8px; right: 10px; z-index: 5; font: 600 12px var(--label); letter-spacing: .04em; padding: 5px 10px; border-radius: 7px; border: 1px solid var(--line); background: #151b22; color: var(--claro); cursor: pointer; }
+.mesa.pres .ms-centro .ms-mhead { padding-right: 110px; }
+.ms-proj { display: grid; gap: 8px; padding: 12px; margin-bottom: 14px; border: 1px solid var(--linha, var(--line)); border-radius: 10px; background: var(--breu); }
+.ms-projl { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px 10px; }
+.ms-projl label, .ms-projr { display: grid; gap: 3px; font-size: 13px; }
+.ms-projl select { width: 100%; }
+.ms-projc { display: flex; gap: 8px; align-items: center; font-size: 13px; }
+.pres-cta { display: grid; gap: 6px; margin-top: 10px; }
+.mesa.pres .ms-abas { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ms-proj select { width: 100%; background: #151b22; color: var(--claro); border: 1px solid var(--line); border-radius: 6px; padding: 5px 6px; font: inherit; font-size: 13px; }
+.ms-proj input[type=range], .ms-proj input[type=checkbox] { accent-color: #b64a2b; }

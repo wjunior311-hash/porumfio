@@ -37,7 +37,8 @@ export function criarMesa(ctx) {
   const U = { aba: 'luta', vivo: [], vant: false, novas: 0, scroll: 0, dk: false };
   const pjs = () => S.chars.filter((c) => c.status === 'aprovado' && !(S.mesa?.ausentes || []).includes(c.id));
   const ausentes = () => S.chars.filter((c) => c.status === 'aprovado' && (S.mesa?.ausentes || []).includes(c.id));
-  const noMapa = () => ctx.route().name === 'mapa';
+  const noMapa = () => ['mapa', 'mestre', 'projetor'].includes(ctx.route().name);
+  const presencial = () => ctx.route().name === 'mestre';
   const desktop = () => isGM() && window.innerWidth >= 1100;
 
   // ---------- o guia ----------
@@ -123,20 +124,21 @@ export function criarMesa(ctx) {
   const respostas = (p) => S.rolls.filter((r) => r.detail?.pedido === p.id);
 
   // ---------- a tela do mestre ----------
-  function viewGM() {
+  function viewGM(pres) {
     ctx.garantirNoite();
     A.setMesa(true);
     if (!A.loaded()) return MAPA.view();
     const c = A.cena();
-    return `<div class="mesa" data-mproot>
+    return `<div class="mesa ${pres ? 'pres' : ''} ${pres && U.mapG ? 'mapg' : ''}" data-mproot>
       <header class="ms-top">
         <a class="ms-logo" href="#/" aria-label="Fichas"><img src="img/logo-horizontal.webp" alt="Breu"></a>
         <div class="ms-cenas" data-ms-cenas>${cenasHtml()}</div>
         <div class="ms-rel" data-ms-rel>${relogioHtml()}</div>
-        <div class="ms-links"><button class="btn sm" data-ms="video" title="Toca a abertura em cima do mapa, para todos; no fim, mostra a estrada">▶ Abertura</button><a class="ms-link" href="#/noite" title="Montar a noite e as regras">Noite</a><a class="ms-link" href="#/" title="As fichas">Fichas</a></div>
+        <div class="ms-links"><button class="btn sm" data-ms="video" title="Toca a abertura em cima do mapa, para todos; no fim, mostra a estrada">▶ Abertura</button>${pres ? '<a class="ms-link" href="#/projetor" target="_blank" rel="noopener" title="Abre a tela do projetor numa janela nova">Projetor ↗</a>' : ''}<a class="ms-link" href="#/noite" title="Montar a noite e as regras">Noite</a><a class="ms-link" href="#/" title="As fichas">Fichas</a></div>
       </header>
       <aside class="ms-guia" data-ms-guia>${G.html()}</aside>
       <section class="ms-centro">
+        ${pres ? `<button class="ms-mapg" data-ms="mapg" title="${U.mapG ? 'Diminuir o mapa' : 'Aumentar o mapa'}" aria-label="${U.mapG ? 'Diminuir o mapa' : 'Aumentar o mapa'}">${U.mapG ? '↙ Diminuir' : '⤢ Aumentar'}</button>` : ''}
         ${c ? `<div class="ms-mhead"><div class="ms-mnome"><span class="lbl">${A.ativa() === c.id ? '<i class="ms-ponto"></i>Os jogadores veem' : 'Só você vê esta cena'}</span><h1>${esc(c.nome)}</h1></div>
           <button class="btn sm ms-addb ${U.add ? 'on' : ''}" data-ms="add" aria-expanded="${!!U.add}">+ Pôr no mapa</button>
           <div class="mp-rod"><span class="lbl">Rodada</span><b data-mp-rodada>${c.rodada}</b></div></div>
@@ -358,7 +360,7 @@ export function criarMesa(ctx) {
 
   function grupoHtml() {
     if (!pjs().length) return '<p class="ms-dica">Nenhuma ficha aprovada ainda.</p>';
-    return `<div class="ms-grupo">${pjs().map((c) => {
+    return `${presencial() ? ctx.pres?.()?.configHtml() || '' : ''}<div class="ms-grupo">${pjs().map((c) => {
       const t = ctx.trackerDe(c), b = R.barras(c.data);
       const cnt = (k, max, lbl) => `<div class="ms-cnt ${k}"><span>${lbl}</span><button data-trk="${c.id}:${k}:-1" aria-label="Menos ${lbl}">−</button><b>${t[k]}${max != null ? `<small>/${max}</small>` : ''}</b><button data-trk="${c.id}:${k}:1" aria-label="Mais ${lbl}">+</button></div>`;
       const est = ctx.estadoDe(c);
@@ -754,7 +756,7 @@ export function criarMesa(ctx) {
   }
   function onVideo(v) {
     S.video = v;
-    if (!v || isGM()) return;
+    if (!v || (isGM() && ctx.route().name !== 'projetor')) return;
     if (v.acao === 'tocar' && S.videoVisto !== v.id) { // só chega pelo tempo real: não compara relógios (o do celular pode estar adiantado ou atrasado)
       S.videoVisto = v.id;
       if (!noMapa()) { ctx.go('mapa'); setTimeout(() => abrirVideo(v), 700); } else abrirVideo(v);
@@ -818,6 +820,7 @@ export function criarMesa(ctx) {
     e.preventDefault();
     const a = t.dataset.ms || t.dataset.dk, v = t.dataset.v;
     if (t.dataset.ms) {
+      if (a === 'mapg') { U.mapG = !U.mapG; const m = document.querySelector('.mesa.pres'); m?.classList.toggle('mapg', U.mapG); t.textContent = U.mapG ? '↙ Diminuir' : '⤢ Aumentar'; window.dispatchEvent(new Event('resize')); return true; }
       if (a === 'add') { U.add = !U.add; const box = document.querySelector('[data-ms-add]'); if (box) box.hidden = !U.add; t.classList.toggle('on', U.add); return true; }
       if (a === 'livre') { U.livre = true; pintarPainel(); return true; }
       if (a === 'aba') { U.aba = v; if (v === 'rolagens') U.novas = 0; pintarPainel(); return true; }
@@ -871,6 +874,7 @@ export function criarMesa(ctx) {
   }
   async function onChange(t) {
     if (G.change(t)) return true;
+    if (t.matches('[data-proj],[data-proj-lugar]')) { const p = ctx.pres?.()?.ajustar(t); if (p) await salvaMesa(p); return true; }
     if (t.matches('[data-ms-dono]')) {
       const c = ctx.charById(t.dataset.msDono), novo = t.value; if (!c || !novo || novo === c.owner) return true;
       const quem = (S.members || []).find((m) => m.user_id === novo)?.display_name || 'outra conta';

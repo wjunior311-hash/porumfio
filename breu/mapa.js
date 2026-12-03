@@ -386,13 +386,13 @@ export function criarMapa(ctx) {
     canal();
     if (!el) { el = null; return; }
     const stage = el.querySelector('[data-mpstage]');
-    MP.mesa = el.classList.contains('mesa');
+    MP.mesa = el.classList.contains('mesa') || el.classList.contains('proj');
     if (!stage || !cena()) return;
     const img = el.querySelector('img.mp-bg');
     viva?.destruir(); viva = null;
     const cvv = el.querySelector('[data-mpviva]');
     if (cvv) { viva = criarCenaViva(cvv, vivaId(cena())); viva.setHora(horaCena(cena()), true); viva.setVento(cena().fog?.vento ?? 0.45); viva.setTrecho?.(trechoAgora(), true); }
-    MP.mesa = el.classList.contains('mesa');
+    MP.mesa = el.classList.contains('mesa') || el.classList.contains('proj');
     const wrap0 = el.querySelector('.mp-wrap');
     const size = () => {
       if (MP.mesa) { const a = cena().aspecto, w = Math.min(wrap0.clientWidth, wrap0.clientHeight / a) * MP.zoom; stage.style.width = Math.floor(w) + 'px'; }
@@ -448,6 +448,11 @@ export function criarMapa(ctx) {
       const src = t.img || (ch ? tokDe(picChar(ch)) : '');
       const d = t.data || {};
       const ferido = d.max && d.sangue != null && d.sangue <= d.max / 2;
+      // na mesa presencial, a peça de verdade fica em cima da mesa: a tela só acende o círculo onde ela está
+      if (ctx.projetor?.() && (t.kind === 'pc' || ctx.projTodos?.())) {
+        const a = ctx.anelPx?.() || 90;
+        return `<div class="mp-tok mp-anel k-${t.kind} ${ch ? estCls(ch) : ''} ${ferido ? 'ferido' : ''}" data-tok="${t.id}" style="width:${a}px;height:${a}px;left:${t.x * W}px;top:${t.y * H}px"><span class="nm">${t.kind === 'pc' ? esc((ch?.data?.nome || t.nome || '').split(' ')[0]) : nomeTok(t)}</span></div>`;
+      }
       const bk = bonDe(src);
       if (bk) {
         const hp = Math.max(t.kind === 'assombro' ? 22 : 34, BON[bk] * pp);
