@@ -6,9 +6,10 @@ import * as C from './combate.js?v=1';
 import * as CT from './conteudo.js';
 import { ligado as fisico, chaveHtml as fisicoHtml, pedirDados, quandoMudar } from './fisico.js?v=1';
 import { criarMapa } from './mapa.js?v=54';
-import { criarMesa } from './mesa.js?v=58';
+import { criarMesa } from './mesa.js?v=59';
 import { criarPresencial } from './presencial.js?v=2';
-import { criarTV } from './tv.js?v=1';
+import { criarTV } from './tv.js?v=2';
+import { criarSom } from './som.js?v=1';
 
 // Mesmo projeto e mesmas contas do Por Um Fio; as tabelas do Breu são separadas (breu_*).
 const SUPABASE_URL = 'https://pziqkepgluxvdikllfwq.supabase.co';
@@ -48,13 +49,14 @@ const MAPA = criarMapa({ sb, S, isGM: () => isGM() && !proj() && !tvR(), projeto
   mexerNoite: (fn) => { if (!isGM()) return; S.noite ||= novaNoite(); fn(S.noite); salvarNoite(); MESA?.repintar(); },
   logNoite: (t) => { if (!isGM()) return; S.noite ||= novaNoite(); logNoite(t); salvarNoite(); } });
 let MESA = null, PRES = null;
-const TV = criarTV({ S, aoLigar: () => MESA?.baixarVideo() });
+const SOM = criarSom({ S, sb, esc, toast: (t) => toast(t), route: () => route() });
+const TV = criarTV({ S, aoLigar: () => { MESA?.baixarVideo(); SOM.ligar(); } });
 quandoMudar(() => { if (route().name === 'ficha') rerender(); });
 function criarAMesa() {
   MESA = criarMesa({ sb, S, esc, toast, isGM: () => isGM() && !tvR(), MAPA, route: () => route(), go: (p) => go(p), rerender: () => rerender(),
     charById: (id) => charById(id), picChar: (c) => picChar(c), estCls: (c) => estCls(c), estadoDe: (c) => estadoDe(c), ESTADOS,
     trackerDe: (c) => trackerDe(c), garantirNoite: () => { S.noite ||= novaNoite(); }, virarFase: () => virarFase(), salvarNoite: () => salvarNoite(),
-    registrar: (c, l, r, d) => registrar(c, l, r, d), logNoite: (t) => logNoite(t), mexerNoite: (fn) => { S.noite ||= novaNoite(); fn(S.noite); salvarNoite(); MESA?.repintar(); }, salvarChar: (c) => saveNow(c), pres: () => PRES });
+    registrar: (c, l, r, d) => registrar(c, l, r, d), logNoite: (t) => logNoite(t), mexerNoite: (fn) => { S.noite ||= novaNoite(); fn(S.noite); salvarNoite(); MESA?.repintar(); }, salvarChar: (c) => saveNow(c), pres: () => PRES, som: () => SOM });
   PRES = criarPresencial({ S, esc, MAPA, sb, podeArrumar: () => isGM(), picChar: (c) => picChar(c), estadoDe: (c) => estadoDe(c), barras: (c) => R.barras(c.data), rerender: () => rerender() });
 }
 // repinta a tela certa: a mesa do mestre se repinta por partes, o resto recarrega
@@ -80,9 +82,9 @@ async function loadAll() {
   ]);
   S.chars = (chars.data || []).map((c) => ({ ...c, data: R.norm(c.data || {}) }));
   S.members = members.data || [];
-  const nt = await sb.from('breu_state').select('*').in('key', ['noite', 'mesa', 'pedido', 'guia', 'video']);
+  const nt = await sb.from('breu_state').select('*').in('key', ['noite', 'mesa', 'pedido', 'guia', 'video', 'som']);
   const est = Object.fromEntries((nt.data || []).map((r) => [r.key, r.value]));
-  S.noite = est.noite || null; S.mesa = est.mesa || {}; S.pedidos = est.pedido?.lista || (est.pedido?.id ? [est.pedido] : []); S.guia = est.guia || null; S.video = est.video || null;
+  S.noite = est.noite || null; S.mesa = est.mesa || {}; S.pedidos = est.pedido?.lista || (est.pedido?.id ? [est.pedido] : []); S.guia = est.guia || null; S.video = est.video || null; S.som = est.som || null;
   MESA?.onGuia(S.guia); // o guia foi criado antes de os dados chegarem: entrega o estado salvo
   if (S.video?.id) S.videoVisto = S.video.id; // um vídeo que já passou não volta a tocar ao abrir o app
   const rl = await sb.from('breu_rolls').select('*').order('created_at', { ascending: false }).limit(30);
@@ -120,6 +122,7 @@ function subscribe() {
       if (p.new?.key === 'pedido') { MESA.onPedido(p.new.value); return; }
       if (p.new?.key === 'guia') { MESA.onGuia(p.new.value); return; }
       if (p.new?.key === 'video') { MESA.onVideo(p.new.value); return; }
+      if (p.new?.key === 'som') { SOM.onSom(p.new.value); return; }
       if (p.new?.key !== 'noite') return;
       if (noiteSalvando) return;
       S.noite = p.new.value; if (['', 'noite'].includes(route().name)) rerender();
@@ -1135,7 +1138,7 @@ let escondidoEm = 0;
 document.addEventListener('visibilitychange', async () => {
   if (document.hidden) { escondidoEm = Date.now(); return; }
   if (!S.me || Date.now() - escondidoEm < 15000) return;
-  const nt = await sb.from('breu_state').select('*').in('key', ['noite', 'mesa', 'pedido', 'guia', 'video']);
+  const nt = await sb.from('breu_state').select('*').in('key', ['noite', 'mesa', 'pedido', 'guia', 'video', 'som']);
   const est = Object.fromEntries((nt.data || []).map((r) => [r.key, r.value]));
   if (est.noite && !noiteSalvando) S.noite = est.noite;
   if (est.mesa) S.mesa = est.mesa;

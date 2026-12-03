@@ -825,3 +825,13 @@ body.tv-on .vd { position: fixed !important; inset: 0 !important; width: 100vw !
 body.tv-on .vd video { width: 100%; height: 100%; object-fit: contain; }
 body.tv-on #efeitos .fx-ass { transform: scale(1.6); }
 body.tv-on .retrato small { display: none; }
+/* ---------- sons da sessão presencial ---------- */
+.sm-grade { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+.sm-f { text-align: left; background: var(--raise, #151b22); border: 1px solid var(--line2, #333); color: var(--osso, #ddd); border-radius: 8px; padding: 10px 12px; cursor: pointer; display: grid; gap: 2px; }
+.sm-f b { font-family: var(--label); font-size: 13px; letter-spacing: .06em; }
+.sm-f small { font-size: 12px; opacity: .7; }
+.sm-f.on { border-color: #c8772e; background: #2a1a10; box-shadow: 0 0 0 1px #c8772e inset; }
+.sm-lbl { display: block; margin: 14px 0 6px; }
+.sm-efs { display: flex; flex-wrap: wrap; gap: 6px; }
+.sm-vol { display: grid; gap: 6px; margin-top: 14px; }
+.sm-vol input { width: 100%; }

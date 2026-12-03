@@ -149,7 +149,7 @@ export function criarMesa(ctx) {
       </section>
       <aside class="ms-painel">
         <div class="ms-sel mp-side" data-mpside>${A.sideHtml()}</div>
-        <nav class="ms-abas" role="tablist">${[['luta', 'Luta'], ['rolagens', 'Rolagens'], ['grupo', 'Grupo'], ['mesa', 'A história']].map(([k, n]) => `<button role="tab" aria-selected="${U.aba === k}" class="${U.aba === k ? 'on' : ''}" data-ms="aba" data-v="${k}">${n}${k === 'rolagens' && U.novas && U.aba !== k ? `<i>${U.novas}</i>` : ''}</button>`).join('')}</nav>
+        <nav class="ms-abas" role="tablist">${[['luta', 'Luta'], ['rolagens', 'Rolagens'], ['grupo', 'Grupo'], ['mesa', 'A história'], ...(pres ? [['sons', 'Sons']] : [])].map(([k, n]) => `<button role="tab" aria-selected="${U.aba === k}" class="${U.aba === k ? 'on' : ''}" data-ms="aba" data-v="${k}">${n}${k === 'rolagens' && U.novas && U.aba !== k ? `<i>${U.novas}</i>` : ''}</button>`).join('')}</nav>
         <div class="ms-aba" data-ms-aba>${abaHtml()}</div>
       </aside>
     </div>`;
@@ -174,6 +174,7 @@ export function criarMesa(ctx) {
 
   function abaHtml() {
     if (U.aba === 'luta') return lutaGMHtml();
+    if (U.aba === 'sons') return ctx.som?.()?.painelHtml() || '';
     if (U.aba === 'grupo') return grupoHtml();
     if (U.aba === 'mesa') return `${pausaHtml()}${circuloHtml()}${G.estadoHtml()}${S.noite?.log?.length ? `<div class="g-painel"><h4>O que aconteceu na noite</h4><ol class="ms-log">${S.noite.log.slice(0, 12).map((l) => `<li>${esc(l.t)}</li>`).join('')}</ol></div>` : ''}`;
     return rolagensHtml();
@@ -818,6 +819,7 @@ export function criarMesa(ctx) {
 
   // ---------- eventos ----------
   async function click(e) {
+    if (e.target.closest('[data-som],[data-som-ef]') && ctx.som?.()) { await ctx.som().click(e); return true; }
     const g = e.target.closest('[data-g]');
     if (g && isGM()) { await G.click(e); return true; }
     const t = e.target.closest('[data-ms],[data-dk]'); if (!t) return false;
@@ -877,6 +879,7 @@ export function criarMesa(ctx) {
     return true;
   }
   async function onChange(t) {
+    if (t.matches('[data-som-vol]') && ctx.som?.()) { ctx.som().change({ target: t }); return true; }
     if (G.change(t)) return true;
     if (t.matches('[data-proj],[data-proj-lugar]')) { const p = ctx.pres?.()?.ajustar(t); if (p) await salvaMesa(p); return true; }
     if (t.matches('[data-ms-dono]')) {
