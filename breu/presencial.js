@@ -8,8 +8,10 @@ export const LUGARES = [
 ];
 
 export function criarPresencial(ctx) {
-  const { S, esc, MAPA } = ctx;
-  let ro = null;
+  const { S, esc, MAPA, sb } = ctx;
+  let ro = null, arr = null;
+  const ROT = { t: 180, e: 90, d: -90, b: 0 };
+  const posDe = (k) => conf().pos?.[k];
 
   const conf = () => S.mesa?.proj || {};
   const ativos = () => S.chars.filter((c) => c.status === 'aprovado' && !(S.mesa?.ausentes || []).includes(c.id));
@@ -23,6 +25,7 @@ export function criarPresencial(ctx) {
   }
 
   function cartao(k, id) {
+    const p = posDe(k), livre = p ? ` livre" style="left:${p.x}%;top:${p.y}%;transform:translate(-50%,-50%) rotate(${p.r || 0}deg)` : '';
     const c = S.chars.find((x) => x.id === id); if (!c) return `<div class="pj-lugar vazio" data-lugar="${k}"></div>`;
     const b = ctx.barras(c), t = S.noite?.grupo?.[c.id] || { sangue: b.sangue, prumo: b.prumo, brasa: b.brasa, pavor: 0 };
     const est = ctx.estadoDe(c);
@@ -30,7 +33,7 @@ export function criarPresencial(ctx) {
     const barra = (cls, v, max, lbl) => `<div class="pj-bar ${cls}"><span>${lbl}</span><i><b style="width:${max ? Math.max(0, Math.min(100, (v / max) * 100)) : 0}%"></b></i><em>${v}<small>/${max}</small></em></div>`;
     const pips = (n, max) => Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('');
     const quem = S.members?.find((m) => m.user_id === c.owner)?.display_name || '';
-    return `<div class="pj-lugar ${est} ${vez ? 'vez' : ''}" data-lugar="${k}">
+    return `<div class="pj-lugar ${est} ${vez ? 'vez' : ''}${livre}" data-lugar="${k}">${ctx.podeArrumar?.() ? `<button class="pj-girar" data-pj-girar="${k}" title="Girar o cartão" aria-label="Girar o cartão">⟳</button>` : ''}
       <span class="pj-foto"><img src="${esc(ctx.picChar(c))}" alt=""></span>
       <div class="pj-info">
         <div class="pj-nome"><b>${esc(c.data.nome?.split(' ')[0] || '')}</b>${quem ? `<small>${esc(quem)}</small>` : ''}${vez ? '<em class="pj-vez">É a sua vez</em>' : est === 'caido' ? '<em>Caído</em>' : est === 'panico' ? '<em>Em pânico</em>' : est === 'ferido' ? '<em>Ferido</em>' : ''}</div>
@@ -41,7 +44,8 @@ export function criarPresencial(ctx) {
 
   function lugaresHtml(lado) {
     const L = lugares();
-    return LUGARES.filter(([k]) => k[0] === lado || k === lado).map(([k]) => cartao(k, L[k])).join('');
+    if (lado === 'livre') return LUGARES.filter(([k]) => posDe(k) && L[k]).map(([k]) => cartao(k, L[k])).join('');
+    return LUGARES.filter(([k]) => (k[0] === lado || k === lado) && !(posDe(k) && L[k])).map(([k]) => cartao(k, L[k])).join('');
   }
 
   function view() {
@@ -54,6 +58,7 @@ export function criarPresencial(ctx) {
       <div class="pj-tab">${c ? MAPA.api.stageHtml() : '<div class="pj-espera">A mesa está escura.</div>'}</div>
       <div class="pj-lado pj-dir" data-pj-lado="d">${lugaresHtml('d')}</div>
       <div class="pj-lado pj-baixo" data-pj-lado="b">${lugaresHtml('b')}</div>
+      <div class="pj-livres" data-pj-lado="livre">${lugaresHtml('livre')}</div>
     </div>`;
   }
 
@@ -67,8 +72,39 @@ export function criarPresencial(ctx) {
     g.style.backgroundSize = `${p}px ${p}px`;
   }
 
+  // o mestre arruma os lugares direto na tela do projetor: arrastar move, ⟳ gira
+  async function salvar() { if (!ctx.podeArrumar?.()) return; await sb.from('breu_state').upsert({ key: 'mesa', value: S.mesa, updated_at: new Date().toISOString() }); }
+  function setPos(k, v) { S.mesa ||= {}; const p = { ...(S.mesa.proj || {}) }; p.pos = { ...(p.pos || {}), [k]: v }; S.mesa.proj = p; }
+  function arrumar(root) {
+    root.addEventListener('click', async (e) => {
+      const g = e.target.closest('[data-pj-girar]'); if (!g) return;
+      e.stopPropagation(); const k = g.dataset.pjGirar, el = g.closest('.pj-lugar'), box = root.getBoundingClientRect(), r = el.getBoundingClientRect();
+      const p = posDe(k) || { x: ((r.left + r.width / 2 - box.left) / box.width) * 100, y: ((r.top + r.height / 2 - box.top) / box.height) * 100, r: ROT[k[0]] ?? 0 };
+      setPos(k, { ...p, r: ((p.r || 0) + 90) % 360 }); pintar(); await salvar();
+    });
+    root.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('[data-pj-girar]')) return;
+      const el = e.target.closest('.pj-lugar:not(.vazio)'); if (!el) return;
+      e.preventDefault();
+      const k = el.dataset.lugar, box = root.getBoundingClientRect(), r = el.getBoundingClientRect();
+      const ini = posDe(k) || { x: ((r.left + r.width / 2 - box.left) / box.width) * 100, y: ((r.top + r.height / 2 - box.top) / box.height) * 100, r: ROT[k[0]] ?? 0 };
+      if (!posDe(k)) { setPos(k, ini); pintar(); }
+      const sx = e.clientX, sy = e.clientY;
+      arr = { k, ini, el: root.querySelector(`.pj-lugar[data-lugar="${k}"]`), box };
+      arr.el?.classList.add('arrastando');
+      const mover = (ev) => {
+        const x = Math.max(3, Math.min(97, ini.x + ((ev.clientX - sx) / box.width) * 100)), y = Math.max(3, Math.min(97, ini.y + ((ev.clientY - sy) / box.height) * 100));
+        setPos(k, { ...ini, x, y }); if (arr.el) { arr.el.style.left = x + '%'; arr.el.style.top = y + '%'; }
+      };
+      const soltar = async () => { removeEventListener('pointermove', mover); removeEventListener('pointerup', soltar); arr?.el?.classList.remove('arrastando'); arr = null; await salvar(); };
+      addEventListener('pointermove', mover); addEventListener('pointerup', soltar);
+    });
+  }
+
   function mount() {
     ro?.disconnect();
+    const raiz = document.querySelector('.proj');
+    if (raiz && ctx.podeArrumar?.() && !raiz.dataset.arruma) { raiz.dataset.arruma = '1'; arrumar(raiz); }
     const st = document.querySelector('.proj [data-mpstage]');
     if (st) { ro = new ResizeObserver(grade); ro.observe(st); grade(); }
     document.documentElement.classList.add('modo-proj');
@@ -77,8 +113,8 @@ export function criarPresencial(ctx) {
 
   // atualiza só os lugares (vida, vez da luta), sem mexer no tabuleiro
   function pintar() {
-    const r = document.querySelector('.proj'); if (!r) return;
-    for (const lado of ['t', 'b', 'e', 'd']) { const el = r.querySelector(`[data-pj-lado="${lado}"]`); if (el) el.innerHTML = lugaresHtml(lado); }
+    const r = document.querySelector('.proj'); if (!r || arr) return;
+    for (const lado of ['t', 'b', 'e', 'd', 'livre']) { const el = r.querySelector(`[data-pj-lado="${lado}"]`); if (el) el.innerHTML = lugaresHtml(lado); }
     const k = conf(); r.style.setProperty('--pm', (k.margem ?? 6) + 'vmin'); r.classList.toggle('grade', k.grade !== false);
     grade();
   }
@@ -91,6 +127,8 @@ export function criarPresencial(ctx) {
       <div class="ms-projl">${LUGARES.map(([key, n]) => `<label><span>${n}</span><select data-proj-lugar="${key}"><option value="-" ${L[key] ? '' : 'selected'}>Ninguém</option>${ativos().map((c) => `<option value="${c.id}" ${L[key] === c.id ? 'selected' : ''}>${esc(c.data.nome)}</option>`).join('')}</select></label>`).join('')}</div>
       <label class="ms-projr"><span>Círculo das peças: <b>${k.anel ?? 90}px</b></span><input type="range" min="40" max="220" step="5" value="${k.anel ?? 90}" data-proj="anel"></label>
       <label class="ms-projr"><span>Margem até a borda da mesa: <b>${k.margem ?? 6}</b></span><input type="range" min="0" max="25" step="1" value="${k.margem ?? 6}" data-proj="margem"></label>
+      <p class="ms-dica">Na tela do projetor, arraste os cartões dos jogadores para onde quiser e gire no ⟳.</p>
+      ${Object.keys(k.pos || {}).length ? '<label class="ms-projc"><input type="checkbox" data-proj="recolocar"> Voltar os cartões para os lugares de fábrica</label>' : ''}
       <label class="ms-projc"><input type="checkbox" data-proj="grade" ${k.grade === false ? '' : 'checked'}> Mostrar a grade de passos</label>
       <label class="ms-projc"><input type="checkbox" data-proj="todos" ${k.todos ? 'checked' : ''}> Bichos e gente da vila também viram círculo (para peças de papel)</label></div>`;
   }
@@ -106,7 +144,8 @@ export function criarPresencial(ctx) {
       const atual = lugares();
       for (const [key] of LUGARES) if (!(key in lug)) lug[key] = atual[key] && atual[key] !== id ? atual[key] : '-';
       k.lugares = lug;
-    } else if (t.dataset.proj === 'grade' || t.dataset.proj === 'todos') k[t.dataset.proj] = t.checked;
+    } else if (t.dataset.proj === 'recolocar') { if (t.checked) k.pos = {}; }
+    else if (t.dataset.proj === 'grade' || t.dataset.proj === 'todos') k[t.dataset.proj] = t.checked;
     else if (t.dataset.proj) k[t.dataset.proj] = +t.value;
     else return false;
     return { proj: k };

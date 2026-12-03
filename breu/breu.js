@@ -5,9 +5,9 @@ import * as M from './mestre-dados.js?v=2';
 import * as C from './combate.js?v=1';
 import * as CT from './conteudo.js';
 import { ligado as fisico, chaveHtml as fisicoHtml, pedirDados, quandoMudar } from './fisico.js?v=1';
-import { criarMapa } from './mapa.js?v=53';
+import { criarMapa } from './mapa.js?v=54';
 import { criarMesa } from './mesa.js?v=57';
-import { criarPresencial } from './presencial.js?v=1';
+import { criarPresencial } from './presencial.js?v=2';
 
 // Mesmo projeto e mesmas contas do Por Um Fio; as tabelas do Breu são separadas (breu_*).
 const SUPABASE_URL = 'https://pziqkepgluxvdikllfwq.supabase.co';
@@ -52,7 +52,7 @@ function criarAMesa() {
     charById: (id) => charById(id), picChar: (c) => picChar(c), estCls: (c) => estCls(c), estadoDe: (c) => estadoDe(c), ESTADOS,
     trackerDe: (c) => trackerDe(c), garantirNoite: () => { S.noite ||= novaNoite(); }, virarFase: () => virarFase(), salvarNoite: () => salvarNoite(),
     registrar: (c, l, r, d) => registrar(c, l, r, d), logNoite: (t) => logNoite(t), mexerNoite: (fn) => { S.noite ||= novaNoite(); fn(S.noite); salvarNoite(); MESA?.repintar(); }, salvarChar: (c) => saveNow(c), pres: () => PRES });
-  PRES = criarPresencial({ S, esc, MAPA, picChar: (c) => picChar(c), estadoDe: (c) => estadoDe(c), barras: (c) => R.barras(c.data), rerender: () => rerender() });
+  PRES = criarPresencial({ S, esc, MAPA, sb, podeArrumar: () => isGM(), picChar: (c) => picChar(c), estadoDe: (c) => estadoDe(c), barras: (c) => R.barras(c.data), rerender: () => rerender() });
 }
 // repinta a tela certa: a mesa do mestre se repinta por partes, o resto recarrega
 function rr() { if (proj()) { PRES?.pintar(); MAPA.redraw(); return; } if (naMesa() && MESA) { MESA.repintar(); MAPA.redraw(); } else rerender(); }

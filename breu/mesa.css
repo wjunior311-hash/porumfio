@@ -802,3 +802,10 @@ html.modo-proj, html.modo-proj body { background: #000; overflow: hidden; }
 .mesa.pres .ms-abas { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .ms-proj select { width: 100%; background: #151b22; color: var(--claro); border: 1px solid var(--line); border-radius: 6px; padding: 5px 6px; font: inherit; font-size: 13px; }
 .ms-proj input[type=range], .ms-proj input[type=checkbox] { accent-color: #b64a2b; }
+.pj-livres { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
+.pj-livres .pj-lugar { position: absolute; pointer-events: auto; }
+.pj-lugar { position: relative; touch-action: none; }
+.pj-lugar.arrastando { outline: 2px dashed rgba(242,194,122,.8); outline-offset: 4px; transition: none; }
+.pj-girar { position: absolute; top: .6vmin; right: .6vmin; width: 3.4vmin; height: 3.4vmin; min-width: 26px; min-height: 26px; border-radius: 50%; border: 1px solid rgba(215,211,200,.3); background: #151b22; color: #e8e3d8; font-size: max(13px, 1.8vmin); line-height: 1; cursor: pointer; opacity: 0; transition: opacity .2s; }
+.pj-lugar:hover .pj-girar, .pj-lugar.arrastando .pj-girar { opacity: 1; }
+.proj .pj-lugar:not(.vazio) { cursor: grab; }
