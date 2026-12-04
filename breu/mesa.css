@@ -835,3 +835,10 @@ body.tv-on .retrato small { display: none; }
 .sm-efs { display: flex; flex-wrap: wrap; gap: 6px; }
 .sm-vol { display: grid; gap: 6px; margin-top: 14px; }
 .sm-vol input { width: 100%; }
+/* o tabuleiro do projetor cabe inteiro na área do meio (antes o mínimo de 100% de largura cortava a parte de baixo) */
+.proj .mp-stage { min-width: 0; }
+.pj-cheia { position: fixed; right: 12px; bottom: 12px; z-index: 30; background: #151b22; color: #e8e3d8; border: 1px solid rgba(215,211,200,.3); border-radius: 8px; padding: 8px 12px; font-size: 14px; cursor: pointer; opacity: .35; transition: opacity .2s; }
+.pj-cheia:hover { opacity: 1; }
+html:fullscreen .pj-cheia { display: none; }
+html:fullscreen .proj, html:fullscreen .tv { cursor: none; }
+html:fullscreen .proj:hover { cursor: default; }

@@ -746,7 +746,9 @@ export function criarMesa(ctx) {
   }
   function mostrarProgresso(q) { if (video?.dataset.qual !== q) return; const b = video.querySelector('.vd-carrega i'); if (b) b.style.width = Math.round(vids[q].progresso * 100) + '%'; }
   // baixa a abertura primeiro, depois os vídeos da noite
-  const preCarregarVideo = () => setTimeout(() => baixarVideo('abertura2').then(() => baixarVideo('noite')).then(() => baixarVideo('fenda')).then(() => baixarVideo('celeste')).then(() => baixarVideo('rasgados')), 1500);
+  // na mesa presencial (mestre, projetor, TV) o vídeo toca direto do site, sem baixar antes: várias janelas no mesmo computador travavam
+  const semBaixar = () => ['mestre', 'projetor', 'tv'].includes(ctx.route().name);
+  const preCarregarVideo = () => semBaixar() ? null : setTimeout(() => baixarVideo('abertura2').then(() => baixarVideo('noite')).then(() => baixarVideo('fenda')).then(() => baixarVideo('celeste')).then(() => baixarVideo('rasgados')), 1500);
   // o vídeo toca para todos, por cima do mapa (não em tela cheia)
   async function tocarVideo(qual) {
     if (!isGM()) return;
@@ -789,15 +791,18 @@ export function criarMesa(ctx) {
     const el = video.querySelector('video'), somB = video.querySelector('.vd-som');
     document.body.classList.add('vendo-video');
     const caixa = video;
-    baixarVideo(q).then((url) => {
+    const comecar = (url) => {
       if (video !== caixa) return;
       caixa.querySelector('.vd-carrega').hidden = true;
       el.src = url;
+      // na mesa presencial a tela do mestre toca muda: o som sai só na TV (no mesmo computador, sairia dobrado)
+      if (ctx.route().name === 'mestre') el.muted = true;
       // quem chegou atrasado (mais de 8 s) pula para onde os outros estão
       const atraso = (Date.now() - v.em) / 1000;
       if (atraso > 8 && atraso < (q === 'abertura' ? 70 : 12)) el.addEventListener('loadedmetadata', () => { el.currentTime = atraso; }, { once: true });
-      el.play().catch(() => { el.muted = true; el.play().catch(() => {}); somB.hidden = false; });
-    });
+      el.play().catch(() => { el.muted = true; el.play().catch(() => {}); if (ctx.route().name !== 'mestre') somB.hidden = false; });
+    };
+    if (semBaixar() && !d.url) { el.preload = 'auto'; comecar(VIDEOS[q].src); } else baixarVideo(q).then(comecar);
     somB.addEventListener('click', () => { el.muted = false; somB.hidden = true; el.play(); });
     el.addEventListener('ended', () => fimVideo(v));
     video.querySelector('[data-vd="pular"]')?.addEventListener('click', async () => {

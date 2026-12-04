@@ -59,6 +59,7 @@ export function criarPresencial(ctx) {
       <div class="pj-lado pj-dir" data-pj-lado="d">${lugaresHtml('d')}</div>
       <div class="pj-lado pj-baixo" data-pj-lado="b">${lugaresHtml('b')}</div>
       <div class="pj-livres" data-pj-lado="livre">${lugaresHtml('livre')}</div>
+      <button class="pj-cheia" data-pj-cheia title="Ocupa a tela inteira: some a barra do Windows e o navegador. Para sair, Esc.">⛶ Tela cheia</button>
     </div>`;
   }
 
@@ -104,6 +105,7 @@ export function criarPresencial(ctx) {
   function mount() {
     ro?.disconnect();
     const raiz = document.querySelector('.proj');
+    raiz?.querySelector('[data-pj-cheia]')?.addEventListener('click', () => document.documentElement.requestFullscreen?.().catch(() => {}));
     if (raiz && ctx.podeArrumar?.() && !raiz.dataset.arruma) { raiz.dataset.arruma = '1'; arrumar(raiz); }
     const st = document.querySelector('.proj [data-mpstage]');
     if (st) { ro = new ResizeObserver(grade); ro.observe(st); grade(); }
