@@ -47,7 +47,7 @@ export function criarPresencial(ctx) {
   }
 
   // antes da cena da vila (o capítulo de abertura e o vídeo), a mesa mostra só o logo do Breu, grande
-  const logoProj = () => (S.mesa?.passo ?? 0) < 2;
+  const logoProj = () => (S.mesa?.passo ?? 0) === 0;
   function view() {
     MAPA.api.setMesa(true);
     if (!MAPA.api.loaded()) { MAPA.load().then(() => ctx.rerender()); return '<div class="proj"><p class="pj-espera">Abrindo a mesa…</p></div>'; }
