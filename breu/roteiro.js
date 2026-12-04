@@ -106,4 +106,23 @@ export const ROTEIRO = [
     acoes: [['som', 'fim']],
     leia: [['', 'O dia nasceu. Vocês estão vivos. Antes de a gente parar: um de cada vez, o que o seu personagem leva desta noite? Uma frase basta.']],
   },
+  {
+    fase: 4, t: 'A estrada chama',
+    dica: 'O convite para a campanha longa, <b>Lua Nova</b>. Leia devagar e pare na pergunta. Se a mesa topar, siga para o último passo. Se alguém não topar, tudo bem: é a conversa para a próxima sessão, e a noite termina aqui.',
+    acoes: [['som', 'tema']],
+    leia: [['', 'A vila acorda devagar. Alguém varre a cal velha da soleira. Alguém conta as galinhas. Ninguém fala da Rosário em voz alta.'],
+      ['', 'O Brás aparece com um saco nas costas e o chapéu na mão.'],
+      ['Brás', '"Daqui a nove noites é lua nova. A romaria vai estar na estrada grande, a que desce para a cidade da muralha. Lá dentro tem círculo que nunca apaga, guarda na porta e riscador de família. E tem gente que abre a porta pra eles. Senão eles não entravam."'],
+      ['', 'Ele olha para a Priya.'],
+      ['Brás', '"Quem bordou aquela cantiga ouviu de alguém. E esse alguém ainda canta."'],
+      ['', 'A estrada está ali, no fim da vila, do jeito que estava quando vocês chegaram. Só que agora vocês sabem o que anda nela.'],
+      ['Pergunte à mesa', '"Vocês seguem juntos?"']],
+  },
+  {
+    fase: 4, t: 'O que vem: Lua Nova',
+    tvLogo: true,
+    dica: 'Sem falar nada: passe a abertura nova na TV e deixe terminar. Enquanto este passo estiver aberto, a TV mostra o logo do Breu. <b>A abertura 2.0 ainda está sendo feita:</b> o botão do vídeo aparece aqui sozinho quando ela estiver pronta.',
+    acoes: [['som', 'parar'], ['video', 'lua-nova']],
+    leia: [['Quando o vídeo acabar', 'Na próxima sessão: Lua Nova.']],
+  },
 ];

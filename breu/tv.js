@@ -1,6 +1,7 @@
 // A TV da sessão presencial: um telão escuro com a hora da noite e brasas subindo.
 // Os vídeos da sessão presencial e as aparições (Assombro, retrato) aparecem aqui, grandes.
 import { horaDaNoite } from './cenas-vivas.js?v=23';
+import { ROTEIRO } from './roteiro.js?v=3';
 
 const FASES = [[0, 'Tarde'], [0.14, 'Entardecer'], [0.28, 'Crepúsculo'], [0.44, 'Breu'], [0.62, 'Hora Morta'], [0.8, 'Antes da aurora'], [0.92, 'Aurora']];
 const nomeDa = (h) => FASES.filter(([x]) => h >= x).pop()[1];
@@ -14,7 +15,7 @@ export function criarTV(ctx) {
     return `<i style="left:${x}%;width:${s}px;height:${s}px;animation-duration:${d}s;animation-delay:${a}s;--v:${v}px"></i>`;
   }).join('');
   // antes de a sessão começar (roteiro no passo 1), a TV fica na tela de descanso, com o logo
-  const descanso = () => (S.mesa?.passo ?? 0) === 0;
+  const descanso = () => (S.mesa?.passo ?? 0) === 0 || !!ROTEIRO[S.mesa?.passo]?.tvLogo;
   function view() {
     return `<div class="tv ${descanso() ? 'descanso' : ''}" data-tv>
       <img class="tv-logo" src="img/logo-principal.webp" alt="Breu">
