@@ -6,6 +6,20 @@ export const FASE_NOME = ['Crepúsculo', 'Breu', 'Hora Morta', 'Antes da aurora'
 
 export const ROTEIRO = [
   {
+    fase: 2, t: 'Antes de começar: o que mudou',
+    tvLogo: true,
+    dica: 'Um capítulo de abertura, fora do jogo: você conta o que mudou nas regras e por quê, antes da abertura. A TV fica no logo do Breu. Leia no seu tom e ajuste os motivos se quiser; responda as dúvidas e só então siga para a abertura.',
+    acoes: [['som', 'respiro']],
+    leia: [['', 'Antes da gente voltar para a casa de farinha, quero contar o que mudou no jogo desde a última vez. Algumas coisas vieram do que vocês me falaram, outras do que eu vi na mesa.'],
+      ['Iniciativa', 'Quando começa uma luta, todo mundo rola: vocês e os bichos, como no Tormenta. A ordem fica clara e ninguém fica esperando sem saber quando é a sua vez.'],
+      ['Vantagem', 'Quem fizer uma cena boa, interpretando o personagem, ganha uma estrela. Ela vale +3 num teste que você escolher, uma vez só. É o meu jeito de premiar quem joga o personagem, não só a ficha.'],
+      ['Armas', 'A luta não é mais só riscar o círculo. Tem o arsenal da casa de farinha e cada arma tem a sua carta. A essência de algumas entra fundo nos bichos, a de outras quase não entra. Escolher com o que lutar agora faz diferença.'],
+      ['Marcas', 'Ninguém começa com Marca. Elas vêm jogando: do que vocês passarem, do que fizerem, do que a noite deixar em vocês.'],
+      ['Pavor', 'Cada vez que a noite vira, todo mundo testa o Pavor. Quem falha ganha 1. O medo cresce com a noite, como tem que ser.'],
+      ['Na mesa', 'Aqui ao vivo, vocês rolam os dados de verdade e me falam os números; eu registro. O mapa fica na mesa, a TV conta a história, e no celular fica a ficha de vocês.'],
+      ['Pergunte', '"Alguma dúvida antes da gente começar?"']],
+  },
+  {
     fase: 2, t: 'Abertura da sessão',
     dica: '<b>Antes de começar:</b> TV ligada (toque em "Ligar o telão"), projetor em tela cheia, cada miniatura no seu círculo. Quando todos estiverem sentados, passe a abertura e deixe terminar em silêncio.',
     acoes: [['som', 'tema'], ['video', 'abertura3']],
