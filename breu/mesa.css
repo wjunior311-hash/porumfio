@@ -1036,3 +1036,10 @@ html:fullscreen .proj:hover { cursor: default; }
 .proj .pj-logo img { width: min(88vw, 92vh); filter: drop-shadow(0 0 3vmin rgba(224,138,58,.45)); animation: pj-pulsa 4s ease-in-out infinite; }
 @keyframes pj-pulsa { 0%, 100% { filter: brightness(1) drop-shadow(0 0 2vmin rgba(224,138,58,.3)); transform: scale(1); } 50% { filter: brightness(1.45) drop-shadow(0 0 7vmin rgba(255,150,70,.8)); transform: scale(1.025); } 62% { filter: brightness(1.1) drop-shadow(0 0 3vmin rgba(224,138,58,.45)); } }
 .proj.logo .pj-lado, .proj.logo .pj-livres { visibility: hidden; }
+
+/* o desenho da mesa na prancha: onde cada um senta */
+.pj-mini { position: relative; aspect-ratio: 16 / 9; margin: 8px 0 14px; border: 1px solid #3a342c; border-radius: 10px; background: radial-gradient(ellipse at 50% 50%, #2a231b 0%, #14110e 75%); touch-action: none; overflow: hidden; }
+.pj-mtab { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: #5a5248; letter-spacing: .3em; text-transform: uppercase; font-size: 11px; pointer-events: none; }
+.pj-mchip { position: absolute; display: flex; align-items: center; gap: 5px; padding: 3px 8px 3px 3px; border-radius: 99px; background: #e8e3d8; color: #1a1612; font-size: 12px; cursor: grab; user-select: none; white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,.5); }
+.pj-mchip img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; object-position: 50% 15%; }
+.pj-mchip button { border: 0; background: #c8772e; color: #fff; width: 18px; height: 18px; border-radius: 50%; font-size: 11px; line-height: 18px; padding: 0; cursor: pointer; }

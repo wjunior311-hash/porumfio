@@ -11,6 +11,23 @@ export function criarPresencial(ctx) {
   const { S, esc, MAPA, sb } = ctx;
   let ro = null, arr = null;
   const ROT = { t: 180, e: 90, d: -90, b: 0 };
+  const PADRAO = { b1: { x: 25, y: 91 }, b2: { x: 50, y: 91 }, b3: { x: 75, y: 91 }, t1: { x: 25, y: 9 }, t2: { x: 50, y: 9 }, t3: { x: 75, y: 9 }, e: { x: 6, y: 50 }, d: { x: 94, y: 50 } };
+  // o desenho da mesa na prancha do mestre: arrastar e girar os lugares dali
+  document.addEventListener('click', async (e) => {
+    const g = e.target.closest('[data-mini-girar]'); if (!g) return;
+    e.stopPropagation(); const k = g.dataset.miniGirar, p = posDe(k) || { ...PADRAO[k], r: ROT[k[0]] ?? 0 };
+    setPos(k, { ...p, r: ((p.r || 0) + 90) % 360 }); repMini(); await salvar();
+  }, true);
+  document.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('[data-mini-girar]')) return;
+    const el = e.target.closest('[data-mini]'), root = el?.closest('[data-pj-mini]'); if (!el || !root) return;
+    e.preventDefault();
+    const k = el.dataset.mini, box = root.getBoundingClientRect(), ini = posDe(k) || { ...PADRAO[k], r: ROT[k[0]] ?? 0 }, sx = e.clientX, sy = e.clientY;
+    const mover = (ev) => { const x = Math.max(3, Math.min(97, ini.x + ((ev.clientX - sx) / box.width) * 100)), y = Math.max(3, Math.min(97, ini.y + ((ev.clientY - sy) / box.height) * 100)); setPos(k, { ...ini, x, y }); el.style.left = x + '%'; el.style.top = y + '%'; };
+    const soltar = async () => { removeEventListener('pointermove', mover); removeEventListener('pointerup', soltar); await salvar(); };
+    addEventListener('pointermove', mover); addEventListener('pointerup', soltar);
+  });
+  function repMini() { const m = document.querySelector('[data-pj-mini]'); if (!m) return; const t = document.createElement('div'); t.innerHTML = configHtml(); const n = t.querySelector('[data-pj-mini]'); if (n) m.replaceWith(n); }
   const posDe = (k) => conf().pos?.[k];
 
   const conf = () => S.mesa?.proj || {};
@@ -127,6 +144,12 @@ export function criarPresencial(ctx) {
     const L = lugares(), k = conf();
     return `<div class="ms-proj"><span class="lbl">A mesa presencial (projetor)</span>
       <p class="ms-dica">Abra <b>#/projetor</b> na janela que vai para o projetor. Ajuste aqui: muda lá na hora.</p>
+      <p class="ms-dica"><b>Onde cada um senta:</b> arraste os nomes no desenho da mesa. Toque no ⟳ para virar o cartão para quem senta daquele lado.</p>
+      <div class="pj-mini" data-pj-mini>${Object.entries(L).filter(([, id]) => id).map(([kk, id]) => {
+        const c = S.chars.find((x) => x.id === id); if (!c) return '';
+        const p = posDe(kk) || { ...PADRAO[kk], r: ROT[kk[0]] ?? 0 };
+        return `<div class="pj-mchip" data-mini="${kk}" style="left:${p.x}%;top:${p.y}%;transform:translate(-50%,-50%) rotate(${p.r || 0}deg)"><button data-mini-girar="${kk}" aria-label="Girar">⟳</button><img src="${esc(ctx.picChar(c))}" alt=""><b>${esc(c.data.nome.split(' ')[0])}</b></div>`;
+      }).join('')}<span class="pj-mtab">mesa</span></div>
       <div class="ms-projl">${LUGARES.map(([key, n]) => `<label><span>${n}</span><select data-proj-lugar="${key}"><option value="-" ${L[key] ? '' : 'selected'}>Ninguém</option>${ativos().map((c) => `<option value="${c.id}" ${L[key] === c.id ? 'selected' : ''}>${esc(c.data.nome)}</option>`).join('')}</select></label>`).join('')}</div>
       <label class="ms-projr"><span>Tamanho dos NPCs e Assombros: <b>${Math.round((k.bon ?? 3) * 100)}%</b></span><input type="range" min="100" max="500" step="10" value="${Math.round((k.bon ?? 3) * 100)}" data-proj="bon"></label>
       <label class="ms-projr"><span>Círculo das peças: <b>${k.anel ?? 90}px</b></span><input type="range" min="40" max="220" step="5" value="${k.anel ?? 90}" data-proj="anel"></label>
