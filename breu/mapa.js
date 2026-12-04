@@ -30,7 +30,7 @@ const formaDe = (nome) => { const f = FORMA[semAcento(nome)]; return f && formaO
 const TOK_PJ = ['tiao', 'flecha', 'inacio', 'damiao', 'priya', 'kaeleen'];
 // bonecos de pé, em tamanho real (1 passo ≈ 1 m): altura em metros
 const BON = { kaeleen: 1.97, priya: 1.55, inacio: 1.75, damiao: 1.85, flecha: 1.65, tiao: 1.75, rosario: 1.65, bras: 1.85, bento: 1.8, lindalva: 1.6, celeste: 1.65, zeca: 1.75, 'celeste-rasgada': 1.65, 'zeca-rasgado': 1.75,
-  'cinza-1': 0.45, 'cinza-2': 0.95, 'cinza-3': 2.6, 'cinza-4': 3.0, 'osso-1': 1.5, 'osso-2': 1.0, 'osso-3': 2.2, 'osso-4': 2.6 };
+  'cinza-1': 0.45, 'cinza-2': 0.95, 'cinza-3': 2.6, 'cinza-4': 3.0, 'osso-1': 1.0, 'osso-2': 1.0, 'osso-3': 2.2, 'osso-4': 2.6 };
 const BON_EF = { 'cinza-1': 'tis', 'cinza-2': 'fare', 'cinza-3': 'vara', 'cinza-4': 'corc', 'osso-1': 'rola', 'osso-2': 'fare', 'osso-3': 'vara', 'osso-4': 'corc', 'celeste-rasgada': 'rasg', 'zeca-rasgado': 'rasg' };
 const bonDe = (src) => { const m = /img\/(?:tok|ass|npc|pj)\/([a-z0-9-]+)\.webp$/.exec(src || ''); return m && BON[m[1]] ? m[1] : null; };
 const fase = (id) => { let h = 0; for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) % 997; return (h % 40) / 10; };
@@ -455,7 +455,9 @@ export function criarMapa(ctx) {
       }
       const bk = bonDe(src);
       if (bk) {
-        const hp = Math.max(t.kind === 'assombro' ? 22 : 34, BON[bk] * pp) * (ctx.projetor?.() ? (ctx.projBon?.() || 1.6) : 1); // no projetor, NPCs e Assombros maiores
+        let hp = Math.max(t.kind === 'assombro' ? 22 : 34, BON[bk] * pp);
+        // no projetor, NPCs e Assombros maiores, e nunca menores que o círculo dos jogadores
+        if (ctx.projetor?.()) hp = Math.max((ctx.anelPx?.() || 90) * 1.3, hp * (ctx.projBon?.() || 3));
         return `<div class="mp-tok mp-bon ef-${BON_EF[bk] || 'gente'} k-${t.kind} ${ch ? estCls(ch) : ''} ${MP.sel === t.id ? 'sel' : ''} ${t.visivel ? '' : 'oculto'} ${t.owner === uid() ? 'meu' : ''} ${podeMover(t) ? 'mov' : ''} ${ferido ? 'ferido' : ''} ${t._dir < 0 ? 'esq' : ''}" data-tok="${t.id}" style="height:${hp}px;left:${t.x * W}px;top:${t.y * H}px;--ph:-${fase(t.id)}s">
           <img src="img/bon/${bk}.webp" alt="" draggable="false"><span class="nm">${nomeTok(t)}</span></div>`;
       }

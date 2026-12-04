@@ -128,7 +128,7 @@ export function criarPresencial(ctx) {
     return `<div class="ms-proj"><span class="lbl">A mesa presencial (projetor)</span>
       <p class="ms-dica">Abra <b>#/projetor</b> na janela que vai para o projetor. Ajuste aqui: muda lá na hora.</p>
       <div class="ms-projl">${LUGARES.map(([key, n]) => `<label><span>${n}</span><select data-proj-lugar="${key}"><option value="-" ${L[key] ? '' : 'selected'}>Ninguém</option>${ativos().map((c) => `<option value="${c.id}" ${L[key] === c.id ? 'selected' : ''}>${esc(c.data.nome)}</option>`).join('')}</select></label>`).join('')}</div>
-      <label class="ms-projr"><span>Tamanho dos NPCs e Assombros: <b>${Math.round((k.bon ?? 1.6) * 100)}%</b></span><input type="range" min="100" max="300" step="10" value="${Math.round((k.bon ?? 1.6) * 100)}" data-proj="bon"></label>
+      <label class="ms-projr"><span>Tamanho dos NPCs e Assombros: <b>${Math.round((k.bon ?? 3) * 100)}%</b></span><input type="range" min="100" max="500" step="10" value="${Math.round((k.bon ?? 3) * 100)}" data-proj="bon"></label>
       <label class="ms-projr"><span>Círculo das peças: <b>${k.anel ?? 90}px</b></span><input type="range" min="40" max="220" step="5" value="${k.anel ?? 90}" data-proj="anel"></label>
       <label class="ms-projr"><span>Margem até a borda da mesa: <b>${k.margem ?? 2}</b></span><input type="range" min="0" max="25" step="1" value="${k.margem ?? 2}" data-proj="margem"></label>
       <p class="ms-dica">Na tela do projetor, arraste os cartões dos jogadores para onde quiser e gire no ⟳.</p>
@@ -156,5 +156,5 @@ export function criarPresencial(ctx) {
     return { proj: k };
   }
 
-  return { view, mount, unmount, pintar, configHtml, ajustar, anel: () => conf().anel ?? 90, todos: () => !!conf().todos, bon: () => conf().bon ?? 1.6 };
+  return { view, mount, unmount, pintar, configHtml, ajustar, anel: () => conf().anel ?? 90, todos: () => !!conf().todos, bon: () => conf().bon ?? 3 };
 }
