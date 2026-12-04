@@ -1,7 +1,7 @@
 // A mesa ao vivo: a tela do mestre no computador (guia, mapa e painel juntos),
 // o pedido de rolagem, os dados que rolam no meio do mapa e o vídeo de abertura.
-import * as R from './regras.js?v=9';
-import * as AR from './armas.js?v=3';
+import * as R from './regras.js?v=10';
+import * as AR from './armas.js?v=4';
 import * as M from './mestre-dados.js?v=2';
 import { abrirTour, jaViu } from './tutorial.js?v=3';
 import { ligado as fisico, chaveHtml as fisicoHtml, pedirDados, quandoMudar } from './fisico.js?v=1';
@@ -10,7 +10,7 @@ import { criarGuia, faixaDe } from './guia.js?v=36';
 import { ROLA, FX_C } from './guia-dados.js?v=18';
 
 import * as C from './combate.js?v=1';
-import { ROTEIRO, FASE_NOME } from './roteiro.js?v=5';
+import { ROTEIRO, FASE_NOME } from './roteiro.js?v=6';
 const ATR = { Vigor: 'vigor', Agilidade: 'agilidade', Juízo: 'juizo', Presença: 'presenca', Firmeza: 'firmeza' };
 const ATN = Object.fromEntries(R.ATRIBUTOS.map((a) => [a.k, a.n]));
 const ORDEM_CENAS = Object.keys(CENAS_VIVAS);
@@ -77,6 +77,7 @@ export function criarMesa(ctx) {
       return `Revelar ${nomeBest(v)} aos jogadores${esc_ > 1 ? ` (${esc_} escondidos: um por clique)` : ''}`;
     }
     if (tipo === 'forma') { if (!A.formaDe(v)) return null; const t = A.tokens().find((x) => x.kind === 'npc' && x.nome === v); return t && t.img === A.formaDe(v) ? `✓ ${v} na forma verdadeira` : `Mostrar a forma verdadeira de ${v}`; }
+    if (tipo === 'marcoTodos') { const t = pjs(), com = t.filter((c) => c.data.marcos.some((x) => x.motivo === 'Sobreviveu à noite mais comprida')).length; return com && com === t.length ? '✓ Todos ganharam o marco' : 'Dar o marco a todos: "Sobreviveu à noite mais comprida"'; }
     if (tipo === 'fase') {
       const i = +v, f = M.FASES[i], agora = S.noite?.fase ?? -1;
       if (!f) return null;
@@ -89,6 +90,7 @@ export function criarMesa(ctx) {
     if (tipo === 'arsenal') { S.mesa = { ...(S.mesa || {}), arsenal: !S.mesa?.arsenal }; await sb.from('breu_state').upsert({ key: 'mesa', value: S.mesa, updated_at: new Date().toISOString() }); toast(S.mesa.arsenal ? 'Cada jogador vê o arsenal e escolhe uma peça.' : 'Arsenal fechado.'); repintar(); return; }
     if (tipo === 'prova') { const pv = PROVAS[v]; if (pv) { A.efeitoTodos({ tipo: 'retrato', ...pv }); toast('A imagem abriu na tela de todos.'); } return; }
     if (tipo === 'video') { tocarVideo(v); return; }
+    if (tipo === 'marcoTodos') { await ctx.marcoTodos(); return; }
     if (tipo === 'cena') { const c = await A.garantirCena(v); if (c) await A.mostrarCena(c.id); }
     else if (tipo === 'grupo') await A.porGrupo();
     else if (tipo === 'npc') await A.porNpc(v);
@@ -385,7 +387,7 @@ export function criarMesa(ctx) {
   // Um passo da história por vez no meio; à direita, o que está na TV e na mesa, o grupo e as ameaças; embaixo, som e vídeos.
   // Todo botão diz para onde vai: TV, mesa (projetor) ou todos (celulares).
   const passoAt = () => Math.max(0, Math.min(ROTEIRO.length - 1, S.mesa?.passo ?? 0));
-  const DESTINO = { video: 'tv', som: 'tv', ef: 'tv', cena: 'mesa', grupo: 'mesa', npc: 'mesa', assombro: 'mesa', revelar: 'mesa', forma: 'mesa', fase: 'todos' };
+  const DESTINO = { video: 'tv', som: 'tv', ef: 'tv', cena: 'mesa', grupo: 'mesa', npc: 'mesa', assombro: 'mesa', revelar: 'mesa', forma: 'mesa', fase: 'todos', marcoTodos: 'todos' };
   const TAG = { tv: '<span class="pr-tag ptv">▶ TV</span>', mesa: '<span class="pr-tag pmesa">▦ Mesa</span>', todos: '<span class="pr-tag todos">📱 Celulares</span>' };
   function prNomeAcao(tipo, v) {
     const som = ctx.som?.();
@@ -419,8 +421,15 @@ export function criarMesa(ctx) {
     return `<div class="pr-cab"><span class="lbl">Passo ${at + 1} de ${ROTEIRO.length} · ${FASE_NOME[p.fase]}</span><h1>${esc(p.t)}</h1></div>
       <div class="pr-dica">${p.dica}</div>
       ${p.acoes.length ? `<div class="pr-acoes">${p.acoes.map(prAcaoBtn).join('')}</div>` : ''}
-      ${ferr}${leia}
+      ${ferr}${p.painel === 'marcos' ? prMarcos() : ''}${leia}
       <div class="pr-nav">${at ? `<button class="btn" data-pr-ir="${at - 1}">← Passo anterior</button>` : '<span></span>'}${prox ? `<button class="btn primary pr-prox" data-pr-ir="${at + 1}">Próximo: ${esc(prox.t)} →</button>` : '<span class="lbl">Fim do roteiro</span>'}</div>`;
+  }
+  function prMarcos() {
+    return `<div class="pr-marcos"><span class="lbl">Quem já escolheu a melhoria</span>${pjs().map((c) => {
+      const p = c.data, n = R.marcosGanhos(p), pend = R.melhoriasPendentes(p), ult = p.melhorias.at(-1);
+      const st = !n ? '<span class="dim">sem marco ainda</span>' : pend ? '<span class="esp">escolhendo…</span>' : `<span class="ok">✓ ${esc(R.descreveMelhoria(ult))}</span>`;
+      return `<div class="pr-mc"><span class="pr-foto"><img src="${esc(ctx.picChar(c))}" alt=""></span><b>${esc(p.nome.split(' ')[0])}</b>${st}<small>Sangue ${R.barras(p).sangue}</small></div>`;
+    }).join('')}</div>`;
   }
   function prTv() {
     const v = S.video, vivo = v?.acao === 'tocar' && Date.now() - (v.em || 0) < 4 * 60e3, som = ctx.som?.(), t = som?.tocando();
@@ -555,6 +564,7 @@ export function criarMesa(ctx) {
     r = await sb.from('breu_tokens').upsert(m.tokens); if (r.error) throw r.error;
     const agora = new Date().toISOString();
     for (const [key, value] of Object.entries(m.state)) { r = await sb.from('breu_state').upsert({ key, value, updated_at: agora }); if (r.error) throw r.error; }
+    await ctx.desfazerMarcoNoite?.();
   }
   async function prClick(e) {
     const cc = e.target.closest('[data-calc-c]');
@@ -775,6 +785,16 @@ export function criarMesa(ctx) {
     const c = meuChar(), cena = A.cena(), a = U.jm || 'agora';
     if (!c || c.owner !== uid()) return `<div class="jm"><div class="jm-corpo"><p class="ms-dica" style="padding:20px">Seu personagem ainda não foi aprovado pelo mestre.</p><a class="btn block" href="#/">Voltar</a></div></div>`;
     if (pausado()) return `<div class="jm"><header class="jm-top">${jmTopo(c)}</header><div class="jm-corpo">${dockHtml()}</div></div>`;
+    if (R.melhoriasPendentes(c.data)) {
+      const mc = c.data.marcos[R.melhoriasFeitas(c.data)], b = R.barras(c.data);
+      return `<div class="jm jm-marco"><div class="jmm-brasa" aria-hidden="true"></div>
+        <span class="jmm-pic"><img src="${esc(ctx.picChar(c))}" alt=""></span>
+        <span class="lbl">Marco ${R.melhoriasFeitas(c.data) + 1}</span>
+        <h1>${esc(mc?.motivo || 'Um marco')}</h1>
+        <p>A noite deixou coisa em ${esc(c.data.nome.split(' ')[0])}. O corpo endureceu: <b>+2 de Sangue</b> (agora ${b.sangue}).</p>
+        <p>E uma coisa você escolhe: o que ${esc(c.data.nome.split(' ')[0])} aprendeu ou melhorou nesta noite.</p>
+        <a class="btn primary block" href="#/evoluir/${c.id}">Escolher a melhoria</a></div>`;
+    }
     return `<div class="jm ${a === 'mover' ? 'movendo' : ''}" data-mproot>
       <header class="jm-top" data-jm-top>${jmTopo(c)}</header>
       <div class="jm-corpo" data-jm-corpo ${a === 'mover' ? 'hidden' : ''}>${a === 'mover' ? '' : jmCorpo(c)}</div>

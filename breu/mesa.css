@@ -994,3 +994,37 @@ html:fullscreen .proj:hover { cursor: default; }
 .jm-dica { margin: 8px 12px; font-size: 13.5px; color: #cfc8bb; }
 .jm [hidden] { display: none !important; }
 .jm-pavor { margin: 0; font-size: 12.5px; color: #b9cde0; }
+/* o primeiro marco: TV */
+.tv-marco { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 5vh; padding: 6vh 4vw; }
+.tv-marco.on { display: flex; }
+.tv:has(.tv-marco.on) .tv-logo { opacity: 0 !important; animation: none; }
+.tvm-cab { text-align: center; color: #e8e3d8; }
+.tvm-cab span { display: block; font: 600 1.6vw var(--display, Georgia); letter-spacing: .5em; text-transform: uppercase; color: #c8772e; margin-bottom: 1.4vh; }
+.tvm-cab b { font: 400 3.6vw var(--display, Georgia); font-style: italic; }
+.tvm-pjs { display: flex; gap: 3vw; justify-content: center; flex-wrap: wrap; }
+.tvm-pj { display: grid; justify-items: center; gap: 1.6vh; color: #8d877d; transition: color 1.5s; }
+.tvm-pj b { font: 600 1.7vw var(--display, Georgia); letter-spacing: .04em; }
+.tvm-foto { width: 11vw; height: 11vw; border-radius: 50%; overflow: hidden; border: 3px solid #2a2622; filter: grayscale(1) brightness(.35); transition: filter 1.8s, border-color 1.8s, box-shadow 1.8s; }
+.tvm-foto img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; display: block; background: #d7d3c8; }
+.tvm-pj.ganhou .tvm-foto { filter: grayscale(.8) brightness(.55); border-color: #5a3a22; animation: tvm-resp 3s ease-in-out infinite; }
+.tvm-pj.aceso { color: #f2e6d0; }
+.tvm-pj.aceso .tvm-foto { filter: none; border-color: #e08a3a; box-shadow: 0 0 3vw rgba(224,138,58,.55), 0 0 .6vw rgba(255,200,140,.9); }
+.tvm-pj.acendeu .tvm-foto { animation: tvm-acende 1.6s ease-out; }
+.tvm-pe { color: #a59f94; font: italic 1.6vw var(--display, Georgia); margin: 0; }
+@keyframes tvm-resp { 50% { box-shadow: 0 0 2vw rgba(224,138,58,.25); } }
+@keyframes tvm-acende { 0% { box-shadow: 0 0 0 rgba(255,220,170,0); filter: brightness(3) saturate(0); } 25% { box-shadow: 0 0 8vw 2vw rgba(255,200,140,.9); } 100% { } }
+/* o primeiro marco: prancha */
+.pr-marcos { display: grid; gap: 6px; margin: 0 0 18px; padding: 14px; border: 1px solid rgba(224,138,58,.35); border-radius: 12px; background: rgba(224,138,58,.05); }
+.pr-mc { display: grid; grid-template-columns: 36px 90px 1fr auto; gap: 10px; align-items: center; font-size: 15px; }
+.pr-mc .ok { color: #9fd08a; } .pr-mc .esp { color: #e0a05a; } .pr-mc small { color: #8d877d; }
+/* o primeiro marco: celular */
+.jm-marco { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px; padding: 32px 24px; background: radial-gradient(ellipse at 50% 30%, #2a140a 0%, #0b0d10 60%); color: #e8e3d8; position: relative; overflow: hidden; }
+.jm-marco .jmm-pic img { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; object-position: 50% 15%; display: block; background: #d7d3c8; border: 3px solid #e08a3a; box-shadow: 0 0 40px rgba(224,138,58,.55); animation: jmm-acende 1.8s ease-out both; }
+.jm-marco .lbl { color: #e08a3a; letter-spacing: .4em; animation: jmm-sobe .8s .6s both; }
+.jm-marco h1 { font: italic 400 28px/1.2 var(--display, Georgia); margin: 0; animation: jmm-sobe .8s .9s both; }
+.jm-marco p { margin: 0; max-width: 32ch; color: #c9c2b5; line-height: 1.5; animation: jmm-sobe .8s 1.2s both; }
+.jm-marco .btn { max-width: 320px; margin-top: 10px; animation: jmm-sobe .8s 1.6s both; }
+.jmm-brasa { position: absolute; left: 50%; top: 30%; width: 10px; height: 10px; border-radius: 50%; background: #ffd9a0; transform: translate(-50%, -50%); animation: jmm-brasa 1.6s ease-out both; pointer-events: none; }
+@keyframes jmm-brasa { 0% { box-shadow: 0 0 0 0 rgba(255,190,120,.9); opacity: 1; } 100% { box-shadow: 0 0 0 70vmax rgba(224,138,58,0); opacity: 0; } }
+@keyframes jmm-acende { 0% { filter: brightness(0); transform: scale(.85); } 40% { filter: brightness(2.2) saturate(0); } 100% { filter: none; transform: none; } }
+@keyframes jmm-sobe { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }

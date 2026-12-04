@@ -245,8 +245,9 @@ export function marcas(p) {
 export function barras(p) {
   const a = atrib(p), f = oficioDe(p), ms = marcas(p), g = geraisDe(p).map((x) => x.k);
   return {
-    sangue: 10 + a.vigor * 3 + (g.includes('couro-duro') ? 3 : 0),
-    prumo: 6 + a.firmeza * 2 - ms.filter((m) => !m.sangue).length + (g.includes('cabeca-fria') ? 2 : 0),
+    // cada marco: +2 Sangue máximo; a cada dois marcos, +1 Prumo máximo
+    sangue: 10 + a.vigor * 3 + (g.includes('couro-duro') ? 3 : 0) + 2 * (p.marcos?.length || 0),
+    prumo: 6 + a.firmeza * 2 - ms.filter((m) => !m.sangue).length + (g.includes('cabeca-fria') ? 2 : 0) + Math.floor((p.marcos?.length || 0) / 2),
     brasa: domDe(p).brasa + (g.includes('brasa-guardada') && domIndex(p) > 0 ? 1 : 0),
     defesa: 10 + a.agilidade + (f?.protecao || 0),
     sombra: ms.filter((m) => m.sangue).length,

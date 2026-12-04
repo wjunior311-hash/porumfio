@@ -1,14 +1,14 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import * as R from './regras.js?v=9';
-import * as AR from './armas.js?v=3';
+import * as R from './regras.js?v=10';
+import * as AR from './armas.js?v=4';
 import * as M from './mestre-dados.js?v=2';
 import * as C from './combate.js?v=1';
 import * as CT from './conteudo.js';
 import { ligado as fisico, chaveHtml as fisicoHtml, pedirDados, quandoMudar } from './fisico.js?v=1';
-import { criarMapa } from './mapa.js?v=55';
-import { criarMesa } from './mesa.js?v=74';
+import { criarMapa } from './mapa.js?v=56';
+import { criarMesa } from './mesa.js?v=75';
 import { criarPresencial } from './presencial.js?v=4';
-import { criarTV } from './tv.js?v=6';
+import { criarTV } from './tv.js?v=7';
 import { criarSom } from './som.js?v=3';
 
 // Mesmo projeto e mesmas contas do Por Um Fio; as tabelas do Breu são separadas (breu_*).
@@ -50,13 +50,13 @@ const MAPA = criarMapa({ sb, S, isGM: () => isGM() && !proj() && !tvR(), projeto
   logNoite: (t) => { if (!isGM()) return; S.noite ||= novaNoite(); logNoite(t); salvarNoite(); } });
 let MESA = null, PRES = null;
 const SOM = criarSom({ S, sb, esc, toast: (t) => toast(t), route: () => route(), mudou: () => { if (route().name === 'mestre') MESA?.repintar(); } });
-const TV = criarTV({ S, aoLigar: () => { MESA?.baixarVideo(); SOM.ligar(); } });
+const TV = criarTV({ S, picChar: (c) => picChar(c), aoLigar: () => { MESA?.baixarVideo(); SOM.ligar(); } });
 quandoMudar(() => { if (route().name === 'ficha') rerender(); });
 function criarAMesa() {
   MESA = criarMesa({ sb, S, esc, toast, isGM: () => isGM() && !tvR(), MAPA, route: () => route(), go: (p) => go(p), rerender: () => rerender(),
     charById: (id) => charById(id), picChar: (c) => picChar(c), estCls: (c) => estCls(c), estadoDe: (c) => estadoDe(c), ESTADOS,
     trackerDe: (c) => trackerDe(c), garantirNoite: () => { S.noite ||= novaNoite(); }, virarFase: () => virarFase(), salvarNoite: () => salvarNoite(),
-    registrar: (c, l, r, d) => registrar(c, l, r, d), logNoite: (t) => logNoite(t), mexerNoite: (fn) => { S.noite ||= novaNoite(); fn(S.noite); salvarNoite(); MESA?.repintar(); }, salvarChar: (c) => saveNow(c), pres: () => PRES, som: () => SOM });
+    registrar: (c, l, r, d) => registrar(c, l, r, d), logNoite: (t) => logNoite(t), mexerNoite: (fn) => { S.noite ||= novaNoite(); fn(S.noite); salvarNoite(); MESA?.repintar(); }, salvarChar: (c) => saveNow(c), pres: () => PRES, som: () => SOM, marcoTodos: () => marcoTodos(), desfazerMarcoNoite: () => desfazerMarcoNoite() });
   PRES = criarPresencial({ S, esc, MAPA, sb, podeArrumar: () => isGM(), picChar: (c) => picChar(c), estadoDe: (c) => estadoDe(c), barras: (c) => R.barras(c.data), rerender: () => rerender() });
 }
 // repinta a tela certa: a mesa do mestre se repinta por partes, o resto recarrega
@@ -112,6 +112,7 @@ function subscribe() {
         if (i < 0) S.chars.push(p.new);
         else if (route().name !== 'criar' || route().arg !== p.new.id) S.chars[i] = p.new;
       }
+      if (tvR()) { TV.pintar(); return; }
       if (!['criar', 'evoluir'].includes(route().name) || (route().name === 'evoluir' && !ui.evo?.tipo)) rerender();
     })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'breu_cenas' }, (p) => MAPA.onCena(p))
@@ -309,6 +310,31 @@ function viewMesa() {
 // ---------- painel do mestre: a noite ----------
 let noiteSalvando = false;
 const aprovados = () => S.chars.filter((c) => c.status === 'aprovado');
+// o primeiro marco da campanha: todos de uma vez, saindo da noite com Sangue e Prumo cheios
+const MOTIVO_NOITE = 'Sobreviveu à noite mais comprida';
+async function marcoTodos() {
+  S.noite ||= novaNoite(); let n = 0;
+  for (const c of aprovados().filter((c) => !(S.mesa?.ausentes || []).includes(c.id))) {
+    if (!c.data.marcos.some((m) => m.motivo === MOTIVO_NOITE)) {
+      const { error } = await sb.rpc('breu_dar_marco', { cid: c.id, motivo: MOTIVO_NOITE });
+      if (error) { toast('Não consegui dar o marco a ' + c.data.nome + '.'); continue; }
+      c.data.marcos.push({ motivo: MOTIVO_NOITE }); n++;
+    }
+    const t = trackerDe(c), bb = R.barras(c.data); t.sangue = bb.sangue; t.prumo = bb.prumo;
+  }
+  logNoite('Todos ganharam um marco: ' + MOTIVO_NOITE + '.'); await salvarNoite();
+  toast(n ? `Marco dado a ${n}. Cada um escolhe a melhoria no celular.` : 'Todos já tinham o marco desta noite.');
+  MESA?.repintar();
+}
+// para os testes: tira o marco desta noite e a melhoria que veio com ele
+async function desfazerMarcoNoite() {
+  for (const c of aprovados()) {
+    if (c.data.marcos.at(-1)?.motivo !== MOTIVO_NOITE) continue;
+    const { error } = await sb.rpc('breu_tirar_marco', { cid: c.id }); if (error) continue;
+    c.data.marcos.pop();
+    if (c.data.melhorias.length > c.data.marcos.length) { c.data.melhorias = c.data.melhorias.slice(0, c.data.marcos.length); await saveNow(c); }
+  }
+}
 const naSessao = () => aprovados().filter((c) => !(S.mesa?.ausentes || []).includes(c.id));
 const bestOf = (id) => M.BESTIARIO.find((b) => b.id === id);
 function novaNoite() {
@@ -792,7 +818,7 @@ function viewEvoluir(c) {
       <p class="muted" style="margin-top:8px">No terceiro marco, ${esc(p.nome)} se aprofunda no ofício de ${of.n.toLowerCase()}. Você ganha as duas habilidades do caminho escolhido. Não dá para trocar depois.</p>
       <div class="opts">${of.caminhos.map((x) => `<button class="opt${ui.evo.caminho === x.k ? ' sel' : ''}" data-evo-caminho="${x.k}"><span class="meta">${esc(x.d)}</span><b>${esc(x.n)}</b>
         ${x.habs.map(([n, custo, d]) => `<p><b style="font-family:var(--body);font-size:15px">${n}.</b>${custo ? ` <span class="dim">(${custo})</span>` : ''} ${d}</p>`).join('')}</button>`).join('')}</div>
-      <div class="wfoot"><a class="btn" href="#/ficha/${c.id}">Depois</a><button class="btn primary" data-act="confirmarCaminho" data-id="${c.id}" ${ui.evo.caminho ? '' : 'disabled'}>Seguir este caminho</button></div>`;
+      <div class="wfoot"><a class="btn" href="#/${S.mesa?.presencial && !isGM() ? 'mapa' : 'ficha/' + c.id}">Depois</a><button class="btn primary" data-act="confirmarCaminho" data-id="${c.id}" ${ui.evo.caminho ? '' : 'disabled'}>Seguir este caminho</button></div>`;
   }
   if (!pend) {
     return `${cabeca}<h1>Tudo em dia</h1><p class="muted" style="margin-top:8px">Não há marcos para gastar. O mestre dá marcos quando ${esc(p.nome)} vive algo que o muda.</p>
@@ -816,7 +842,7 @@ function viewEvoluir(c) {
     <p class="muted" style="margin-top:8px">Marco ${R.melhoriasFeitas(p) + 1}: <i>${esc(p.marcos[R.melhoriasFeitas(p)]?.motivo || '')}</i>. ${pend > 1 ? `Depois deste, ainda sobra${pend > 2 ? 'm' : ''} ${pend - 1}.` : ''}</p>
     <div class="opts">${ops.map((o) => `<button class="opt${ui.evo.tipo === o.tipo ? ' sel' : ''}" data-evo-tipo="${o.tipo}" ${o.bloq ? 'disabled' : ''}>${o.bloq ? `<span class="meta">${esc(o.bloq)}</span>` : ''}<b>${esc(o.n)}</b><p>${esc(o.d)}</p></button>`).join('')}</div>
     ${passo2}
-    <div class="wfoot"><a class="btn" href="#/ficha/${c.id}">Depois</a><button class="btn primary" data-act="confirmarMelhoria" data-id="${c.id}" ${alvoSel && !alvoSel.bloq ? '' : 'disabled'}>Confirmar</button></div>`;
+    <div class="wfoot"><a class="btn" href="#/${S.mesa?.presencial && !isGM() ? 'mapa' : 'ficha/' + c.id}">Depois</a><button class="btn primary" data-act="confirmarMelhoria" data-id="${c.id}" ${alvoSel && !alvoSel.bloq ? '' : 'disabled'}>Confirmar</button></div>`;
 }
 
 // ---------- administração ----------
@@ -984,7 +1010,7 @@ document.addEventListener('click', async (e) => {
     const ok = await saveNow(ch);
     if (!ok) { ch.data.melhorias.pop(); toast('Não consegui salvar.'); return; }
     toast(R.descreveMelhoria(m) + '.'); ui.evo = null;
-    if (R.melhoriasPendentes(ch.data) || R.precisaCaminho(ch.data)) { rerender(); window.scrollTo(0, 0); } else go('ficha/' + ch.id);
+    if (R.melhoriasPendentes(ch.data) || R.precisaCaminho(ch.data)) { rerender(); window.scrollTo(0, 0); } else if (S.mesa?.presencial && !isGM()) { ui.subiu = ch.id; go('mapa'); } else go('ficha/' + ch.id);
     return;
   }
   if (act === 'desfazer') {
