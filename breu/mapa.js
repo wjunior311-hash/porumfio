@@ -1,7 +1,7 @@
 // Mapa compartilhado da mesa: cena, peças, escuro, círculos e movimento limitado por rodada.
 // Posições são guardadas de 0 a 1 (fração da largura e da altura da imagem).
 import * as M from './mestre-dados.js?v=2';
-import * as C from './combate.js?v=1';
+import * as C from './combate.js?v=2';
 import { ASS_TEXTO, JOGADAS, JOGADA_BASE, FAMILIA, RASGADOS } from './ass-texto.js?v=3';
 import * as R from './regras.js?v=10';
 import { criarCenaViva, CENAS_VIVAS, ASPECTO_VIVO, horaDaNoite } from './cenas-vivas.js?v=23';
@@ -325,10 +325,10 @@ export function criarMapa(ctx) {
       } else texto = `errou ${ch.data.nome} (Defesa ${def})`;
     } else if (alvo.startsWith('peca:')) {
       const o = MP.tokens.find((x) => x.id === alvo.slice(5)), fo = C.fichaDe(o); if (!o || !fo) return;
-      if (total >= fo.defesa) {
-        const dn = (C.rolarDanoExpr(f.dano) || { total: 1 }).total; ruim = true;
-        const x = await ferirAssombro(o.id, dn);
-        texto = `acertou ${o.nome}: ${dn} de dano${x ? ` (Sangue ${x.sangue}/${x.max})` : ''}${x?.sangue === 0 ? '. Caiu' : ''}`;
+      if (total >= fo.defesa || C.acertaVinte(fo, r)) {
+        const dn0 = (C.rolarDanoExpr(f.dano) || { total: 1 }).total; ruim = true;
+        const x = await ferirAssombro(o.id, dn0), dn = x ? x.dano : dn0;
+        texto = `acertou ${o.nome}: ${dn} de dano${x?.couro ? ` (a pele costurada segurou ${dn0 - dn})` : ''}${x ? ` (Sangue ${x.sangue}/${x.max})` : ''}${x?.sangue === 0 ? '. Caiu' : ''}`;
         ctx.logNoite?.(`${t.nome} acertou ${o.nome} (${total} contra Defesa ${fo.defesa}): ${dn} de dano.`);
       } else { texto = `errou ${o.nome} (Defesa ${fo.defesa})`; ctx.logNoite?.(`${t.nome} errou ${o.nome}.`); }
     } else if (alvo === 'circ') {
@@ -829,10 +829,11 @@ export function criarMapa(ctx) {
     const d = { ...(t.data || {}) }, golpes = d.golpes || [];
     if (rid && golpes.includes(rid)) return null;
     if (rid) d.golpes = [...golpes.slice(-30), rid];
+    const couro = C.fichaDe(t)?.couro || 0; n = Math.max(0, n - couro);
     const v = vidaDe(t); d.max = v.max; const antes = v.sangue ?? v.max ?? 0; d.sangue = Math.max(0, antes - n); t.data = d;
     await sb.from('breu_tokens').update({ data: d }).eq('id', id);
     draw(); paintSide();
-    return { t, antes, sangue: d.sangue, max: d.max };
+    return { t, antes, sangue: d.sangue, max: d.max, couro, dano: n };
   }
   const api = {
     ferirAssombro, curarPeca, novaRodada, enviar, vidaDe, selecionar: (id) => { if (!MP.tokens.some((x) => x.id === id)) return; MP.sel = id; draw(); paintSide(); },

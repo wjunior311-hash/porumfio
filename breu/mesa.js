@@ -9,8 +9,8 @@ import { CENAS_VIVAS } from './cenas-vivas.js?v=23';
 import { criarGuia, faixaDe } from './guia.js?v=36';
 import { ROLA, FX_C } from './guia-dados.js?v=18';
 
-import * as C from './combate.js?v=1';
-import { ROTEIRO, FASE_NOME } from './roteiro.js?v=7';
+import * as C from './combate.js?v=2';
+import { ROTEIRO, FASE_NOME } from './roteiro.js?v=8';
 const ATR = { Vigor: 'vigor', Agilidade: 'agilidade', Juízo: 'juizo', Presença: 'presenca', Firmeza: 'firmeza' };
 const ATN = Object.fromEntries(R.ATRIBUTOS.map((a) => [a.k, a.n]));
 const ORDEM_CENAS = Object.keys(CENAS_VIVAS);
@@ -77,6 +77,7 @@ export function criarMesa(ctx) {
       return `Revelar ${nomeBest(v)} aos jogadores${esc_ > 1 ? ` (${esc_} escondidos: um por clique)` : ''}`;
     }
     if (tipo === 'forma') { if (!A.formaDe(v)) return null; const t = A.tokens().find((x) => x.kind === 'npc' && x.nome === v); return t && t.img === A.formaDe(v) ? `✓ ${v} na forma verdadeira` : `Mostrar a forma verdadeira de ${v}`; }
+    if (tipo === 'ir') return `⏩ ${v}`;
     if (tipo === 'marcoTodos') { const t = pjs(), com = t.filter((c) => c.data.marcos.some((x) => x.motivo === 'Sobreviveu à noite mais comprida')).length; return com && com === t.length ? '✓ Todos ganharam o marco' : 'Dar o marco a todos: "Sobreviveu à noite mais comprida"'; }
     if (tipo === 'fase') {
       const i = +v, f = M.FASES[i], agora = S.noite?.fase ?? -1;
@@ -91,6 +92,7 @@ export function criarMesa(ctx) {
     if (tipo === 'prova') { const pv = PROVAS[v]; if (pv) { A.efeitoTodos({ tipo: 'retrato', ...pv }); toast('A imagem abriu na tela de todos.'); } return; }
     if (tipo === 'video') { tocarVideo(v); return; }
     if (tipo === 'marcoTodos') { await ctx.marcoTodos(); return; }
+    if (tipo === 'ir') { const i = ROTEIRO.findIndex((p) => p.t === v); if (i >= 0) { await salvaMesa({ passo: i }); document.querySelector('[data-pr-centro]')?.scrollTo(0, 0); } return; }
     if (tipo === 'cena') { const c = await A.garantirCena(v); if (c) await A.mostrarCena(c.id); }
     else if (tipo === 'grupo') await A.porGrupo();
     else if (tipo === 'npc') await A.porNpc(v);
@@ -451,14 +453,26 @@ export function criarMesa(ctx) {
   document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.closest?.('[data-calc-dados]')) { e.preventDefault(); calcRegistrar(); } });
   // calculadora de rolagens: o jogador rola o dado de verdade, fala os números, o mestre digita e o app registra
   const calcPers = () => [...Object.keys(ATR), ...R.PERICIAS.map(([n]) => n)];
+  // a calculadora no modo ataque: com que arma, em quem, e a Defesa que precisa passar
+  function calcAtk(c) {
+    const arma = R.armaDe(c.data), alvo = A.tokens().find((x) => x.id === U.calc?.alvo) || null;
+    const b = alvo?.kind === 'assombro' ? M.BESTIARIO.find((y) => y.id === alvo.data?.best) || null : null, fN = alvo?.kind === 'npc' ? C.fichaDe(alvo) : null;
+    const cf = b ? R.contraFamilia(arma?.ess, b.familia) : { t: 'neutra' }, aj = cf.t === 'vence' ? 1 : cf.t === 'perde' ? -1 : 0;
+    return { arma, alvo, b, fN, aj, def: b?.defesa || fN?.defesa || 0 };
+  }
   function calcPrevia() {
-    const c = U.calc?.c && ctx.charById(U.calc.c), per = U.calc?.per; if (!c || !per) return '';
+    const c = U.calc?.c && ctx.charById(U.calc.c), per0 = U.calc?.per; if (!c || !per0) return '';
+    if (U.calc.danoPara) { const q = R.dadosDe(U.calc.danoPara.expr); return `<p class="pr-calc-como">Acertou! Agora o dano: role <b>${q.n} d${q.f}</b> e digite os números. O app tira o Sangue de ${esc(U.calc.danoPara.nome)} sozinho.</p>`; }
+    let per = per0, atk = null;
+    if (per0 === 'atk') { atk = calcAtk(c); if (!atk.arma) return ''; per = atk.arma.per; }
     const p = U.calc.ped ? (S.pedidos || []).find((x) => x.id === U.calc.ped) : null;
-    const m = maoDe(c, per), nums = String(U.calc.dados || '').split(/[^0-9]+/).map(Number).filter((n) => n >= 1 && n <= 20);
-    const como = `${m.n <= 0 ? 'Mão vazia: role 2 dados, vale o <b>menor</b>' : `Role <b>${m.n} dado${m.n > 1 ? 's' : ''}</b>${m.n > 1 ? ', vale o maior' : ''}`}${m.b ? ` · soma +${m.b} da perícia` : ''}${p?.dif ? ` · precisa de ${p.dif}` : ''}`;
+    const m0 = maoDe(c, per), m = atk ? { ...m0, n: Math.min(5, m0.n + atk.aj) } : m0, nums = String(U.calc.dados || '').split(/[^0-9]+/).map(Number).filter((n) => n >= 1 && n <= 20);
+    const dif = atk ? atk.def : p?.dif;
+    const como = `${m.n <= 0 ? 'Mão vazia: role 2 dados, vale o <b>menor</b>' : `Role <b>${m.n} dado${m.n > 1 ? 's' : ''}</b>${m.n > 1 ? ', vale o maior' : ''}`}${m.b ? ` · soma +${m.b} da perícia` : ''}${dif ? ` · precisa de ${dif}` : ''}${atk?.fN?.vinte ? ' · ou tirar 20' : ''}${atk?.aj > 0 ? ' · o risco vence: +1 dado' : atk?.aj < 0 ? ' · o risco perde: −1 dado' : ''}`;
     if (!nums.length) return `<p class="pr-calc-como">${como}</p>`;
     const fica = m.n <= 0 ? Math.min(...nums) : Math.max(...nums), tot = fica + m.b + (U.calc.vant && vantDe(c.id) ? 3 : 0);
-    return `<p class="pr-calc-como">${como}</p><p class="pr-calc-res"><b>${tot}</b>${p?.dif ? (tot >= p.dif ? ' <span class="ok">passou</span>' : ' <span class="nao">não passou</span>') : ''}</p>`;
+    const ok = dif ? tot >= dif || (atk?.fN?.vinte && m.n > 0 && nums.includes(20)) : null;
+    return `<p class="pr-calc-como">${como}</p><p class="pr-calc-res"><b>${tot}</b>${dif ? (ok ? ' <span class="ok">passou</span>' : ' <span class="nao">não passou</span>') : ''}</p>`;
   }
   function prCalc() {
     const k = U.calc || {}, peds = S.pedidos || [];
@@ -467,11 +481,13 @@ export function criarMesa(ctx) {
         <div class="pr-calc-quem">${pjs().map((c) => `<button class="${k.c === c.id ? 'on' : ''}" data-calc-c="${c.id}">${esc(c.data.nome.split(' ')[0])}</button>`).join('')}</div>
         <select data-calc-per aria-label="O que está rolando">
           <option value="">O que está rolando?</option>
+          ${(() => { const cc = k.c && ctx.charById(k.c), ar = cc && R.armaDe(cc.data); return ar?.dano ? `<optgroup label="Luta"><option value="atk" ${k.per === 'atk' ? 'selected' : ''}>⚔ Atacar com ${esc(ar.curto || ar.n)} (${esc(ar.per)}, dano ${esc(ar.dano)})</option></optgroup>` : ''; })()}
           ${peds.length ? `<optgroup label="Pedido aberto">${peds.map((p) => `<option value="ped:${p.id}" ${k.ped === p.id ? 'selected' : ''}>${esc(p.label)}</option>`).join('')}</optgroup>` : ''}
           <optgroup label="Atributo">${Object.keys(ATR).map((n) => `<option value="${n}" ${!k.ped && k.per === n ? 'selected' : ''}>${n}</option>`).join('')}</optgroup>
           <optgroup label="Perícia">${R.PERICIAS.map(([n]) => `<option value="${esc(n)}" ${!k.ped && k.per === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</optgroup>
         </select>
-        <div class="pr-calc-in"><input type="text" inputmode="numeric" placeholder="Os números: 14 8 3" value="${esc(k.dados || '')}" data-calc-dados aria-label="Números que saíram nos dados"><button class="btn primary" data-calc-ok>Registrar</button></div>
+        ${k.per === 'atk' && !k.danoPara && k.c ? (() => { const ops = bichos(ctx.charById(k.c)); if (!k.alvo && ops[0]) U.calc.alvo = ops[0].x.id; return ops.length ? `<select data-calc-alvo aria-label="Em quem">${ops.map((o) => `<option value="${o.x.id}" ${U.calc.alvo === o.x.id ? 'selected' : ''}>Em: ${esc(o.x.nome)} (Defesa ${C.fichaDe(o.x)?.defesa ?? '?'})</option>`).join('')}</select>` : '<p class="ms-dica">Nenhum bicho ou Rasgado à vista no mapa.</p>'; })() : ''}
+        <div class="pr-calc-in"><input type="text" inputmode="numeric" placeholder="${k.danoPara ? 'Os números do dano: 5' : 'Os números: 14 8 3'}" value="${esc(k.dados || '')}" data-calc-dados aria-label="Números que saíram nos dados"><button class="btn primary" data-calc-ok>Registrar</button></div>
         ${k.c && vantDe(k.c) ? `<label class="pr-calc-vant"><input type="checkbox" data-calc-vant ${k.vant ? 'checked' : ''}> Usar a vantagem guardada (+3)</label>` : ''}
         <div data-calc-previa>${calcPrevia()}</div>
       </div>`;
@@ -535,11 +551,33 @@ export function criarMesa(ctx) {
   function pintarCalc() { const e = document.querySelector('[data-pr-calc]'); if (e) e.innerHTML = prCalc(); }
   async function calcRegistrar() {
     const k = U.calc || {}, c = k.c && ctx.charById(k.c);
+    if (k.danoPara && c) {
+      const q = R.dadosDe(k.danoPara.expr), dn = String(k.dados || '').split(/[^0-9]+/).map(Number).filter((n) => n >= 1 && n <= q.f).slice(0, q.n);
+      if (dn.length < q.n) return toast(`Digite ${q.n} número${q.n > 1 ? 's' : ''} de 1 a ${q.f}.`);
+      const r = R.rolarDano(k.danoPara.expr, dn), label = `Dano: ${k.danoPara.arma} em ${k.danoPara.nome}`;
+      const row = await ctx.registrar(c, label, r, { tipo: 'dano', dados: r.dados, expr: r.expr, alvo: k.danoPara.alvo, fisico: true });
+      animar(row || { character_id: c.id, label, total: r.total, detail: { dados: r.dados } });
+      if (row) { gastarEfeitos(row); await aplicarGolpe(row); }
+      U.calc = { c: k.c, per: 'atk', alvo: k.alvo }; pintarCalc(); pintarPrancha(); pintarPainel(); return;
+    }
     const nums = String(k.dados || '').split(/[^0-9]+/).map(Number).filter((n) => n >= 1 && n <= 20);
     if (!c) return toast('Escolha quem rolou.');
     if (!k.per) return toast('Escolha o que está rolando.');
     if (!nums.length) return toast('Digite os números que saíram (de 1 a 20).');
     U.vant = !!(k.vant && vantDe(c.id) > 0);
+    if (k.per === 'atk') {
+      const t = calcAtk(c); if (!t.arma?.dano) return toast('Esse personagem não tem arma de dano.');
+      if (!t.alvo) return toast('Escolha em quem.');
+      const rot = `Atacar com ${t.arma.n} em ${t.alvo.nome}${t.aj > 0 ? ' (o risco morde: +1 dado)' : t.aj < 0 ? ' (o risco não ajuda: −1 dado)' : ''}`;
+      const res = await rolarComo(c, t.arma.per, null, rot, { dados: nums, ajuste: t.aj, dif: t.def, alvo: t.alvo.id });
+      const r = res?._row; if (r) { gastarEfeitos(r); if (r.detail?.vantagem) gastarVantagem(r); aplicarPavor(r); }
+      if (!res) return;
+      const acertou = res.passou || C.acertaVinte(t.fN, res);
+      if (t.aj && !AR.lido(c.data, t.arma.k)) { c.data.leu = [...(c.data.leu || []), t.arma.k]; await ctx.salvarChar(c); }
+      if (acertou) { const q = R.dadosDe(t.arma.dano); U.calc = { c: k.c, per: 'atk', alvo: t.alvo.id, danoPara: { alvo: t.alvo.id, nome: t.alvo.nome, arma: t.arma.n, expr: t.aj > 0 ? `${q.n + 1}d${q.f}` : t.arma.dano } }; toast(res.passou ? 'Acertou! Agora os números do dano.' : 'Tirou 20: acertou mesmo assim. Agora o dano.'); }
+      else { U.calc = { c: k.c, per: 'atk', alvo: t.alvo.id }; toast('Não passou da defesa.'); }
+      pintarCalc(); pintarPrancha(); pintarPainel(); document.querySelector('[data-calc-dados]')?.focus(); return;
+    }
     const res = await rolarComo(c, k.per, k.ped || null, null, { dados: nums });
     const r = res?._row;
     // a rolagem do próprio mestre não volta pelo tempo real: aplica aqui o que a mesa faria (ordem da iniciativa, Pavor, efeitos)
@@ -568,7 +606,7 @@ export function criarMesa(ctx) {
   }
   async function prClick(e) {
     const cc = e.target.closest('[data-calc-c]');
-    if (cc) { U.calc = { ...(U.calc || {}), c: cc.dataset.calcC }; pintarCalc(); document.querySelector('[data-calc-dados]')?.focus(); return true; }
+    if (cc) { U.calc = { ...(U.calc || {}), c: cc.dataset.calcC, danoPara: null, dados: '' }; pintarCalc(); document.querySelector('[data-calc-dados]')?.focus(); return true; }
     if (e.target.closest('[data-calc-ok]')) { await calcRegistrar(); return true; }
     const rc = e.target.closest('[data-pr-recomecar]');
     if (rc) {
@@ -870,24 +908,25 @@ export function criarMesa(ctx) {
     if (mun === 0) { toast('Acabou a munição. De manhã, dá para recolher.'); return; }
     const meu = A.tokens().find((x) => x.kind === 'pc' && x.character_id === c.id);
     const dist = (x) => (meu ? Math.hypot(x.x - meu.x, x.y - meu.y) : 0);
-    const bichos = A.tokens().filter((x) => x.kind === 'assombro' && x.visivel && (x.data?.sangue ?? 1) > 0).sort((a, b) => dist(a) - dist(b));
+    const bichos = A.tokens().filter((x) => (x.kind === 'assombro' || (x.kind === 'npc' && C.fichaDe(x)?.poupa)) && x.visivel && (A.vidaDe(x).sangue ?? 1) > 0).sort((a, b) => dist(a) - dist(b));
     let alvo = null, b = null;
     if (bichos.length) {
       const e = await AR.escolherAlvo(bichos.map((x, i) => ({ x, img: x.img, nome: esc(x.data?.nomeVisto ? x.nome : bichos.length > 1 ? `Bicho ${i + 1}` : 'O bicho'), perto: meu && bichos.length > 1 ? (i === 0 ? 'o mais perto de você' : `o ${i + 1}º mais perto`) : '' })), `Atacar com ${esc(arma.n)}`);
       if (!e) { pintarDock(); return; }
       if (e !== 'sem') { alvo = e.x; b = M.BESTIARIO.find((y) => y.id === alvo.data?.best) || null; }
     }
+    const fN = alvo?.kind === 'npc' ? C.fichaDe(alvo) : null;
     const cf = b ? R.contraFamilia(arma.ess, b.familia) : { t: 'neutra' };
     const aj = cf.t === 'vence' ? 1 : cf.t === 'perde' ? -1 : 0;
     const rot = `Atacar com ${arma.n}${alvo ? ` em ${nomeTok(alvo)}` : ''}${aj > 0 ? ' (o risco morde: +1 dado)' : aj < 0 ? ' (o risco não ajuda: −1 dado)' : ''}`;
-    const res = await rolarComo(c, arma.per, null, rot, { ajuste: aj, dif: b?.defesa || 0, alvo: alvo?.id });
+    const res = await rolarComo(c, arma.per, null, rot, { ajuste: aj, dif: b?.defesa || fN?.defesa || 0, alvo: alvo?.id });
     if (!res) return;
     let mudou = false;
     if (mun != null) { c.data.municao = mun - 1; mudou = true; }
     if (aj && !AR.lido(c.data, arma.k)) { c.data.leu = [...(c.data.leu || []), arma.k]; mudou = true; toast(aj > 0 ? 'A arma entrou fundo: o risco dela vence esse bicho.' : 'A arma quase não entrou: o risco dela perde para esse bicho.'); }
     if (mudou) await ctx.salvarChar(c);
-    if (b && res.passou) { await new Promise((ok) => setTimeout(ok, 1700)); await danoCom(c, arma, aj > 0, alvo); }
-    else if (b) toast('Não passou da defesa dele.');
+    if ((b || fN) && (res.passou || C.acertaVinte(fN, res))) { if (!res.passou) toast('Tirou 20: acertou mesmo assim.'); await new Promise((ok) => setTimeout(ok, 1700)); await danoCom(c, arma, aj > 0, alvo); }
+    else if (b || fN) toast('Não passou da defesa.');
     pintarDock();
   }
   async function danoCom(c, arma, mais, alvo) {
@@ -1212,7 +1251,8 @@ export function criarMesa(ctx) {
   }
   async function onChange(t) {
     if (t.matches('[data-calc-vant]')) { U.calc = { ...(U.calc || {}), vant: t.checked }; const pv = document.querySelector('[data-calc-previa]'); if (pv) pv.innerHTML = calcPrevia(); return true; }
-    if (t.matches('[data-calc-per]')) { const v = t.value; U.calc = { ...(U.calc || {}), ped: v.startsWith('ped:') ? v.slice(4) : null, per: v.startsWith('ped:') ? (S.pedidos || []).find((p) => p.id === v.slice(4))?.per || 'Firmeza' : v }; pintarCalc(); return true; }
+    if (t.matches('[data-calc-alvo]')) { U.calc = { ...(U.calc || {}), alvo: t.value }; const pv = document.querySelector('[data-calc-previa]'); if (pv) pv.innerHTML = calcPrevia(); return true; }
+    if (t.matches('[data-calc-per]')) { const v = t.value; U.calc = { ...(U.calc || {}), danoPara: null, ped: v.startsWith('ped:') ? v.slice(4) : null, per: v.startsWith('ped:') ? (S.pedidos || []).find((p) => p.id === v.slice(4))?.per || 'Firmeza' : v }; pintarCalc(); return true; }
     if (t.matches('[data-som-vol]') && ctx.som?.()) { ctx.som().change({ target: t }); return true; }
     if (G.change(t)) return true;
     if (t.matches('[data-proj],[data-proj-lugar]')) { const p = ctx.pres?.()?.ajustar(t); if (p) await salvaMesa(p); return true; }
@@ -1282,7 +1322,8 @@ export function criarMesa(ctx) {
     const x = await A.ferirAssombro?.(r.detail.alvo, r.total, r.id);
     if (!x) { if (!A.tokens().some((t) => t.id === r.detail.alvo)) toast(`${r.label}: ${r.total}. Tire o Sangue do bicho à mão (ele está em outra cena).`); return; }
     const meio = x.max && x.sangue > 0 && x.sangue <= x.max / 2 && x.antes > x.max / 2;
-    toast(`${x.t.nome}: −${r.total} de Sangue (${x.sangue}${x.max ? '/' + x.max : ''}).${x.sangue === 0 ? ' Caiu.' : meio ? ' Ferido pela metade: ele foge para a fenda.' : ''}`);
+    const poupa = C.fichaDe(x.t)?.poupa;
+    toast(`${x.t.nome}: −${x.dano ?? r.total} de Sangue (${x.sangue}${x.max ? '/' + x.max : ''}).${x.couro ? ` A pele costurada segurou ${r.total - x.dano}.` : ''}${x.sangue === 0 ? ' Caiu.' : meio && !poupa ? ' Ferido pela metade: ele foge para a fenda.' : ''}`);
     pintarPainel();
   }
   function onRoll(r) {

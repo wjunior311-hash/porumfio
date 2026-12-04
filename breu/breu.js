@@ -2,13 +2,13 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 import * as R from './regras.js?v=10';
 import * as AR from './armas.js?v=4';
 import * as M from './mestre-dados.js?v=2';
-import * as C from './combate.js?v=1';
+import * as C from './combate.js?v=2';
 import * as CT from './conteudo.js';
 import { ligado as fisico, chaveHtml as fisicoHtml, pedirDados, quandoMudar } from './fisico.js?v=1';
-import { criarMapa } from './mapa.js?v=59';
-import { criarMesa } from './mesa.js?v=77';
+import { criarMapa } from './mapa.js?v=60';
+import { criarMesa } from './mesa.js?v=78';
 import { criarPresencial } from './presencial.js?v=8';
-import { criarTV } from './tv.js?v=8';
+import { criarTV } from './tv.js?v=9';
 import { criarSom } from './som.js?v=3';
 
 // Mesmo projeto e mesmas contas do Por Um Fio; as tabelas do Breu são separadas (breu_*).
