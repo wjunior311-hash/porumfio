@@ -10,7 +10,7 @@ import { criarGuia, faixaDe } from './guia.js?v=36';
 import { ROLA, FX_C } from './guia-dados.js?v=18';
 
 import * as C from './combate.js?v=1';
-import { ROTEIRO, FASE_NOME } from './roteiro.js?v=6';
+import { ROTEIRO, FASE_NOME } from './roteiro.js?v=7';
 const ATR = { Vigor: 'vigor', Agilidade: 'agilidade', Juízo: 'juizo', Presença: 'presenca', Firmeza: 'firmeza' };
 const ATN = Object.fromEntries(R.ATRIBUTOS.map((a) => [a.k, a.n]));
 const ORDEM_CENAS = Object.keys(CENAS_VIVAS);
@@ -434,9 +434,9 @@ export function criarMesa(ctx) {
   function prTv() {
     const v = S.video, vivo = v?.acao === 'tocar' && Date.now() - (v.em || 0) < 4 * 60e3, som = ctx.som?.(), t = som?.tocando();
     const hora = ['Tarde', 'Crepúsculo', 'Breu', 'Hora Morta', 'Antes da aurora', 'Aurora'][(S.noite?.fase ?? -1) + 1] || '';
-    const desc = (S.mesa?.passo ?? 0) === 0 || !!ROTEIRO[S.mesa?.passo]?.tvLogo;
-    return `<div class="pr-vista">${vivo ? `<span>▶ ${esc((VIDEOS[v.qual] || {}).nome || 'vídeo')}</span>` : desc ? '<img src="img/logo-principal.webp" alt="" style="height:110px;opacity:.85">' : `<span class="pr-hora">${esc(hora)}</span>`}</div>
-      <div class="pr-pe">${TAG.tv.replace('TV', 'Na TV agora')}<b>${vivo ? 'Vídeo passando' : desc ? 'Tela de descanso: o logo do Breu' : 'Telão: a hora da noite'}</b><small>${t ? '♪ ' + esc(som.nome(t)) : 'Sem trilha'}</small></div>`;
+    const desc = (S.mesa?.passo ?? 0) === 0 || !!ROTEIRO[S.mesa?.passo]?.tvLogo, mk = !!ROTEIRO[S.mesa?.passo]?.tvMarco;
+    return `<div class="pr-vista">${vivo ? `<span>▶ ${esc((VIDEOS[v.qual] || {}).nome || 'vídeo')}</span>` : mk ? '<span class="pr-hora">Marco</span>' : desc ? '<img src="img/logo-principal.webp" alt="" style="height:110px;opacity:.85">' : `<span class="pr-hora">${esc(hora)}</span>`}</div>
+      <div class="pr-pe">${TAG.tv.replace('TV', 'Na TV agora')}<b>${vivo ? 'Vídeo passando' : mk ? 'O marco: os retratos acendem quando cada um escolhe' : desc ? 'Tela de descanso: o logo do Breu' : 'Telão: a hora da noite'}</b><small>${t ? '♪ ' + esc(som.nome(t)) : 'Sem trilha'}</small></div>`;
   }
   function prMesa() {
     const c = A.cena(), no = c && A.ativa() === c.id;

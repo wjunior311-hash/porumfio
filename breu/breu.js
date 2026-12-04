@@ -6,9 +6,9 @@ import * as C from './combate.js?v=1';
 import * as CT from './conteudo.js';
 import { ligado as fisico, chaveHtml as fisicoHtml, pedirDados, quandoMudar } from './fisico.js?v=1';
 import { criarMapa } from './mapa.js?v=56';
-import { criarMesa } from './mesa.js?v=76';
+import { criarMesa } from './mesa.js?v=77';
 import { criarPresencial } from './presencial.js?v=4';
-import { criarTV } from './tv.js?v=7';
+import { criarTV } from './tv.js?v=8';
 import { criarSom } from './som.js?v=3';
 
 // Mesmo projeto e mesmas contas do Por Um Fio; as tabelas do Breu são separadas (breu_*).

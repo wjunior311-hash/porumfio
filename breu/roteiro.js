@@ -151,7 +151,8 @@ export const ROTEIRO = [
   },
   {
     fase: 4, t: 'Lua Nova: a estrada para Tutela',
-    dica: '<b>Só se sobrar tempo.</b> A introdução da campanha: leia e pare na pergunta. Se não der, este passo abre a próxima sessão. Toque a trilha do tema baixinho por baixo da leitura.',
+    tvLogo: true,
+    dica: '<b>Só se sobrar tempo.</b> A introdução da campanha: leia e pare na pergunta. Se não der, este passo abre a próxima sessão. A TV fica no logo e a trilha Respiro vai por baixo da leitura.',
     acoes: [['som', 'respiro']],
     leia: [['', 'Lua Nova. Nove noites.'],
       ['', 'Vocês saem da vila com o sol ainda baixo. A casa da Dona Lindalva está de porta aberta, a mesa posta para ninguém. O Brás vai junto até a encruzilhada, sem falar, com o chapéu na mão.'],
