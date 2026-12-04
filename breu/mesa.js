@@ -388,6 +388,7 @@ export function criarMesa(ctx) {
     const som = ctx.som?.();
     if (tipo === 'som') return v === 'parar' ? (som?.tocando() ? 'Silêncio: a trilha some devagar' : '✓ Silêncio') : som?.tocando() === v ? `✓ Trilha tocando: ${som.nome(v)}` : `Trilha: ${som?.nome(v) || v}`;
     if (tipo === 'ef') return `Efeito: ${som?.nome(v) || v}`;
+    if (tipo === 'video' && !VIDEOS[v]) return null; // vídeo ainda não pronto: o botão não aparece
     if (tipo === 'video') return `${S.video?.qual === v && S.video?.acao === 'tocar' && Date.now() - (S.video.em || 0) < 4 * 60e3 ? '✓ ' : ''}Vídeo: ${(VIDEOS[v] || {}).nome || v}`;
     return nomeAcao(tipo, v);
   }
