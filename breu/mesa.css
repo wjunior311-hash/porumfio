@@ -955,3 +955,7 @@ html:fullscreen .proj:hover { cursor: default; }
 .pr-calc-como { margin: 0; font-size: 14px; color: #b9b2a5; } .pr-calc-como b { color: #fff; }
 .pr-calc-res { margin: 2px 0 0; font-size: 15px; color: #cfc8bb; } .pr-calc-res b { font: 700 30px var(--display, Georgia); color: #fff; margin-right: 8px; }
 .pr-calc-res .ok { color: #7fd08b; font-weight: 700; } .pr-calc-res .nao { color: #e98b6c; font-weight: 700; }
+.pr-vant { margin-left: auto; margin-right: 6px; border: 1px solid var(--line, #2a323c); background: #1b222b; color: #857e73; border-radius: 99px; font: 600 12px system-ui; padding: 2px 8px; cursor: pointer; }
+.pr-vant.tem { color: #ffd27a; border-color: #b8903f; background: #2a2210; }
+.pr-calc-vant { display: flex; gap: 8px; align-items: center; font-size: 14px; color: #ffd27a; }
+.pr-calc-vant input { width: auto; }

@@ -446,7 +446,7 @@ export function criarMesa(ctx) {
     const m = maoDe(c, per), nums = String(U.calc.dados || '').split(/[^0-9]+/).map(Number).filter((n) => n >= 1 && n <= 20);
     const como = `${m.n <= 0 ? 'Mão vazia: role 2 dados, vale o <b>menor</b>' : `Role <b>${m.n} dado${m.n > 1 ? 's' : ''}</b>${m.n > 1 ? ', vale o maior' : ''}`}${m.b ? ` · soma +${m.b} da perícia` : ''}${p?.dif ? ` · precisa de ${p.dif}` : ''}`;
     if (!nums.length) return `<p class="pr-calc-como">${como}</p>`;
-    const fica = m.n <= 0 ? Math.min(...nums) : Math.max(...nums), tot = fica + m.b;
+    const fica = m.n <= 0 ? Math.min(...nums) : Math.max(...nums), tot = fica + m.b + (U.calc.vant && vantDe(c.id) ? 3 : 0);
     return `<p class="pr-calc-como">${como}</p><p class="pr-calc-res"><b>${tot}</b>${p?.dif ? (tot >= p.dif ? ' <span class="ok">passou</span>' : ' <span class="nao">não passou</span>') : ''}</p>`;
   }
   function prCalc() {
@@ -461,6 +461,7 @@ export function criarMesa(ctx) {
           <optgroup label="Perícia">${R.PERICIAS.map(([n]) => `<option value="${esc(n)}" ${!k.ped && k.per === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</optgroup>
         </select>
         <div class="pr-calc-in"><input type="text" inputmode="numeric" placeholder="Os números: 14 8 3" value="${esc(k.dados || '')}" data-calc-dados aria-label="Números que saíram nos dados"><button class="btn primary" data-calc-ok>Registrar</button></div>
+        ${k.c && vantDe(k.c) ? `<label class="pr-calc-vant"><input type="checkbox" data-calc-vant ${k.vant ? 'checked' : ''}> Usar a vantagem guardada (+3)</label>` : ''}
         <div data-calc-previa>${calcPrevia()}</div>
       </div>`;
   }
@@ -468,7 +469,7 @@ export function criarMesa(ctx) {
     return `<h3 class="lbl">O grupo</h3><div class="pr-pjs">${pjs().map((c) => {
       const t = ctx.trackerDe(c), b = R.barras(c.data), est = ctx.estadoDe(c), pct = b.sangue ? Math.max(0, Math.min(100, (t.sangue / b.sangue) * 100)) : 0;
       return `<div class="pr-pj ${est}"><span class="pr-foto"><img src="${esc(ctx.picChar(c))}" alt=""></span>
-        <div class="pr-pjn"><b>${esc(c.data.nome.split(' ')[0])}</b><small>${est === 'inteiro' ? '' : esc(est)}</small></div>
+        <div class="pr-pjn"><b>${esc(c.data.nome.split(' ')[0])}</b><small>${est === 'inteiro' ? '' : esc(est)}</small><button class="pr-vant ${vantDe(c.id) ? 'tem' : ''}" data-ms="vant" data-v="${c.id}" title="Boa interpretação: dar uma vantagem (+3 num teste que ele escolher)">★${vantDe(c.id) ? ' ' + vantDe(c.id) : ''}</button></div>
         <div class="pr-sg"><button data-trk="${c.id}:sangue:-1" aria-label="Menos Sangue">−</button><span class="pr-bar"><i style="width:${pct}%"></i></span><em>${t.sangue}/${b.sangue}</em><button data-trk="${c.id}:sangue:1" aria-label="Mais Sangue">+</button></div>
         <div class="pr-mini"><span>Pavor <button data-trk="${c.id}:pavor:-1">−</button><b>${t.pavor || 0}</b><button data-trk="${c.id}:pavor:1">+</button></span>${b.brasa ? `<span>Brasa <button data-trk="${c.id}:brasa:-1">−</button><b>${t.brasa ?? b.brasa}</b><button data-trk="${c.id}:brasa:1">+</button></span>` : ''}</div></div>`;
     }).join('')}</div>`;
@@ -526,6 +527,7 @@ export function criarMesa(ctx) {
     if (!c) return toast('Escolha quem rolou.');
     if (!k.per) return toast('Escolha o que está rolando.');
     if (!nums.length) return toast('Digite os números que saíram (de 1 a 20).');
+    U.vant = !!(k.vant && vantDe(c.id) > 0);
     const res = await rolarComo(c, k.per, k.ped || null, null, { dados: nums });
     const r = res?._row;
     // a rolagem do próprio mestre não volta pelo tempo real: aplica aqui o que a mesa faria (ordem da iniciativa, Pavor, efeitos)
@@ -1094,6 +1096,7 @@ export function criarMesa(ctx) {
     return true;
   }
   async function onChange(t) {
+    if (t.matches('[data-calc-vant]')) { U.calc = { ...(U.calc || {}), vant: t.checked }; const pv = document.querySelector('[data-calc-previa]'); if (pv) pv.innerHTML = calcPrevia(); return true; }
     if (t.matches('[data-calc-per]')) { const v = t.value; U.calc = { ...(U.calc || {}), ped: v.startsWith('ped:') ? v.slice(4) : null, per: v.startsWith('ped:') ? (S.pedidos || []).find((p) => p.id === v.slice(4))?.per || 'Firmeza' : v }; pintarCalc(); return true; }
     if (t.matches('[data-som-vol]') && ctx.som?.()) { ctx.som().change({ target: t }); return true; }
     if (G.change(t)) return true;
