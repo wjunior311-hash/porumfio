@@ -10,7 +10,7 @@ import { criarGuia, faixaDe } from './guia.js?v=36';
 import { ROLA, FX_C } from './guia-dados.js?v=18';
 
 import * as C from './combate.js?v=2';
-import { ROTEIRO, FASE_NOME } from './roteiro.js?v=9';
+import { ROTEIRO, FASE_NOME } from './roteiro.js?v=10';
 const ATR = { Vigor: 'vigor', Agilidade: 'agilidade', Juízo: 'juizo', Presença: 'presenca', Firmeza: 'firmeza' };
 const ATN = Object.fromEntries(R.ATRIBUTOS.map((a) => [a.k, a.n]));
 const ORDEM_CENAS = Object.keys(CENAS_VIVAS);
@@ -78,6 +78,7 @@ export function criarMesa(ctx) {
     }
     if (tipo === 'forma') { if (!A.formaDe(v)) return null; const t = A.tokens().find((x) => x.kind === 'npc' && x.nome === v); return t && t.img === A.formaDe(v) ? `✓ ${v} na forma verdadeira` : `Mostrar a forma verdadeira de ${v}`; }
     if (tipo === 'ir') return `⏩ ${v}`;
+    if (tipo === 'sangue') return 'Sangue espirrando na mesa e na TV';
     if (tipo === 'marcoTodos') { const t = pjs(), com = t.filter((c) => c.data.marcos.some((x) => x.motivo === 'Sobreviveu à noite mais comprida')).length; return com && com === t.length ? '✓ Todos ganharam o marco' : 'Dar o marco a todos: "Sobreviveu à noite mais comprida"'; }
     if (tipo === 'fase') {
       const i = +v, f = M.FASES[i], agora = S.noite?.fase ?? -1;
@@ -92,6 +93,7 @@ export function criarMesa(ctx) {
     if (tipo === 'prova') { const pv = PROVAS[v]; if (pv) { A.efeitoTodos({ tipo: 'retrato', ...pv }); toast('A imagem abriu na tela de todos.'); } return; }
     if (tipo === 'video') { tocarVideo(v); return; }
     if (tipo === 'marcoTodos') { await ctx.marcoTodos(); return; }
+    if (tipo === 'sangue') { await sb.from('breu_state').upsert({ key: 'fx', value: { k: 'sangue', em: Date.now() }, updated_at: new Date().toISOString() }); toast('Sangue na mesa e na TV.'); return; }
     if (tipo === 'ir') { const i = ROTEIRO.findIndex((p) => p.t === v); if (i >= 0) { await salvaMesa({ passo: i }); document.querySelector('[data-pr-centro]')?.scrollTo(0, 0); } return; }
     if (tipo === 'cena') { const c = await A.garantirCena(v); if (c) await A.mostrarCena(c.id); }
     else if (tipo === 'grupo') await A.porGrupo();
@@ -389,7 +391,7 @@ export function criarMesa(ctx) {
   // Um passo da história por vez no meio; à direita, o que está na TV e na mesa, o grupo e as ameaças; embaixo, som e vídeos.
   // Todo botão diz para onde vai: TV, mesa (projetor) ou todos (celulares).
   const passoAt = () => Math.max(0, Math.min(ROTEIRO.length - 1, S.mesa?.passo ?? 0));
-  const DESTINO = { video: 'tv', som: 'tv', ef: 'tv', cena: 'mesa', grupo: 'mesa', npc: 'mesa', assombro: 'mesa', revelar: 'mesa', forma: 'mesa', fase: 'todos', marcoTodos: 'todos' };
+  const DESTINO = { video: 'tv', som: 'tv', ef: 'tv', cena: 'mesa', grupo: 'mesa', npc: 'mesa', assombro: 'mesa', revelar: 'mesa', forma: 'mesa', fase: 'todos', marcoTodos: 'todos', sangue: 'tv' };
   const TAG = { tv: '<span class="pr-tag ptv">▶ TV</span>', mesa: '<span class="pr-tag pmesa">▦ Mesa</span>', todos: '<span class="pr-tag todos">📱 Celulares</span>' };
   function prNomeAcao(tipo, v) {
     const som = ctx.som?.();

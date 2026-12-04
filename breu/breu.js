@@ -3,12 +3,13 @@ import * as R from './regras.js?v=10';
 import * as AR from './armas.js?v=4';
 import * as M from './mestre-dados.js?v=2';
 import * as C from './combate.js?v=2';
+import * as SANGUE from './sangue.js?v=1';
 import * as CT from './conteudo.js';
 import { ligado as fisico, chaveHtml as fisicoHtml, pedirDados, quandoMudar } from './fisico.js?v=1';
 import { criarMapa } from './mapa.js?v=60';
-import { criarMesa } from './mesa.js?v=79';
+import { criarMesa } from './mesa.js?v=80';
 import { criarPresencial } from './presencial.js?v=8';
-import { criarTV } from './tv.js?v=10';
+import { criarTV } from './tv.js?v=11';
 import { criarSom } from './som.js?v=3';
 
 // Mesmo projeto e mesmas contas do Por Um Fio; as tabelas do Breu são separadas (breu_*).
@@ -124,6 +125,7 @@ function subscribe() {
       if (p.new?.key === 'guia') { MESA.onGuia(p.new.value); return; }
       if (p.new?.key === 'video') { MESA.onVideo(p.new.value); return; }
       if (p.new?.key === 'som') { SOM.onSom(p.new.value); return; }
+      if (p.new?.key === 'fx') { if ((tvR() || proj()) && p.new.value?.k === 'sangue' && Date.now() - (p.new.value.em || 0) < 15000) SANGUE.espirrar(); return; }
       if (p.new?.key !== 'noite') return;
       if (noiteSalvando) return;
       S.noite = p.new.value; if (['', 'noite'].includes(route().name)) rerender();
