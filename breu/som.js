@@ -7,7 +7,7 @@ export const FAIXAS = [
   { k: 'horamorta', nome: 'Hora Morta', dica: 'tensão, a Corcunda escuta', loop: true },
   { k: 'luta', nome: 'Luta com a bordadeira', dica: 'Celeste e Zeca', loop: true },
   { k: 'combate', nome: 'Combate', dica: 'Roladores, encurralados', loop: true },
-  { k: 'antes', nome: 'Antes da aurora', dica: 'os bichos fogem', loop: true },
+  { k: 'antes', nome: 'Fuga dos bichos', dica: 'batida rápida, a fuga para as fendas', loop: true },
   { k: 'aurora', nome: 'Aurora', dica: 'o sol nasce (toca uma vez)', loop: false },
   { k: 'fim', nome: 'Encerramento', dica: 'a frase de cada um', loop: true },
 ];

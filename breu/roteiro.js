@@ -73,13 +73,13 @@ export const ROTEIRO = [
   {
     fase: 3, t: 'Antes da aurora',
     dica: 'Virar a fase pede o Pavor a todos nos celulares.',
-    acoes: [['fase', 3], ['som', 'antes']],
+    acoes: [['fase', 3], ['som', 'horamorta']],
     leia: [['', 'O céu, lá longe, muda de preto para um cinza que ainda não é luz. O que está lá fora sabe o que isso quer dizer. Unhas arranhando madeira, cada vez mais rápido. Os bichos ficam desesperados.']],
   },
   {
     fase: 3, t: 'Os bichos fogem',
     dica: 'Cada um corre para a fenda mais perto. Em fuga, só ataca quem estiver no caminho. Atacar um em fuga, pelas costas, dá <b>+1 dado</b>. <b>Cuidado com o encurralado:</b> um bicho sem caminho até a fenda ataca com <b>+2 dados</b> e não recua. É a hora mais comum de perder alguém.',
-    acoes: [['som', 'combate']],
+    acoes: [['som', 'antes']],
     ferramenta: 'luta',
     leia: [['', 'Um a um, os bichos param, levantam a cabeça e olham para o mesmo lado: para onde o céu está clareando. Então correm. Não para vocês: para as fendas. Quem estiver no caminho, vai ser atropelado.']],
   },
