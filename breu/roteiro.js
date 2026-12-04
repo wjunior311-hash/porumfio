@@ -135,7 +135,7 @@ export const ROTEIRO = [
   {
     fase: 4, t: 'O que vem: Lua Nova',
     tvLogo: true,
-    dica: 'Sem falar nada: passe a abertura nova na TV e deixe terminar. Enquanto este passo estiver aberto, a TV mostra o logo do Breu. <b>A abertura 2.0 ainda está sendo feita:</b> o botão do vídeo aparece aqui sozinho quando ela estiver pronta.',
+    dica: 'Sem falar nada: passe a abertura nova na TV e deixe terminar. Enquanto este passo estiver aberto, a TV mostra o logo do Breu.',
     acoes: [['som', 'parar'], ['video', 'lua-nova']],
     leia: [['Quando o vídeo acabar', 'Na próxima sessão: Lua Nova.']],
   },
