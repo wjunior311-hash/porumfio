@@ -46,17 +46,20 @@ export function criarPresencial(ctx) {
     return LUGARES.filter(([k]) => (k[0] === lado || k === lado) && !(posDe(k) && L[k])).map(([k]) => cartao(k, L[k])).join('');
   }
 
+  // antes da cena da vila (o capítulo de abertura e o vídeo), a mesa mostra só o logo do Breu, grande
+  const logoProj = () => (S.mesa?.passo ?? 0) < 2;
   function view() {
     MAPA.api.setMesa(true);
     if (!MAPA.api.loaded()) { MAPA.load().then(() => ctx.rerender()); return '<div class="proj"><p class="pj-espera">Abrindo a mesa…</p></div>'; }
     const c = MAPA.api.cena(), k = conf();
-    return `<div class="proj ${k.grade === false ? '' : 'grade'}" data-mproot style="--pm:${k.margem ?? 2}vmin">
+    return `<div class="proj ${k.grade === false ? '' : 'grade'} ${logoProj() ? 'logo' : ''}" data-mproot style="--pm:${k.margem ?? 2}vmin">
       <div class="pj-lado pj-cima" data-pj-lado="t">${lugaresHtml('t')}</div>
       <div class="pj-lado pj-esq" data-pj-lado="e">${lugaresHtml('e')}</div>
       <div class="pj-tab">${c ? MAPA.api.stageHtml() : '<div class="pj-espera">A mesa está escura.</div>'}</div>
       <div class="pj-lado pj-dir" data-pj-lado="d">${lugaresHtml('d')}</div>
       <div class="pj-lado pj-baixo" data-pj-lado="b">${lugaresHtml('b')}</div>
       <div class="pj-livres" data-pj-lado="livre">${lugaresHtml('livre')}</div>
+      <div class="pj-logo" aria-hidden="true"><img src="img/logo-principal.webp" alt=""></div>
       <button class="pj-cheia" data-pj-cheia title="Ocupa a tela inteira: some a barra do Windows e o navegador. Para sair, Esc.">⛶ Tela cheia</button>
     </div>`;
   }
@@ -115,7 +118,7 @@ export function criarPresencial(ctx) {
   function pintar() {
     const r = document.querySelector('.proj'); if (!r || arr) return;
     for (const lado of ['t', 'b', 'e', 'd', 'livre']) { const el = r.querySelector(`[data-pj-lado="${lado}"]`); if (el) el.innerHTML = lugaresHtml(lado); }
-    const k = conf(); r.style.setProperty('--pm', (k.margem ?? 2) + 'vmin'); r.classList.toggle('grade', k.grade !== false);
+    const k = conf(); r.style.setProperty('--pm', (k.margem ?? 2) + 'vmin'); r.classList.toggle('grade', k.grade !== false); r.classList.toggle('logo', logoProj());
     grade();
   }
 
