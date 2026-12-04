@@ -23,7 +23,7 @@ export function criarSom(ctx) {
   const { S, sb, esc } = ctx;
   const estado = () => S.som || { amb: null, ef: null, vol: 0.8 };
   async function salvar(v) {
-    S.som = v; pintar();
+    S.som = v; pintar(); ctx.mudou?.();
     const { error } = await sb.from('breu_state').upsert({ key: 'som', value: v, updated_at: new Date().toISOString() });
     if (error) ctx.toast?.('Não consegui mandar o som para a TV.');
   }
@@ -80,7 +80,7 @@ export function criarSom(ctx) {
   }
   function onSom(v) {
     S.som = v || null;
-    if (!naTV()) { pintar(); return; }
+    if (!naTV()) { pintar(); ctx.mudou?.(); return; }
     if (!ligado) return;
     const s = estado();
     if ((s.amb?.id || null) !== ambId) { ambId = s.amb?.id || null; tocarAmb(s.amb); }
@@ -100,5 +100,10 @@ export function criarSom(ctx) {
     clearInterval(duck);
     duck = setInterval(() => { if (atual && !atual._f) { const v = alvo(); if (Math.abs(atual.volume - v) > 0.02) fade(atual, v, 900); } }, 400);
   }
-  return { painelHtml, click, change, onSom, ligar };
+  // atalhos para a prancha do mestre
+  const tocar = (k) => { const s = { ...estado() }; s.amb = !k || k === 'parar' ? null : { k, id: uuid() }; return salvar(s); };
+  const efeito = (k) => salvar({ ...estado(), ef: { k, id: uuid(), em: Date.now() } });
+  const tocando = () => estado().amb?.k || null;
+  const nome = (k) => FAIXAS.find((f) => f.k === k)?.nome || EFEITOS.find((e) => e.k === k)?.nome || k;
+  return { painelHtml, click, change, onSom, ligar, tocar, efeito, tocando, nome };
 }

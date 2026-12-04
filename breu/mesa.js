@@ -10,6 +10,7 @@ import { criarGuia, faixaDe } from './guia.js?v=36';
 import { ROLA, FX_C } from './guia-dados.js?v=18';
 
 import * as C from './combate.js?v=1';
+import { ROTEIRO, FASE_NOME } from './roteiro.js?v=1';
 const ATR = { Vigor: 'vigor', Agilidade: 'agilidade', Juízo: 'juizo', Presença: 'presenca', Firmeza: 'firmeza' };
 const ATN = Object.fromEntries(R.ATRIBUTOS.map((a) => [a.k, a.n]));
 const ORDEM_CENAS = Object.keys(CENAS_VIVAS);
@@ -18,9 +19,10 @@ const VIDEOS = {
   abertura: { src: 'video/abertura.mp4', nome: 'a abertura', fim: 'Pular e abrir a estrada' },
   abertura2: { src: 'video/abertura2.mp4', nome: 'a abertura da noite', fim: 'Fechar o vídeo' },
   noite: { src: 'video/noite.mp4', nome: 'a noite caindo', fim: 'Fechar o vídeo' },
-  fenda: { src: 'video/fenda.mp4', nome: 'a fenda abrindo', fim: 'Fechar o vídeo' },
-  celeste: { src: 'video/celeste.mp4', nome: 'a bordadeira se revelando', fim: 'Fechar o vídeo' },
-  rasgados: { src: 'video/rasgados.mp4', nome: 'a lenda dos Rasgados', fim: 'Fechar o vídeo' },
+  fenda: { src: 'video/fenda.mp4', nome: 'a fenda abrindo', curto: 'A fenda', fim: 'Fechar o vídeo' },
+  celeste: { src: 'video/celeste.mp4', nome: 'a bordadeira se revelando', curto: 'A bordadeira se revela', fim: 'Fechar o vídeo' },
+  rasgados: { src: 'video/rasgados.mp4', nome: 'a lenda dos Rasgados', curto: 'A lenda dos Rasgados', fim: 'Fechar o vídeo' },
+  abertura3: { src: 'video/abertura3.mp4', nome: 'a abertura da sessão presencial', curto: 'Abertura', fim: 'Fechar o vídeo' },
 };
 const RODA_SVG = `<svg viewBox="0 0 340 360" xmlns="http://www.w3.org/2000/svg" style="width:min(80vw,420px);background:#2a2018;border-radius:10px"><g transform="translate(170 50)"><path d="M0 -13 L13 12 H-13 Z" stroke="#f3ead8" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text y="34" text-anchor="middle" font-size="15" fill="#d9ccb0" font-family="Georgia,serif" font-style="italic">cinza</text></g><path d="M208 56 A120 120 0 0 1 267 99" stroke="#c9a87a" stroke-width="2" fill="none" stroke-dasharray="5 4"/><path d="M257 95 L267 99 L265 89" stroke="#c9a87a" stroke-width="2" fill="none"/><g transform="translate(284 133)"><path d="M0 -14 L12 0 L0 14 L-12 0 Z" stroke="#f3ead8" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text y="34" text-anchor="middle" font-size="15" fill="#d9ccb0" font-family="Georgia,serif" font-style="italic">raiz</text></g><path d="M290 171 A120 120 0 0 1 267 240" stroke="#c9a87a" stroke-width="2" fill="none" stroke-dasharray="5 4"/><path d="M269 230 L267 240 L277 236" stroke="#c9a87a" stroke-width="2" fill="none"/><g transform="translate(241 267)"><path d="M-11 -11 L11 11 M11 -11 L-11 11" stroke="#f3ead8" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text y="34" text-anchor="middle" font-size="15" fill="#d9ccb0" font-family="Georgia,serif" font-style="italic">osso</text></g><path d="M206 284 A120 120 0 0 1 134 284" stroke="#c9a87a" stroke-width="2" fill="none" stroke-dasharray="5 4"/><path d="M144 282 L134 284 L141 292" stroke="#c9a87a" stroke-width="2" fill="none"/><g transform="translate(99 267)"><path d="M0 -13 V13 M-13 0 H13" stroke="#f3ead8" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text y="34" text-anchor="middle" font-size="15" fill="#d9ccb0" font-family="Georgia,serif" font-style="italic">sopro</text></g><path d="M73 240 A120 120 0 0 1 50 171" stroke="#c9a87a" stroke-width="2" fill="none" stroke-dasharray="5 4"/><path d="M55 180 L50 171 L45 180" stroke="#c9a87a" stroke-width="2" fill="none"/><g transform="translate(56 133)"><circle r="11" stroke="#f3ead8" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text y="34" text-anchor="middle" font-size="15" fill="#d9ccb0" font-family="Georgia,serif" font-style="italic">lodo</text></g><path d="M73 99 A120 120 0 0 1 132 56" stroke="#c9a87a" stroke-width="2" fill="none" stroke-dasharray="5 4"/><path d="M125 64 L132 56 L122 54" stroke="#c9a87a" stroke-width="2" fill="none"/></svg>`;
 const PROVAS = {
@@ -125,6 +127,7 @@ export function criarMesa(ctx) {
 
   // ---------- a tela do mestre ----------
   function viewGM(pres) {
+    if (pres) return viewPrancha();
     ctx.garantirNoite();
     A.setMesa(true);
     if (!A.loaded()) return MAPA.view();
@@ -375,6 +378,141 @@ export function criarMesa(ctx) {
     }).join('')}</div>${ausentes().map((c) => `<div class="ms-aus"><span class="ms-pic"><img src="${esc(ctx.picChar(c))}" alt=""></span><div><b>${esc(c.data.nome)}</b><small>Fora desta sessão. Se o jogador chegar, aperte o botão: a peça entra na cena que está no ar. O guia, em Se acontecer, diz como pôr na história.</small></div><button class="btn sm primary" data-ms="chegou" data-v="${c.id}">Chegou: pôr na mesa</button></div>`).join('')}`;
   }
 
+  // ---------- a prancha do mestre (sessão presencial) ----------
+  // Um passo da história por vez no meio; à direita, o que está na TV e na mesa, o grupo e as ameaças; embaixo, som e vídeos.
+  // Todo botão diz para onde vai: TV, mesa (projetor) ou todos (celulares).
+  const passoAt = () => Math.max(0, Math.min(ROTEIRO.length - 1, S.mesa?.passo ?? 0));
+  const DESTINO = { video: 'tv', som: 'tv', ef: 'tv', cena: 'mesa', grupo: 'mesa', npc: 'mesa', assombro: 'mesa', revelar: 'mesa', forma: 'mesa', fase: 'todos' };
+  const TAG = { tv: '<span class="pr-tag ptv">▶ TV</span>', mesa: '<span class="pr-tag pmesa">▦ Mesa</span>', todos: '<span class="pr-tag todos">📱 Celulares</span>' };
+  function prNomeAcao(tipo, v) {
+    const som = ctx.som?.();
+    if (tipo === 'som') return v === 'parar' ? (som?.tocando() ? 'Silêncio: a trilha some devagar' : '✓ Silêncio') : som?.tocando() === v ? `✓ Trilha tocando: ${som.nome(v)}` : `Trilha: ${som?.nome(v) || v}`;
+    if (tipo === 'ef') return `Efeito: ${som?.nome(v) || v}`;
+    if (tipo === 'video') return `${S.video?.qual === v && S.video?.acao === 'tocar' && Date.now() - (S.video.em || 0) < 4 * 60e3 ? '✓ ' : ''}Vídeo: ${(VIDEOS[v] || {}).nome || v}`;
+    return nomeAcao(tipo, v);
+  }
+  function prAcaoBtn([tipo, v]) {
+    const n = prNomeAcao(tipo, v); if (!n) return '';
+    const feito = n.startsWith('✓');
+    return `<button class="pr-acao ${feito ? 'feito' : ''}" data-pr-acao="${tipo}|${esc(v ?? '')}">${TAG[DESTINO[tipo]] || ''}<b>${esc(feito ? n.slice(2) : n)}</b></button>`;
+  }
+  function prTopo() {
+    const f = S.noite?.fase ?? -1, c = A.cena();
+    const fases = ['O último sol', ...FASE_NOME].map((n, i) => `<span class="${i - 1 < f ? 'ja' : i - 1 === f ? 'agora' : ''}">${n}</span>`).join('');
+    return `<a class="pr-logo" href="#/" title="Voltar às fichas"><img src="img/logo-horizontal.webp" alt="Breu"></a>
+      <div class="pr-fases">${fases}</div>
+      ${c ? `<div class="pr-rod"><span class="lbl">Rodada</span><b>${c.rodada}</b><button class="btn sm" data-mp="rodada" title="Nova rodada: o movimento de todos volta">+1</button></div>` : ''}
+      <div class="pr-links"><button class="btn sm" data-pr-gaveta="guia">? Guia completo e "se acontecer"</button><a class="btn sm ghost" href="#/projetor" target="_blank" rel="noopener">Projetor ↗</a><a class="btn sm ghost" href="#/tv" target="_blank" rel="noopener">TV ↗</a></div>`;
+  }
+  function prPassos() {
+    const at = passoAt();
+    return `<span class="lbl">O roteiro da noite</span>${ROTEIRO.map((p, i) => `<button class="pr-p ${i < at ? 'ja' : i === at ? 'agora' : ''}" data-pr-ir="${i}"><i>${i < at ? '✓' : i + 1}</i><span>${esc(p.t)}</span></button>`).join('')}`;
+  }
+  function prPasso() {
+    const at = passoAt(), p = ROTEIRO[at], prox = ROTEIRO[at + 1];
+    const leia = p.leia.length ? `<div class="pr-leia"><span class="lbl">Leia em voz alta</span>${p.leia.map(([q, t]) => `${q ? `<em>${esc(q)}</em>` : ''}<p>${esc(t)}</p>`).join('')}</div>` : '';
+    const ferr = p.ferramenta === 'luta' ? `<button class="btn" data-pr-gaveta="luta">⚔ Abrir a luta: iniciativa e quem está na vez</button>` : '';
+    return `<div class="pr-cab"><span class="lbl">Passo ${at + 1} de ${ROTEIRO.length} · ${FASE_NOME[p.fase]}</span><h1>${esc(p.t)}</h1></div>
+      <div class="pr-dica">${p.dica}</div>
+      ${p.acoes.length ? `<div class="pr-acoes">${p.acoes.map(prAcaoBtn).join('')}</div>` : ''}
+      ${ferr}${leia}
+      <div class="pr-nav">${at ? `<button class="btn" data-pr-ir="${at - 1}">← Passo anterior</button>` : '<span></span>'}${prox ? `<button class="btn primary pr-prox" data-pr-ir="${at + 1}">Próximo: ${esc(prox.t)} →</button>` : '<span class="lbl">Fim do roteiro</span>'}</div>`;
+  }
+  function prTv() {
+    const v = S.video, vivo = v?.acao === 'tocar' && Date.now() - (v.em || 0) < 4 * 60e3, som = ctx.som?.(), t = som?.tocando();
+    const hora = ['Tarde', 'Crepúsculo', 'Breu', 'Hora Morta', 'Antes da aurora', 'Aurora'][(S.noite?.fase ?? -1) + 1] || '';
+    return `<div class="pr-vista">${vivo ? `<span>▶ ${esc((VIDEOS[v.qual] || {}).nome || 'vídeo')}</span>` : `<span class="pr-hora">${esc(hora)}</span>`}</div>
+      <div class="pr-pe">${TAG.tv.replace('TV', 'Na TV agora')}<b>${vivo ? 'Vídeo passando' : 'Telão: a hora da noite'}</b><small>${t ? '♪ ' + esc(som.nome(t)) : 'Sem trilha'}</small></div>`;
+  }
+  function prMesa() {
+    const c = A.cena(), no = c && A.ativa() === c.id;
+    return `<div class="pr-mapa">${c ? `<div class="mp-bar" data-mpbar>${A.barHtml()}</div>${A.stageHtml()}` : '<p class="ms-dica">Nenhum cenário no ar.</p>'}</div>
+      <div class="pr-pe">${TAG.mesa.replace('Mesa', no ? 'Na mesa agora' : 'Só você vê')}<b>${c ? esc(c.nome) : '—'}</b>
+        <button class="btn sm" data-ms="mapg">${U.mapG ? '↙ Diminuir o mapa' : '⤢ Mapa grande'}</button></div>`;
+  }
+  function prGrupo() {
+    return `<h3 class="lbl">O grupo</h3><div class="pr-pjs">${pjs().map((c) => {
+      const t = ctx.trackerDe(c), b = R.barras(c.data), est = ctx.estadoDe(c), pct = b.sangue ? Math.max(0, Math.min(100, (t.sangue / b.sangue) * 100)) : 0;
+      return `<div class="pr-pj ${est}"><span class="pr-foto"><img src="${esc(ctx.picChar(c))}" alt=""></span>
+        <div class="pr-pjn"><b>${esc(c.data.nome.split(' ')[0])}</b><small>${est === 'inteiro' ? '' : esc(est)}</small></div>
+        <div class="pr-sg"><button data-trk="${c.id}:sangue:-1" aria-label="Menos Sangue">−</button><span class="pr-bar"><i style="width:${pct}%"></i></span><em>${t.sangue}/${b.sangue}</em><button data-trk="${c.id}:sangue:1" aria-label="Mais Sangue">+</button></div>
+        <div class="pr-mini"><span>Pavor <button data-trk="${c.id}:pavor:-1">−</button><b>${t.pavor || 0}</b><button data-trk="${c.id}:pavor:1">+</button></span>${b.brasa ? `<span>Brasa <button data-trk="${c.id}:brasa:-1">−</button><b>${t.brasa ?? b.brasa}</b><button data-trk="${c.id}:brasa:1">+</button></span>` : ''}</div></div>`;
+    }).join('')}</div>`;
+  }
+  function prAmea() {
+    const ts = A.tokens().filter((t) => t.kind === 'assombro' || (t.kind === 'npc' && C.fichaDe(t)));
+    if (!ts.length) return '';
+    return `<h3 class="lbl">Na mesa: bichos e NPCs de luta <small>(toque para a ficha)</small></h3><div class="pr-amea">${ts.map((t) => {
+      const v = A.vidaDe(t), pct = v.max ? Math.max(0, Math.min(100, ((v.sangue ?? v.max) / v.max) * 100)) : 100;
+      return `<button class="pr-am ${t.visivel ? '' : 'oculto'}" data-pr-sel="${t.id}"><span>${esc(t.nome)}${t.visivel ? '' : ' <small>(escondido)</small>'}</span><span class="pr-bar"><i style="width:${pct}%"></i></span><em>${v.sangue ?? '–'}${v.max ? '/' + v.max : ''}</em></button>`;
+    }).join('')}</div>`;
+  }
+  function prUltima() {
+    const r = S.rolls?.[0]; if (!r) return '';
+    const c = r.character_id ? ctx.charById(r.character_id) : null;
+    return `<div class="pr-ult"><span class="lbl">Última rolagem</span><div><span>${esc(c?.data?.nome?.split(' ')[0] || r.nome || '')} · ${esc(r.label || '')}</span><b>${r.total}</b></div><button class="btn sm ghost" data-pr-gaveta="rolagens">Ver todas</button></div>`;
+  }
+  function prDoca() {
+    const som = ctx.som?.(), t = som?.tocando();
+    const trilhas = ['tema', 'respiro', 'horamorta', 'luta', 'combate', 'antes', 'aurora', 'fim'];
+    return `<div><h4>Trilha ${TAG.tv}</h4><div class="pr-pils">${trilhas.map((k) => `<button class="pr-pil ${t === k ? 'on' : ''}" data-pr-acao="som|${k}">${t === k ? '♪ ' : ''}${esc(som?.nome(k) || k)}</button>`).join('')}<button class="pr-pil" data-pr-acao="som|parar">■ Silêncio</button></div></div>
+      <div><h4>Efeitos ${TAG.tv}</h4><div class="pr-pils">${['linha', 'fenda', 'bicho', 'bordadeira', 'cai'].map((k) => `<button class="pr-pil" data-pr-acao="ef|${k}">${esc(som?.nome(k) || k)}</button>`).join('')}</div></div>
+      <div><h4>Vídeos ${TAG.tv}</h4><div class="pr-pils">${['abertura3', 'circulo', 'fenda', 'celeste', 'rasgados'].filter((k) => VIDEOS[k]).map((k) => `<button class="pr-pil" data-pr-acao="video|${k}">${esc(VIDEOS[k].curto || VIDEOS[k].nome)}</button>`).join('')}</div></div>`;
+  }
+  function prGaveta() {
+    if (!U.gaveta) return '';
+    const abas = [['luta', 'Luta'], ['rolagens', 'Rolagens'], ['grupo', 'Grupo e projetor'], ['mesa', 'A história'], ['guia', 'Guia completo']];
+    const corpo = U.gaveta === 'guia' ? `<div class="ms-guia pr-guia" data-ms-guia>${G.html()}</div>` : `<div class="ms-aba" data-ms-aba>${abaHtml()}</div>`;
+    return `<div class="pr-gav-in"><nav class="pr-gav-abas">${abas.map(([k, n]) => `<button class="${U.gaveta === k ? 'on' : ''}" data-pr-gaveta="${k}">${n}</button>`).join('')}<button class="pr-fechar" data-pr-gaveta="">✕ Fechar</button></nav>${corpo}</div>`;
+  }
+  function viewPrancha() {
+    ctx.garantirNoite(); A.setMesa(true);
+    if (!A.loaded()) return MAPA.view();
+    if (U.gaveta && U.gaveta !== 'guia') U.aba = U.gaveta;
+    return `<div class="mesa prancha ${U.mapG ? 'mapg' : ''}" data-mproot>
+      <header class="pr-topo" data-pr-topo>${prTopo()}</header>
+      <nav class="pr-passos" data-pr-passos>${prPassos()}</nav>
+      <main class="pr-centro" data-pr-centro>${prPasso()}</main>
+      <aside class="pr-lado">
+        <div class="pr-telas"><div class="pr-tela" data-pr-tv>${prTv()}</div><div class="pr-tela pr-tmesa" data-pr-mesa>${prMesa()}</div></div>
+        <div class="pr-sel mp-side" data-mpside>${A.sideHtml()}</div>
+        <div class="pr-bloco" data-pr-grupo>${prGrupo()}</div>
+        <div class="pr-bloco" data-pr-amea>${prAmea()}</div>
+        <div class="pr-bloco" data-pr-ult>${prUltima()}</div>
+      </aside>
+      <footer class="pr-doca" data-pr-doca>${prDoca()}</footer>
+      <div class="pr-gaveta" data-pr-gav ${U.gaveta ? '' : 'hidden'}>${prGaveta()}</div>
+    </div>`;
+  }
+  function pintarPrancha() {
+    const p = (sel, fn) => { const e = document.querySelector(sel); if (e) e.innerHTML = fn(); };
+    p('[data-pr-topo]', prTopo); p('[data-pr-passos]', prPassos); p('[data-pr-tv]', prTv);
+    p('[data-pr-grupo]', prGrupo); p('[data-pr-amea]', prAmea); p('[data-pr-ult]', prUltima); p('[data-pr-doca]', prDoca);
+    const cen = document.querySelector('[data-pr-centro]'); if (cen) { const y = cen.scrollTop; cen.innerHTML = prPasso(); cen.scrollTop = y; }
+    const pe = document.querySelector('[data-pr-mesa] .pr-pe'); if (pe) { const tmp = document.createElement('div'); tmp.innerHTML = prMesa(); pe.replaceWith(tmp.querySelector('.pr-pe')); }
+    const g = document.querySelector('[data-pr-gav]'); if (g && g.querySelector('[data-ms-aba]') && U.gaveta !== 'guia') { const a = g.querySelector('[data-ms-aba]'); const y = a.scrollTop; a.innerHTML = abaHtml(); a.scrollTop = y; }
+  }
+  async function prClick(e) {
+    const ir = e.target.closest('[data-pr-ir]');
+    if (ir) { await salvaMesa({ passo: +ir.dataset.prIr }); document.querySelector('[data-pr-centro]')?.scrollTo(0, 0); return true; }
+    const gv = e.target.closest('[data-pr-gaveta]');
+    if (gv) { U.gaveta = gv.dataset.prGaveta || null; if (U.gaveta && U.gaveta !== 'guia') U.aba = U.gaveta; const g = document.querySelector('[data-pr-gav]'); if (g) { g.hidden = !U.gaveta; g.innerHTML = prGaveta(); } return true; }
+    const sl = e.target.closest('[data-pr-sel]');
+    if (sl) { A.selecionar(sl.dataset.prSel); return true; }
+    const b = e.target.closest('[data-pr-acao]');
+    if (b) {
+      const [tipo, v] = b.dataset.prAcao.split('|');
+      b.disabled = true;
+      try {
+        if (tipo === 'som') await ctx.som?.().tocar(v);
+        else if (tipo === 'ef') await ctx.som?.().efeito(v);
+        else await acao(tipo, v || undefined);
+      } finally { b.disabled = false; }
+      repintar(); return true;
+    }
+    return false;
+  }
+
   // ---------- pintar sem recarregar a tela ----------
   function pintarGuia(topo) {
     const g = document.querySelector('[data-ms-guia]'); if (!g) return;
@@ -392,7 +530,7 @@ export function criarMesa(ctx) {
     const l = document.querySelector('.ms-mnome .lbl'); const cn = A.cena();
     if (l && cn) l.innerHTML = A.ativa() === cn.id ? '<i class="ms-ponto"></i>Os jogadores veem' : 'Só você vê esta cena';
   }
-  function repintar() { if (document.querySelector('.mesa')) { pintarTopo(); pintarGuia(); pintarPainel(); } pintarDock(); estadoProprio(); }
+  function repintar() { if (document.querySelector('.prancha')) { pintarPrancha(); pintarGuia(); pintarDock(); return; } if (document.querySelector('.mesa')) { pintarTopo(); pintarGuia(); pintarPainel(); } pintarDock(); estadoProprio(); }
 
   function mount() {
     const g = document.querySelector('[data-ms-guia]');
@@ -824,6 +962,7 @@ export function criarMesa(ctx) {
 
   // ---------- eventos ----------
   async function click(e) {
+    if (isGM() && document.querySelector('.prancha') && await prClick(e)) return true;
     if (e.target.closest('[data-som],[data-som-ef]') && ctx.som?.()) { await ctx.som().click(e); return true; }
     const g = e.target.closest('[data-g]');
     if (g && isGM()) { await G.click(e); return true; }
@@ -831,7 +970,7 @@ export function criarMesa(ctx) {
     e.preventDefault();
     const a = t.dataset.ms || t.dataset.dk, v = t.dataset.v;
     if (t.dataset.ms) {
-      if (a === 'mapg') { U.mapG = !U.mapG; const m = document.querySelector('.mesa.pres'); m?.classList.toggle('mapg', U.mapG); t.textContent = U.mapG ? '↙ Diminuir' : '⤢ Aumentar'; window.dispatchEvent(new Event('resize')); return true; }
+      if (a === 'mapg') { U.mapG = !U.mapG; const m = document.querySelector('.mesa.pres, .prancha'); m?.classList.toggle('mapg', U.mapG); t.textContent = U.mapG ? (m?.classList.contains('prancha') ? '↙ Diminuir o mapa' : '↙ Diminuir') : (m?.classList.contains('prancha') ? '⤢ Mapa grande' : '⤢ Aumentar'); window.dispatchEvent(new Event('resize')); return true; }
       if (a === 'add') { U.add = !U.add; const box = document.querySelector('[data-ms-add]'); if (box) box.hidden = !U.add; t.classList.toggle('on', U.add); return true; }
       if (a === 'livre') { U.livre = true; pintarPainel(); return true; }
       if (a === 'aba') { U.aba = v; if (v === 'rolagens') U.novas = 0; pintarPainel(); return true; }

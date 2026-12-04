@@ -6,10 +6,10 @@ import * as C from './combate.js?v=1';
 import * as CT from './conteudo.js';
 import { ligado as fisico, chaveHtml as fisicoHtml, pedirDados, quandoMudar } from './fisico.js?v=1';
 import { criarMapa } from './mapa.js?v=55';
-import { criarMesa } from './mesa.js?v=60';
+import { criarMesa } from './mesa.js?v=61';
 import { criarPresencial } from './presencial.js?v=4';
 import { criarTV } from './tv.js?v=2';
-import { criarSom } from './som.js?v=1';
+import { criarSom } from './som.js?v=2';
 
 // Mesmo projeto e mesmas contas do Por Um Fio; as tabelas do Breu são separadas (breu_*).
 const SUPABASE_URL = 'https://pziqkepgluxvdikllfwq.supabase.co';
@@ -49,7 +49,7 @@ const MAPA = criarMapa({ sb, S, isGM: () => isGM() && !proj() && !tvR(), projeto
   mexerNoite: (fn) => { if (!isGM()) return; S.noite ||= novaNoite(); fn(S.noite); salvarNoite(); MESA?.repintar(); },
   logNoite: (t) => { if (!isGM()) return; S.noite ||= novaNoite(); logNoite(t); salvarNoite(); } });
 let MESA = null, PRES = null;
-const SOM = criarSom({ S, sb, esc, toast: (t) => toast(t), route: () => route() });
+const SOM = criarSom({ S, sb, esc, toast: (t) => toast(t), route: () => route(), mudou: () => { if (route().name === 'mestre') MESA?.repintar(); } });
 const TV = criarTV({ S, aoLigar: () => { MESA?.baixarVideo(); SOM.ligar(); } });
 quandoMudar(() => { if (route().name === 'ficha') rerender(); });
 function criarAMesa() {
