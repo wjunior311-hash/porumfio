@@ -4,6 +4,9 @@ import * as AR from './armas.js?v=4';
 import * as M from './mestre-dados.js?v=2';
 import * as C from './combate.js?v=2';
 import * as SANGUE from './sangue.js?v=1';
+// na TV e no projetor, o mouse aparece quando mexe e some depois de 2 segundos parado
+{ let t = null; const esconde = () => { if (tvR() || proj()) document.documentElement.classList.add('mouse-some'); };
+  addEventListener('mousemove', () => { document.documentElement.classList.remove('mouse-some'); clearTimeout(t); t = setTimeout(esconde, 2000); }); }
 import * as CT from './conteudo.js';
 import { ligado as fisico, chaveHtml as fisicoHtml, pedirDados, quandoMudar } from './fisico.js?v=1';
 import { criarMapa } from './mapa.js?v=60';

@@ -811,7 +811,7 @@ html.modo-proj, html.modo-proj body { background: #000; overflow: hidden; }
 .proj .pj-lugar:not(.vazio) { cursor: grab; }
 /* ---------- a TV (#/tv) ---------- */
 .tv-app { max-width: none !important; padding: 0 !important; }
-.tv { position: fixed; inset: 0; background: radial-gradient(ellipse at 50% 120%, #1a0d08 0%, #07080a 55%, #030304 100%); overflow: hidden; display: grid; place-items: center; cursor: none; }
+.tv { position: fixed; inset: 0; background: radial-gradient(ellipse at 50% 120%, #1a0d08 0%, #07080a 55%, #030304 100%); overflow: hidden; display: grid; place-items: center; }
 .tv-hora { text-align: center; }
 .tv-nome { display: block; font-family: var(--display); font-size: 9vw; letter-spacing: .06em; color: #e8e3d8; opacity: .82; text-shadow: 0 0 40px rgba(200,119,46,.25); animation: tv-resp 9s ease-in-out infinite; transition: opacity 1.2s; }
 .tv-nome.troca { opacity: 0; }
@@ -840,7 +840,7 @@ body.tv-on .retrato small { display: none; }
 .pj-cheia { position: fixed; right: 12px; bottom: 12px; z-index: 30; background: #151b22; color: #e8e3d8; border: 1px solid rgba(215,211,200,.3); border-radius: 8px; padding: 8px 12px; font-size: 14px; cursor: pointer; opacity: .35; transition: opacity .2s; }
 .pj-cheia:hover { opacity: 1; }
 html:fullscreen .pj-cheia { display: none; }
-html:fullscreen .proj, html:fullscreen .tv { cursor: none; }
+html.mouse-some, html.mouse-some * { cursor: none !important; }
 html:fullscreen .proj:hover { cursor: default; }
 /* lugares compactos: só a foto e o nome, para o tabuleiro crescer */
 .proj { grid-template-columns: minmax(0, 7vw) minmax(0, 1fr) minmax(0, 7vw); grid-template-rows: minmax(0, 9vh) minmax(0, 1fr) minmax(0, 9vh); gap: 1vmin; }
