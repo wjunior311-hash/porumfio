@@ -842,3 +842,14 @@ body.tv-on .retrato small { display: none; }
 html:fullscreen .pj-cheia { display: none; }
 html:fullscreen .proj, html:fullscreen .tv { cursor: none; }
 html:fullscreen .proj:hover { cursor: default; }
+/* lugares compactos: só a foto e o nome, para o tabuleiro crescer */
+.proj { grid-template-columns: minmax(0, 7vw) minmax(0, 1fr) minmax(0, 7vw); grid-template-rows: minmax(0, 9vh) minmax(0, 1fr) minmax(0, 9vh); gap: 1vmin; }
+.proj .pj-lugar { width: auto; min-width: 22vmin; max-width: 34vmin; padding: .7vmin 2vmin .7vmin .7vmin; border-radius: 99vmin; gap: 1.2vmin; }
+.proj .pj-foto img { width: 6.4vmin; height: 6.4vmin; }
+.proj .pj-nome b { font-size: 3.2vmin; }
+.proj .pj-nome small { display: none; }
+.proj .pj-nome em { font-size: 1.8vmin; }
+.proj .pj-girar { top: -1.2vmin; right: -1.2vmin; }
+/* nomes legíveis na projeção */
+.proj .mp-tok .nm { font-size: max(13px, 1.7vmin); font-weight: 700; letter-spacing: .05em; color: #fff; background: rgba(0,0,0,.86); padding: .25vmin .9vmin; border-radius: .6vmin; }
+.proj .mp-tok.mp-anel .nm { font-size: max(15px, 2vmin); }

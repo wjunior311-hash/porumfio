@@ -5,9 +5,9 @@ import * as M from './mestre-dados.js?v=2';
 import * as C from './combate.js?v=1';
 import * as CT from './conteudo.js';
 import { ligado as fisico, chaveHtml as fisicoHtml, pedirDados, quandoMudar } from './fisico.js?v=1';
-import { criarMapa } from './mapa.js?v=54';
+import { criarMapa } from './mapa.js?v=55';
 import { criarMesa } from './mesa.js?v=60';
-import { criarPresencial } from './presencial.js?v=3';
+import { criarPresencial } from './presencial.js?v=4';
 import { criarTV } from './tv.js?v=2';
 import { criarSom } from './som.js?v=1';
 
@@ -41,7 +41,7 @@ const canEditCreation = (c) => c && (isGM() || (c.owner === S.session?.user.id &
 const proj = () => route().name === 'projetor';
 const tvR = () => route().name === 'tv';
 const naMesa = () => ['mapa', 'mestre', 'projetor'].includes(route().name);
-const MAPA = criarMapa({ sb, S, isGM: () => isGM() && !proj() && !tvR(), projetor: () => proj(), anelPx: () => PRES?.anel(), projTodos: () => PRES?.todos(), esc, toast, picOf: (p) => picOf(p), picChar: (c) => picChar(c), estCls: (c) => estCls(c), charById: (id) => charById(id), rerender: () => rerender(),
+const MAPA = criarMapa({ sb, S, isGM: () => isGM() && !proj() && !tvR(), projetor: () => proj(), anelPx: () => PRES?.anel(), projTodos: () => PRES?.todos(), projBon: () => PRES?.bon(), esc, toast, picOf: (p) => picOf(p), picChar: (c) => picChar(c), estCls: (c) => estCls(c), charById: (id) => charById(id), rerender: () => rerender(),
   onCenas: () => MESA?.pintarTopo(), onSel: () => {},
   animar: (r) => MESA?.animar(r), efeito: (e) => MESA?.efeito(e), noite: () => S.noite, escolhe: (p) => MESA?.onEscolhe?.(p),
   ferir: (c, dano, txt) => { S.noite ||= novaNoite(); const t = trackerDe(c); t.sangue = Math.max(0, t.sangue - dano); logNoite(txt); salvarNoite(); MESA?.repintar(); },

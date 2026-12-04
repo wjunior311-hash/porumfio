@@ -37,8 +37,6 @@ export function criarPresencial(ctx) {
       <span class="pj-foto"><img src="${esc(ctx.picChar(c))}" alt=""></span>
       <div class="pj-info">
         <div class="pj-nome"><b>${esc(c.data.nome?.split(' ')[0] || '')}</b>${quem ? `<small>${esc(quem)}</small>` : ''}${vez ? '<em class="pj-vez">É a sua vez</em>' : est === 'caido' ? '<em>Caído</em>' : est === 'panico' ? '<em>Em pânico</em>' : est === 'ferido' ? '<em>Ferido</em>' : ''}</div>
-        ${barra('sangue', t.sangue, b.sangue, 'Sangue')}${barra('prumo', t.prumo, b.prumo, 'Prumo')}
-        <div class="pj-mini">${b.brasa ? `<span class="pj-brasa" title="Brasa">${pips(t.brasa ?? b.brasa, b.brasa)}</span>` : ''}${t.pavor ? `<span class="pj-pavor">Pavor ${t.pavor}</span>` : ''}</div>
       </div></div>`;
   }
 
@@ -52,7 +50,7 @@ export function criarPresencial(ctx) {
     MAPA.api.setMesa(true);
     if (!MAPA.api.loaded()) { MAPA.load().then(() => ctx.rerender()); return '<div class="proj"><p class="pj-espera">Abrindo a mesa…</p></div>'; }
     const c = MAPA.api.cena(), k = conf();
-    return `<div class="proj ${k.grade === false ? '' : 'grade'}" data-mproot style="--pm:${k.margem ?? 6}vmin">
+    return `<div class="proj ${k.grade === false ? '' : 'grade'}" data-mproot style="--pm:${k.margem ?? 2}vmin">
       <div class="pj-lado pj-cima" data-pj-lado="t">${lugaresHtml('t')}</div>
       <div class="pj-lado pj-esq" data-pj-lado="e">${lugaresHtml('e')}</div>
       <div class="pj-tab">${c ? MAPA.api.stageHtml() : '<div class="pj-espera">A mesa está escura.</div>'}</div>
@@ -117,7 +115,7 @@ export function criarPresencial(ctx) {
   function pintar() {
     const r = document.querySelector('.proj'); if (!r || arr) return;
     for (const lado of ['t', 'b', 'e', 'd', 'livre']) { const el = r.querySelector(`[data-pj-lado="${lado}"]`); if (el) el.innerHTML = lugaresHtml(lado); }
-    const k = conf(); r.style.setProperty('--pm', (k.margem ?? 6) + 'vmin'); r.classList.toggle('grade', k.grade !== false);
+    const k = conf(); r.style.setProperty('--pm', (k.margem ?? 2) + 'vmin'); r.classList.toggle('grade', k.grade !== false);
     grade();
   }
 
@@ -127,8 +125,9 @@ export function criarPresencial(ctx) {
     return `<div class="ms-proj"><span class="lbl">A mesa presencial (projetor)</span>
       <p class="ms-dica">Abra <b>#/projetor</b> na janela que vai para o projetor. Ajuste aqui: muda lá na hora.</p>
       <div class="ms-projl">${LUGARES.map(([key, n]) => `<label><span>${n}</span><select data-proj-lugar="${key}"><option value="-" ${L[key] ? '' : 'selected'}>Ninguém</option>${ativos().map((c) => `<option value="${c.id}" ${L[key] === c.id ? 'selected' : ''}>${esc(c.data.nome)}</option>`).join('')}</select></label>`).join('')}</div>
+      <label class="ms-projr"><span>Tamanho dos NPCs e Assombros: <b>${Math.round((k.bon ?? 1.6) * 100)}%</b></span><input type="range" min="100" max="300" step="10" value="${Math.round((k.bon ?? 1.6) * 100)}" data-proj="bon"></label>
       <label class="ms-projr"><span>Círculo das peças: <b>${k.anel ?? 90}px</b></span><input type="range" min="40" max="220" step="5" value="${k.anel ?? 90}" data-proj="anel"></label>
-      <label class="ms-projr"><span>Margem até a borda da mesa: <b>${k.margem ?? 6}</b></span><input type="range" min="0" max="25" step="1" value="${k.margem ?? 6}" data-proj="margem"></label>
+      <label class="ms-projr"><span>Margem até a borda da mesa: <b>${k.margem ?? 2}</b></span><input type="range" min="0" max="25" step="1" value="${k.margem ?? 2}" data-proj="margem"></label>
       <p class="ms-dica">Na tela do projetor, arraste os cartões dos jogadores para onde quiser e gire no ⟳.</p>
       ${Object.keys(k.pos || {}).length ? '<label class="ms-projc"><input type="checkbox" data-proj="recolocar"> Voltar os cartões para os lugares de fábrica</label>' : ''}
       <label class="ms-projc"><input type="checkbox" data-proj="grade" ${k.grade === false ? '' : 'checked'}> Mostrar a grade de passos</label>
@@ -148,10 +147,11 @@ export function criarPresencial(ctx) {
       k.lugares = lug;
     } else if (t.dataset.proj === 'recolocar') { if (t.checked) k.pos = {}; }
     else if (t.dataset.proj === 'grade' || t.dataset.proj === 'todos') k[t.dataset.proj] = t.checked;
+    else if (t.dataset.proj === 'bon') k.bon = +t.value / 100;
     else if (t.dataset.proj) k[t.dataset.proj] = +t.value;
     else return false;
     return { proj: k };
   }
 
-  return { view, mount, unmount, pintar, configHtml, ajustar, anel: () => conf().anel ?? 90, todos: () => !!conf().todos };
+  return { view, mount, unmount, pintar, configHtml, ajustar, anel: () => conf().anel ?? 90, todos: () => !!conf().todos, bon: () => conf().bon ?? 1.6 };
 }

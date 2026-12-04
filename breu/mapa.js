@@ -455,7 +455,7 @@ export function criarMapa(ctx) {
       }
       const bk = bonDe(src);
       if (bk) {
-        const hp = Math.max(t.kind === 'assombro' ? 22 : 34, BON[bk] * pp);
+        const hp = Math.max(t.kind === 'assombro' ? 22 : 34, BON[bk] * pp) * (ctx.projetor?.() ? (ctx.projBon?.() || 1.6) : 1); // no projetor, NPCs e Assombros maiores
         return `<div class="mp-tok mp-bon ef-${BON_EF[bk] || 'gente'} k-${t.kind} ${ch ? estCls(ch) : ''} ${MP.sel === t.id ? 'sel' : ''} ${t.visivel ? '' : 'oculto'} ${t.owner === uid() ? 'meu' : ''} ${podeMover(t) ? 'mov' : ''} ${ferido ? 'ferido' : ''} ${t._dir < 0 ? 'esq' : ''}" data-tok="${t.id}" style="height:${hp}px;left:${t.x * W}px;top:${t.y * H}px;--ph:-${fase(t.id)}s">
           <img src="img/bon/${bk}.webp" alt="" draggable="false"><span class="nm">${nomeTok(t)}</span></div>`;
       }
