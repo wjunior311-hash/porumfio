@@ -6,7 +6,7 @@ import * as C from './combate.js?v=1';
 import * as CT from './conteudo.js';
 import { ligado as fisico, chaveHtml as fisicoHtml, pedirDados, quandoMudar } from './fisico.js?v=1';
 import { criarMapa } from './mapa.js?v=55';
-import { criarMesa } from './mesa.js?v=67';
+import { criarMesa } from './mesa.js?v=69';
 import { criarPresencial } from './presencial.js?v=4';
 import { criarTV } from './tv.js?v=3';
 import { criarSom } from './som.js?v=3';
@@ -183,7 +183,7 @@ function render() {
   else if (pres) html = MESA.viewGM(true);
   else if (projOn) html = PRES.view();
   else if (tvOn) html = TV.view();
-  else if (r.name === 'mapa') html = gmMesa ? MESA.viewGM() : jogMesa ? MESA.viewJogador() : top() + MAPA.view() + MESA.dockWrap();
+  else if (r.name === 'mapa') html = gmMesa ? MESA.viewGM() : jogMesa ? MESA.viewJogador() : MESA.jmTela() ? MESA.viewJogM() : top() + MAPA.view() + MESA.dockWrap();
   else if (r.name === '') html = viewMesa();
   else { location.replace('#/'); return; }
   app.innerHTML = html;

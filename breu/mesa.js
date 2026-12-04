@@ -129,6 +129,7 @@ export function criarMesa(ctx) {
   // ---------- a tela do mestre ----------
   function viewGM(pres) {
     if (pres) return viewPrancha();
+    if (isGM() && S.mesa?.presencial) setTimeout(() => salvaMesa({ presencial: false }), 0);
     ctx.garantirNoite();
     A.setMesa(true);
     if (!A.loaded()) return MAPA.view();
@@ -502,6 +503,7 @@ export function criarMesa(ctx) {
   }
   function viewPrancha() {
     ctx.garantirNoite(); A.setMesa(true);
+    if (isGM() && !S.mesa?.presencial) setTimeout(() => salvaMesa({ presencial: true }), 0);
     if (!A.loaded()) return MAPA.view();
     if (U.gaveta && U.gaveta !== 'guia') U.aba = U.gaveta;
     return `<div class="mesa prancha ${U.mapG ? 'mapg' : ''}" data-mproot>
@@ -609,9 +611,10 @@ export function criarMesa(ctx) {
     if (g) { g.scrollTop = U.scroll; g.addEventListener('scroll', () => { U.scroll = g.scrollTop; }, { passive: true }); }
     if (noMapa()) preCarregarVideo();
     estadoProprio();
-    if (!isGM() && meuChar() && !jaViu()) setTimeout(() => { if (noMapa() && !document.querySelector('.vd')) abrirTour(); }, 1800);
+    if (document.querySelector('.jm')) { /* a ficha de mesa é simples: sem passeio */ }
+    else if (!isGM() && meuChar() && !jaViu()) setTimeout(() => { if (noMapa() && !document.querySelector('.vd') && !document.querySelector('.jm')) abrirTour(); }, 1800);
     // quem acabou de ganhar um segundo personagem vê o passeio de novo, uma vez
-    else if (!isGM() && meusChars().length > 1) { let v = '1'; try { v = localStorage.getItem('breu-tour-casal'); } catch {} if (v !== '1') setTimeout(() => { if (noMapa() && !document.querySelector('.vd')) { try { localStorage.setItem('breu-tour-casal', '1'); } catch {} abrirTour(); } }, 1800); }
+    else if (!isGM() && meusChars().length > 1) { let v = '1'; try { v = localStorage.getItem('breu-tour-casal'); } catch {} if (v !== '1') setTimeout(() => { if (noMapa() && !document.querySelector('.vd') && !document.querySelector('.jm')) { try { localStorage.setItem('breu-tour-casal', '1'); } catch {} abrirTour(); } }, 1800); }
   }
 
   // ---------- o jogador: pedido e dados ----------
@@ -681,7 +684,7 @@ export function criarMesa(ctx) {
   }
   const dockWrap = () => `<div class="dock" data-dock>${dockHtml()}</div>${isGM() ? '' : '<button class="tour-flu" data-tour aria-label="Como usar">?</button>'}`;
   quandoMudar(() => pintarDock());
-  function pintarDock() { const d = document.querySelector('[data-dock]'); if (d) d.innerHTML = dockHtml(d.classList.contains('lateral')); const r = document.querySelector('.jog [data-ms-rel]'); if (r) r.innerHTML = relogioHtml(true); }
+  function pintarDock() { if (document.querySelector('.jm')) { pintarJm(); return; } const d = document.querySelector('[data-dock]'); if (d) d.innerHTML = dockHtml(d.classList.contains('lateral')); const r = document.querySelector('.jog [data-ms-rel]'); if (r) r.innerHTML = relogioHtml(true); }
 
   // ---------- a tela do jogador no computador: mapa grande e a ficha ao lado ----------
   const jogDesktop = () => !isGM() && window.innerWidth >= 1000;
@@ -699,6 +702,92 @@ export function criarMesa(ctx) {
       <aside class="ms-painel jg-painel"><div class="dock lateral" data-dock>${dockHtml(true)}</div>${c ? `<div class="ms-sel mp-side" data-mpside>${A.sideHtml()}</div>` : ''}</aside>
     </div>`;
   }
+
+  // ---------- a ficha de mesa no celular do jogador: topo com as barras e três abas (Agora, Rolar, Ficha) + Mover na sessão online ----------
+  const presencial2 = () => !!S.mesa?.presencial;
+  // no celular o jogador move a própria peça (no projetor, o círculo aceso dele) também na sessão presencial
+  const JM_IC = { agora: '<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>', rolar: '<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.3"/><circle cx="15" cy="15" r="1.3"/><circle cx="15" cy="9" r="1.3"/><circle cx="9" cy="15" r="1.3"/>', ficha: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>', mover: '<path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>' };
+  const jmAbas = () => [['agora', 'Agora'], ['rolar', 'Rolar'], ['ficha', 'Ficha'], ['mover', 'Mover']];
+  const jmIc = (k) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${JM_IC[k]}</svg>`;
+  function jmTopo(c) {
+    const b = R.barras(c.data), t = S.noite?.grupo?.[c.id] || { sangue: b.sangue, prumo: b.prumo, pavor: 0, brasa: b.brasa };
+    const of = R.oficioDe(c.data), or = R.origemDe(c.data);
+    const cx = (n, max, lbl, k) => `<div class="jm-b ${k}"><b>${n ?? '–'}${max != null ? `<small>/${max}</small>` : ''}</b><span>${lbl}</span>${max ? `<i style="--p:${Math.max(0, Math.min(1, (n ?? 0) / max))}"></i>` : ''}</div>`;
+    return `<div class="jm-quem"><span class="ms-pic ${ctx.estCls(c)}"><img src="${esc(ctx.picChar(c))}" alt=""></span><div><b>${esc(c.data.nome)}</b><small>${esc([of?.n, or?.n].filter(Boolean).join(' · '))} · Defesa ${b.defesa}</small></div></div>
+      <div class="jm-bs">${cx(t.sangue, b.sangue, 'Sangue', 'sangue')}${cx(t.prumo, b.prumo, 'Prumo', 'prumo')}${b.brasa ? cx(t.brasa ?? b.brasa, b.brasa, 'Brasa', 'brasa') : ''}${cx(t.pavor || 0, null, 'Pavor', 'pavor' + (t.pavor ? ' tem' : ''))}</div>
+      ${t.pavor ? `<p class="jm-pavor">Pavor ${t.pavor}: ${t.pavor > 1 ? `${t.pavor} dados` : 'um dado'} a menos em tudo até o amanhecer.</p>` : ''}`;
+  }
+  function jmAgora(c) {
+    let h = trocaHtml(c) + fisicoHtml(c.id);
+    const meus = pedidosPara(c), ultimo = meus.at(-1);
+    for (const p of meus) {
+      const feito = S.rolls.find((r) => r.character_id === c.id && r.detail?.pedido === p.id);
+      if (feito && p !== ultimo) continue;
+      if (feito) h += `<div class="dk-card feito"><span class="lbl">${esc(p.label)}</span><p>Você tirou <b>${feito.total}</b>${p.dif ? (feito.total >= p.dif ? `, contra ${p.dif}: segurou.` : `, contra ${p.dif}: não deu.`) : '. O mestre conta o que acontece.'}</p></div>`;
+      else {
+        const ops = [p.per, p.alt].filter(Boolean).map((per) => ({ per, ...maoDe(c, per) }));
+        const top = Math.max(...ops.map((o) => o.forca));
+        h += `<div class="dk-card pede"><span class="lbl">O mestre pede</span><b class="dk-t">${esc(p.label)}</b>${p.dif ? `<p class="dk-nota" style="margin:-6px 0 10px">Precisa tirar ${p.dif} ou mais.</p>` : ''}
+          <div class="dk-bts">${ops.map((o) => `<button class="btn primary ${ops.length === 1 || o.forca === top ? 'melhor' : ''}" data-dk="rolar" data-per="${esc(o.per)}" data-ped="${p.id}"><span>Rolar ${esc(o.per)}</span><small>${o.txt}</small></button>`).join('')}</div>
+          ${presencial2() ? '<p class="dk-nota">Rolando dado de verdade na mesa? Fale o número para o mestre: ele registra por você.</p>' : ''}</div>`;
+      }
+    }
+    for (const o of meusChars().filter((o) => o.id !== c.id && pendente(o))) h += `<div class="dk-card pede outro"><span class="lbl">O mestre também pede para ${esc(o.data.nome)}</span><b class="dk-t">${esc(pedidoPara(o).label)}</b><div class="dk-bts"><button class="btn primary melhor" data-dk="trocar" data-v="${o.id}"><span>Trocar para ${esc(o.data.nome)} e rolar</span></button></div></div>`;
+    const temPedido = h.includes('dk-card');
+    h += jogLutaHtml(c) + cadeadoHtml() + arsenalHtml(c);
+    if (!temPedido) h += `<div class="jm-calma"><span class="lbl">Nada pedido agora</span><p>Quando o mestre pedir uma rolagem, ela aparece aqui. Para rolar por conta própria, vá em <b>Rolar</b>.</p></div>`;
+    return h;
+  }
+  function jmRolar(c) {
+    const pers = [...Object.keys(ATR).map((n) => ({ n, a: true })), ...R.PERICIAS.map(([n]) => ({ n, g: R.grauPericia(c.data, n) }))];
+    const tem = pers.filter((x) => !x.a && x.g), resto = pers.filter((x) => !x.a && !x.g);
+    const bt = (x) => `<button class="${x.g ? 'treino' : ''}" data-dk="rolar" data-per="${esc(x.n)}"><b>${esc(x.n)}</b><small>${maoDe(c, x.n).txt}</small></button>`;
+    return `${lutaHtml(c, true)}
+      <span class="lbl">Atributos</span><div class="dk-grid">${pers.filter((x) => x.a).map(bt).join('')}</div>
+      ${tem.length ? `<span class="lbl">Perícias que você tem</span><div class="dk-grid">${tem.sort((a, b) => b.g - a.g).map(bt).join('')}</div>` : ''}
+      <details class="jm-mais"><summary class="lbl">As outras perícias (${resto.length})</summary><div class="dk-grid">${resto.map(bt).join('')}</div></details>
+      <p class="dk-nota">Cada botão já diz quantos dados: o Pavor e os ferimentos já estão descontados. A rolagem aparece para a mesa toda.</p>`;
+  }
+  function jmFicha(c) {
+    const p = c.data, of = R.oficioDe(p), cam = R.caminhoDe(p), dom = R.domDe(p), ess = R.essencias(p), ms = R.marcas(p);
+    const bloco = (t, corpo) => `<div class="jm-bl"><span class="lbl">${t}</span>${corpo}</div>`;
+    const kv = (n, d) => `<p><b>${n}.</b> ${d}</p>`;
+    let h = '';
+    if (of) h += bloco('O que eu sei fazer', kv(of.hab[0], of.hab[1]) + (cam ? cam.habs.map(([n, custo, d]) => kv(n + (custo ? ` <span class="dim">(${custo})</span>` : ''), d)).join('') : '') + R.caminhoAlto(p).map((x) => kv(x.n, x.d)).join('') + R.oficiosAprendidos(p).map((o) => kv(o.hab[0], o.hab[1])).join('') + R.geraisDe(p).map((g) => kv(g.n, g.d)).join(''));
+    if (R.posDe(p).length) h += bloco('Pós', R.posDe(p).map((k) => { const x = R.POS.find((y) => y.k === k); return kv(`${x.n} · base ${x.ingr}`, x.d); }).join(''));
+    h += bloco('Traços e Dom', kv('Dom: ' + dom.n, `(Brasa ${dom.brasa}) ${dom.d}`) + `<p><b>Raízes:</b> ${esc(R.tracosConhecidos(p).join(', ') || '—')}</p><p><b>Essências:</b> ${ess.length ? ess.map((e) => `${e} (${R.ESSENCIAS[e]})`).join(', ') : 'nenhuma'}</p>`
+      + ms.map((m) => kv('Marca: ' + m.n, `${m.d} Custa ${Math.max(1, m.custo - (m.sangue ? 1 : 0))} Brasa.`)).join('')
+      + (R.tracosProntos(p).length ? `<details class="jm-mais"><summary>Traços prontos que você sabe (${R.tracosProntos(p).length})</summary>${R.tracosProntos(p).map(([n, r, mo, d]) => kv(`${n} <span class="dim">· ${r} · ${mo}</span>`, d)).join('')}</details>` : ''));
+    h += bloco('Na bolsa', `<p>${esc([of?.equip, R.KIT].filter(Boolean).join('. '))}</p>`);
+    const hist = [['Aparência', p.aparencia], ['A noite que me mudou', p.marcaNoite], ['Laço', p.laco], ['Quem protejo', p.protege], ['Meu maior medo', p.medo]].filter(([, v]) => v);
+    if (hist.length) h += `<details class="jm-bl jm-mais"><summary class="lbl">História</summary>${hist.map(([n, v]) => `<p><b>${n}.</b> ${esc(v)}</p>`).join('')}</details>`;
+    h += `<a class="btn ghost block" href="#/ficha/${c.id}">Abrir a ficha completa</a>`;
+    return h;
+  }
+  function jmCorpo(c) {
+    const a = U.jm || 'agora';
+    return a === 'rolar' ? jmRolar(c) : a === 'ficha' ? jmFicha(c) : jmAgora(c);
+  }
+  function viewJogM() {
+    A.setMesa(true);
+    if (!A.loaded()) return MAPA.view();
+    const c = meuChar(), cena = A.cena(), a = U.jm || 'agora';
+    if (!c || c.owner !== uid()) return `<div class="jm"><div class="jm-corpo"><p class="ms-dica" style="padding:20px">Seu personagem ainda não foi aprovado pelo mestre.</p><a class="btn block" href="#/">Voltar</a></div></div>`;
+    if (pausado()) return `<div class="jm"><header class="jm-top">${jmTopo(c)}</header><div class="jm-corpo">${dockHtml()}</div></div>`;
+    return `<div class="jm ${a === 'mover' ? 'movendo' : ''}" data-mproot>
+      <header class="jm-top" data-jm-top>${jmTopo(c)}</header>
+      <div class="jm-corpo" data-jm-corpo ${a === 'mover' ? 'hidden' : ''}>${a === 'mover' ? '' : jmCorpo(c)}</div>
+      <div class="jm-mapa" ${a === 'mover' ? '' : 'hidden'}>${a !== 'mover' ? '' : cena ? `${presencial2() ? '<p class="jm-dica">Mova a sua peça aqui e a sua miniatura na mesa, as duas juntas.</p>' : ''}<div class="mp-bar" data-mpbar>${A.barHtml()}</div>${A.stageHtml()}<div class="ms-sel mp-side" data-mpside>${A.sideHtml()}</div>` : '<p class="ms-dica" style="padding:20px">O mestre ainda não abriu uma cena.</p>'}</div>
+      <nav class="jm-nav">${jmAbas().map(([k, n]) => `<button class="${a === k ? 'on' : ''}" data-jm="${k}" aria-pressed="${a === k}">${jmIc(k)}${n}${k === 'agora' && pendente(c) ? '<em>!</em>' : ''}</button>`).join('')}</nav>
+    </div>`;
+  }
+  function pintarJm() {
+    const c = meuChar(); if (!c) return;
+    const t = document.querySelector('[data-jm-top]'); if (t) t.innerHTML = jmTopo(c);
+    const k = document.querySelector('[data-jm-corpo]'); if (k && !k.hidden) { const y = k.scrollTop; k.innerHTML = jmCorpo(c); k.scrollTop = y; }
+    const n = document.querySelector('.jm-nav'); if (n) n.innerHTML = jmAbas().map(([kk, nn]) => `<button class="${(U.jm || 'agora') === kk ? 'on' : ''}" data-jm="${kk}" aria-pressed="${(U.jm || 'agora') === kk}">${jmIc(kk)}${nn}${kk === 'agora' && pendente(c) ? '<em>!</em>' : ''}</button>`).join('');
+  }
+  const jmTela = () => !isGM() && S.me?.role !== 'espectador' && !jogDesktop();
 
   // o arsenal de Antero: aparece quando o mestre abre, cada um pega uma carta
   const SIMB_CAD = [['triângulo', '<path d="M20 7 L33 32 H7 Z"/>'], ['círculo', '<circle cx="20" cy="20" r="11"/>'], ['losango', '<path d="M20 6 L32 20 L20 34 L8 20 Z"/>'], ['cruz', '<path d="M20 7 V33 M7 20 H33"/>'], ['xis', '<path d="M9 9 L31 31 M31 9 L9 31"/>']];
@@ -893,6 +982,8 @@ export function criarMesa(ctx) {
   function tremer(forca) { const a = document.getElementById('app'); a.classList.remove('fx-treme', 'fx-treme2'); void a.offsetWidth; a.classList.add(forca > 1 ? 'fx-treme2' : 'fx-treme'); setTimeout(() => a.classList.remove('fx-treme', 'fx-treme2'), 650); }
   function efeito(e) {
     if (!S.me || !e) return;
+    if (!isGM() && S.mesa?.presencial && ctx.route().name !== 'tv' && !(e.tipo === 'dano' && meuChar()?.id === e.cid)) return; // na presencial, as aparições ficam na TV
+
     if (e.tipo === 'dano' || e.tipo === 'brecha') fecharDados();
     if (e.tipo === 'dano') {
       const meu = !isGM() && meuChar()?.id === e.cid;
@@ -1035,6 +1126,8 @@ export function criarMesa(ctx) {
 
   // ---------- eventos ----------
   async function click(e) {
+    const jt = e.target.closest('[data-jm]');
+    if (jt) { U.jm = jt.dataset.jm; ctx.rerender(); window.scrollTo(0, 0); return true; }
     if (isGM() && document.querySelector('.prancha') && await prClick(e)) return true;
     if (e.target.closest('[data-som],[data-som-ef]') && ctx.som?.()) { await ctx.som().click(e); return true; }
     const g = e.target.closest('[data-g]');
@@ -1186,5 +1279,5 @@ export function criarMesa(ctx) {
   function onGuia(v) { S.guia = v; MAPA.redraw?.(); if (JSON.stringify(v) === JSON.stringify(G.estado())) return; G.setEstado(v); if (noMapa()) { pintarGuia(); pintarPainel(); } }
   function onNoite() { repintar(); }
 
-  return { onEscolhe, efeito, baixarVideo: preCarregarVideo, animar, pedirPavor, viewGM, viewJogador, jogDesktop, desktop, mount, dockWrap, pintarDock, repintar, click, onChange, onSubmit, onRoll, onPedido, onGuia, onVideo, onNoite, pintarTopo, pintarPainel };
+  return { viewJogM, jmTela, onEscolhe, efeito, baixarVideo: preCarregarVideo, animar, pedirPavor, viewGM, viewJogador, jogDesktop, desktop, mount, dockWrap, pintarDock, repintar, click, onChange, onSubmit, onRoll, onPedido, onGuia, onVideo, onNoite, pintarTopo, pintarPainel };
 }

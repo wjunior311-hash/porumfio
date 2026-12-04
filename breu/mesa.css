@@ -959,3 +959,38 @@ html:fullscreen .proj:hover { cursor: default; }
 .pr-vant.tem { color: #ffd27a; border-color: #b8903f; background: #2a2210; }
 .pr-calc-vant { display: flex; gap: 8px; align-items: center; font-size: 14px; color: #ffd27a; }
 .pr-calc-vant input { width: auto; }
+/* ================= a ficha de mesa no celular ================= */
+.jm { min-height: 100dvh; display: flex; flex-direction: column; background: var(--breu, #0b0d10); }
+.jm-top { position: sticky; top: 0; z-index: 20; background: #0e1115; border-bottom: 1px solid var(--line, #2a323c); padding: 10px 12px 10px; display: grid; gap: 8px; }
+.jm-quem { display: flex; gap: 10px; align-items: center; }
+.jm-quem .ms-pic img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; object-position: 50% 15%; display: block; background: #d7d3c8; }
+.jm-quem b { font: 700 19px var(--display, Georgia); display: block; }
+.jm-quem small { color: #a59f94; font-size: 12.5px; }
+.jm-bs { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; gap: 6px; }
+.jm-b { position: relative; background: #161b22; border: 1px solid var(--line, #2a323c); border-radius: 9px; padding: 5px 6px 7px; text-align: center; overflow: hidden; }
+.jm-b b { display: block; font: 700 18px var(--display, Georgia); color: #f0ebe0; } .jm-b b small { font-size: 11px; color: #857e73; font-weight: 400; }
+.jm-b span { font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: #a59f94; }
+.jm-b i { position: absolute; left: 0; bottom: 0; height: 3px; width: calc(var(--p) * 100%); background: #c4472e; }
+.jm-b.prumo i { background: #7f97ad; } .jm-b.brasa i { background: #e0782e; }
+.jm-b.pavor.tem { border-color: #6c8aa3; } .jm-b.pavor.tem span { color: #b9cde0; }
+.jm-corpo { flex: 1; padding: 14px 12px 96px; display: flex; flex-direction: column; gap: 12px; }
+.jm-corpo .lbl { margin-top: 4px; }
+.jm-corpo .dk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.jm-corpo .dk-grid button { text-align: left; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--line, #2a323c); background: #161b22; color: #e8e3d8; }
+.jm-corpo .dk-grid button b { display: block; font: 600 15px var(--body, Georgia); } .jm-corpo .dk-grid button small { color: #a59f94; font-size: 12.5px; }
+.jm-corpo .dk-grid button.treino { border-color: #6e5534; }
+.jm-mais summary { cursor: pointer; padding: 6px 0; }
+.jm-bl { background: #141920; border: 1px solid var(--line, #2a323c); border-radius: 12px; padding: 12px 14px; }
+.jm-bl p { margin: 8px 0 0; font-size: 15px; line-height: 1.5; color: #e2dccf; } .jm-bl p b { color: #fff; } .jm-bl .dim { color: #8a8378; }
+.jm-calma { background: #11161b; border: 1px dashed var(--line, #2a323c); border-radius: 12px; padding: 14px; } .jm-calma p { margin: 6px 0 0; color: #cfc8bb; }
+.jm-mapa { flex: 1; display: flex; flex-direction: column; padding-bottom: 70px; min-height: 0; }
+.jm-mapa .mp-wrap { flex: 1; min-height: 60vh; }
+.jm.movendo { height: 100dvh; }
+.jm-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: #0e1115; border-top: 1px solid var(--line, #2a323c); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+.jm-nav button { position: relative; background: none; border: 0; color: #857e73; font: 600 12px var(--label, system-ui); letter-spacing: .06em; text-transform: uppercase; padding: 6px 0; display: grid; justify-items: center; gap: 2px; cursor: pointer; }
+.jm-nav button svg { display: block; }
+.jm-nav button.on { color: #fff; } .jm-nav button.on svg { color: #e0782e; }
+.jm-nav em { position: absolute; top: 2px; right: calc(50% - 22px); background: #e0782e; color: #1a0d05; font-style: normal; font-size: 11px; border-radius: 99px; padding: 0 5px; }
+.jm-dica { margin: 8px 12px; font-size: 13.5px; color: #cfc8bb; }
+.jm [hidden] { display: none !important; }
+.jm-pavor { margin: 0; font-size: 12.5px; color: #b9cde0; }
