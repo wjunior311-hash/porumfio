@@ -433,6 +433,37 @@ export function criarMesa(ctx) {
       <div class="pr-pe">${TAG.mesa.replace('Mesa', no ? 'Na mesa agora' : 'Só você vê')}<b>${c ? esc(c.nome) : '—'}</b>
         <button class="btn sm" data-ms="mapg">${U.mapG ? '↙ Diminuir o mapa' : '⤢ Mapa grande'}</button></div>`;
   }
+  document.addEventListener('input', (e) => {
+    const t = e.target.closest?.('[data-calc-dados]'); if (!t) return;
+    U.calc = { ...(U.calc || {}), dados: t.value }; const pv = document.querySelector('[data-calc-previa]'); if (pv) pv.innerHTML = calcPrevia();
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.closest?.('[data-calc-dados]')) { e.preventDefault(); calcRegistrar(); } });
+  // calculadora de rolagens: o jogador rola o dado de verdade, fala os números, o mestre digita e o app registra
+  const calcPers = () => [...Object.keys(ATR), ...R.PERICIAS.map(([n]) => n)];
+  function calcPrevia() {
+    const c = U.calc?.c && ctx.charById(U.calc.c), per = U.calc?.per; if (!c || !per) return '';
+    const p = U.calc.ped ? (S.pedidos || []).find((x) => x.id === U.calc.ped) : null;
+    const m = maoDe(c, per), nums = String(U.calc.dados || '').split(/[^0-9]+/).map(Number).filter((n) => n >= 1 && n <= 20);
+    const como = `${m.n <= 0 ? 'Mão vazia: role 2 dados, vale o <b>menor</b>' : `Role <b>${m.n} dado${m.n > 1 ? 's' : ''}</b>${m.n > 1 ? ', vale o maior' : ''}`}${m.b ? ` · soma +${m.b} da perícia` : ''}${p?.dif ? ` · precisa de ${p.dif}` : ''}`;
+    if (!nums.length) return `<p class="pr-calc-como">${como}</p>`;
+    const fica = m.n <= 0 ? Math.min(...nums) : Math.max(...nums), tot = fica + m.b;
+    return `<p class="pr-calc-como">${como}</p><p class="pr-calc-res"><b>${tot}</b>${p?.dif ? (tot >= p.dif ? ' <span class="ok">passou</span>' : ' <span class="nao">não passou</span>') : ''}</p>`;
+  }
+  function prCalc() {
+    const k = U.calc || {}, peds = S.pedidos || [];
+    return `<h3 class="lbl">Calculadora de rolagens <small>(o jogador fala os números)</small></h3>
+      <div class="pr-calc">
+        <div class="pr-calc-quem">${pjs().map((c) => `<button class="${k.c === c.id ? 'on' : ''}" data-calc-c="${c.id}">${esc(c.data.nome.split(' ')[0])}</button>`).join('')}</div>
+        <select data-calc-per aria-label="O que está rolando">
+          <option value="">O que está rolando?</option>
+          ${peds.length ? `<optgroup label="Pedido aberto">${peds.map((p) => `<option value="ped:${p.id}" ${k.ped === p.id ? 'selected' : ''}>${esc(p.label)}</option>`).join('')}</optgroup>` : ''}
+          <optgroup label="Atributo">${Object.keys(ATR).map((n) => `<option value="${n}" ${!k.ped && k.per === n ? 'selected' : ''}>${n}</option>`).join('')}</optgroup>
+          <optgroup label="Perícia">${R.PERICIAS.map(([n]) => `<option value="${esc(n)}" ${!k.ped && k.per === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</optgroup>
+        </select>
+        <div class="pr-calc-in"><input type="text" inputmode="numeric" placeholder="Os números: 14 8 3" value="${esc(k.dados || '')}" data-calc-dados aria-label="Números que saíram nos dados"><button class="btn primary" data-calc-ok>Registrar</button></div>
+        <div data-calc-previa>${calcPrevia()}</div>
+      </div>`;
+  }
   function prGrupo() {
     return `<h3 class="lbl">O grupo</h3><div class="pr-pjs">${pjs().map((c) => {
       const t = ctx.trackerDe(c), b = R.barras(c.data), est = ctx.estadoDe(c), pct = b.sangue ? Math.max(0, Math.min(100, (t.sangue / b.sangue) * 100)) : 0;
@@ -479,6 +510,7 @@ export function criarMesa(ctx) {
       <aside class="pr-lado">
         <div class="pr-telas"><div class="pr-tela" data-pr-tv>${prTv()}</div><div class="pr-tela pr-tmesa" data-pr-mesa>${prMesa()}</div></div>
         <div class="pr-sel mp-side" data-mpside>${A.sideHtml()}</div>
+        <div class="pr-bloco" data-pr-calc>${prCalc()}</div>
         <div class="pr-bloco" data-pr-grupo>${prGrupo()}</div>
         <div class="pr-bloco" data-pr-amea>${prAmea()}</div>
         <div class="pr-bloco" data-pr-ult>${prUltima()}</div>
@@ -486,6 +518,19 @@ export function criarMesa(ctx) {
       <footer class="pr-doca" data-pr-doca>${prDoca()}</footer>
       <div class="pr-gaveta" data-pr-gav ${U.gaveta ? '' : 'hidden'}>${prGaveta()}</div>
     </div>`;
+  }
+  function pintarCalc() { const e = document.querySelector('[data-pr-calc]'); if (e) e.innerHTML = prCalc(); }
+  async function calcRegistrar() {
+    const k = U.calc || {}, c = k.c && ctx.charById(k.c);
+    const nums = String(k.dados || '').split(/[^0-9]+/).map(Number).filter((n) => n >= 1 && n <= 20);
+    if (!c) return toast('Escolha quem rolou.');
+    if (!k.per) return toast('Escolha o que está rolando.');
+    if (!nums.length) return toast('Digite os números que saíram (de 1 a 20).');
+    const res = await rolarComo(c, k.per, k.ped || null, null, { dados: nums });
+    const r = res?._row;
+    // a rolagem do próprio mestre não volta pelo tempo real: aplica aqui o que a mesa faria (ordem da iniciativa, Pavor, efeitos)
+    if (r) { gastarEfeitos(r); if (r.detail?.vantagem) gastarVantagem(r); if (r.detail?.pedido) entrarNaOrdem(r); aplicarPavor(r); }
+    if (res) { U.calc = { per: k.per, ped: k.ped }; pintarCalc(); pintarPrancha(); pintarPainel(); }
   }
   function pintarPrancha() {
     const p = (sel, fn) => { const e = document.querySelector(sel); if (e) e.innerHTML = fn(); };
@@ -507,6 +552,9 @@ export function criarMesa(ctx) {
     for (const [key, value] of Object.entries(m.state)) { r = await sb.from('breu_state').upsert({ key, value, updated_at: agora }); if (r.error) throw r.error; }
   }
   async function prClick(e) {
+    const cc = e.target.closest('[data-calc-c]');
+    if (cc) { U.calc = { ...(U.calc || {}), c: cc.dataset.calcC }; pintarCalc(); document.querySelector('[data-calc-dados]')?.focus(); return true; }
+    if (e.target.closest('[data-calc-ok]')) { await calcRegistrar(); return true; }
     const rc = e.target.closest('[data-pr-recomecar]');
     if (rc) {
       const v = rc.dataset.prRecomecar;
@@ -749,8 +797,8 @@ export function criarMesa(ctx) {
     const ajuste = -pavorDe(c) - feridoDe(c) + (ex.ajuste || 0) + C.dadosExtra(S.noite, 'pc:' + c.id);
     const dif = ex.dif || p?.dif || 0;
     const label = rotulo || (p ? p.label : pericia ? `${per} (${ATN[attr]})` : per);
-    let dadosFisicos = null;
-    if (fisico(c.id)) {
+    let dadosFisicos = ex.dados || null;
+    if (!dadosFisicos && fisico(c.id)) {
       const m = maoDe(c, per);
       dadosFisicos = await pedirDados({ n: m.n <= 0 ? 2 : m.n, titulo: label, como: `${m.n <= 0 ? 'Mão vazia: vale o <b>menor</b> deles.' : m.n > 1 ? 'Vale o <b>maior</b>.' : ''}${m.b ? ` O app soma +${m.b} da perícia.` : ''}${p?.dif ? ` Precisa chegar a ${p.dif}.` : ''}` });
       if (!dadosFisicos) { pintarDock(); return null; }
@@ -762,6 +810,7 @@ export function criarMesa(ctx) {
     const row = await ctx.registrar(c, lbl, res, { tipo: 'teste', dados: res.dados, fica: res.fica, bonus: res.bonus, mao: res.mao, ajuste, dif, passou: dif ? res.passou : undefined, marcante: res.marcante, desastre: res.desastre, vazia: res.vazia, per, ...(ex.detail || {}), ...(res.vantagem ? { vantagem: true } : {}), ...(ex.alvo ? { alvo: ex.alvo } : {}), ...(dadosFisicos ? { fisico: true } : {}), ...(p ? { pedido: p.id } : {}) });
     animar(row || { character_id: c.id, label: lbl, total: res.total, detail: { dados: res.dados, fica: res.fica, bonus: res.bonus, vazia: res.vazia, marcante: res.marcante, desastre: res.desastre } });
     pintarDock();
+    if (row) res._row = row;
     return res;
   }
 
@@ -1045,6 +1094,7 @@ export function criarMesa(ctx) {
     return true;
   }
   async function onChange(t) {
+    if (t.matches('[data-calc-per]')) { const v = t.value; U.calc = { ...(U.calc || {}), ped: v.startsWith('ped:') ? v.slice(4) : null, per: v.startsWith('ped:') ? (S.pedidos || []).find((p) => p.id === v.slice(4))?.per || 'Firmeza' : v }; pintarCalc(); return true; }
     if (t.matches('[data-som-vol]') && ctx.som?.()) { ctx.som().change({ target: t }); return true; }
     if (G.change(t)) return true;
     if (t.matches('[data-proj],[data-proj-lugar]')) { const p = ctx.pres?.()?.ajustar(t); if (p) await salvaMesa(p); return true; }

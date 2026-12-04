@@ -945,3 +945,13 @@ html:fullscreen .proj:hover { cursor: default; }
 .tv .tv-hora { transition: opacity 2.5s; }
 .tv.descanso .tv-hora { opacity: 0; }
 .pr-perigo { background: #5a1d12 !important; border-color: #c4472e !important; color: #fff !important; }
+/* calculadora de rolagens na prancha */
+.pr-calc { display: grid; gap: 8px; background: #141920; border: 1px solid var(--line, #2a323c); border-radius: 12px; padding: 10px; }
+.pr-calc-quem { display: flex; flex-wrap: wrap; gap: 6px; }
+.pr-calc-quem button { padding: 7px 11px; border-radius: 99px; border: 1px solid var(--line, #2a323c); background: #1b222b; color: #cfc8bb; font: 600 14px var(--body, Georgia); cursor: pointer; }
+.pr-calc-quem button.on { border-color: #e0782e; background: #2a1710; color: #fff; }
+.pr-calc select, .pr-calc input { width: 100%; background: #0d1014; color: #e8e3d8; border: 1px solid var(--line, #2a323c); border-radius: 8px; padding: 9px 10px; font: 16px var(--body, Georgia); }
+.pr-calc-in { display: grid; grid-template-columns: 1fr auto; gap: 8px; } .pr-calc-in input { font-size: 20px; letter-spacing: .08em; }
+.pr-calc-como { margin: 0; font-size: 14px; color: #b9b2a5; } .pr-calc-como b { color: #fff; }
+.pr-calc-res { margin: 2px 0 0; font-size: 15px; color: #cfc8bb; } .pr-calc-res b { font: 700 30px var(--display, Georgia); color: #fff; margin-right: 8px; }
+.pr-calc-res .ok { color: #7fd08b; font-weight: 700; } .pr-calc-res .nao { color: #e98b6c; font-weight: 700; }
