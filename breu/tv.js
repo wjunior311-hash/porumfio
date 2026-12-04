@@ -13,14 +13,18 @@ export function criarTV(ctx) {
     const x = (Math.random() * 100).toFixed(1), d = (9 + Math.random() * 12).toFixed(1), a = (-Math.random() * 20).toFixed(1), s = (2 + Math.random() * 4).toFixed(1), v = (Math.random() * 60 - 30).toFixed(0);
     return `<i style="left:${x}%;width:${s}px;height:${s}px;animation-duration:${d}s;animation-delay:${a}s;--v:${v}px"></i>`;
   }).join('');
+  // antes de a sessão começar (roteiro no passo 1), a TV fica na tela de descanso, com o logo
+  const descanso = () => (S.mesa?.passo ?? 0) === 0;
   function view() {
-    return `<div class="tv" data-tv>
+    return `<div class="tv ${descanso() ? 'descanso' : ''}" data-tv>
+      <img class="tv-logo" src="img/logo-principal.webp" alt="Breu">
       <div class="tv-brasas" aria-hidden="true">${brasas()}</div>
       <div class="tv-hora"><span class="tv-nome" data-tv-hora>${hora()}</span></div>
       ${ligada ? '' : '<button class="tv-ligar" data-tv-ligar>Ligar o telão<small>Um toque aqui libera o som dos vídeos e deixa a tela cheia.</small></button>'}
     </div>`;
   }
   function pintar() {
+    document.querySelector('[data-tv]')?.classList.toggle('descanso', descanso());
     const el = document.querySelector('[data-tv-hora]'); if (!el) return;
     const h = hora(); if (el.textContent === h) return;
     el.classList.add('troca'); setTimeout(() => { el.textContent = h; el.classList.remove('troca'); }, 1200);

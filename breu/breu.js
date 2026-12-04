@@ -6,9 +6,9 @@ import * as C from './combate.js?v=1';
 import * as CT from './conteudo.js';
 import { ligado as fisico, chaveHtml as fisicoHtml, pedirDados, quandoMudar } from './fisico.js?v=1';
 import { criarMapa } from './mapa.js?v=55';
-import { criarMesa } from './mesa.js?v=64';
+import { criarMesa } from './mesa.js?v=65';
 import { criarPresencial } from './presencial.js?v=4';
-import { criarTV } from './tv.js?v=2';
+import { criarTV } from './tv.js?v=3';
 import { criarSom } from './som.js?v=3';
 
 // Mesmo projeto e mesmas contas do Por Um Fio; as tabelas do Breu são separadas (breu_*).
@@ -118,7 +118,7 @@ function subscribe() {
     .on('postgres_changes', { event: '*', schema: 'public', table: 'breu_tokens' }, (p) => MAPA.onToken(p))
     .on('postgres_changes', { event: '*', schema: 'public', table: 'breu_state' }, (p) => {
       if (p.new?.key === 'cena') { MAPA.onAtiva(p.new.value); return; }
-      if (p.new?.key === 'mesa') { S.mesa = p.new.value || {}; if (proj()) { PRES?.pintar(); MAPA.redraw(); return; } if (naMesa() && MESA) { if (isGM()) MESA.repintar(); else MESA.pintarDock(); MAPA.redraw(); } return; }
+      if (p.new?.key === 'mesa') { S.mesa = p.new.value || {}; if (tvR()) { TV.pintar(); return; } if (proj()) { PRES?.pintar(); MAPA.redraw(); return; } if (naMesa() && MESA) { if (isGM()) MESA.repintar(); else MESA.pintarDock(); MAPA.redraw(); } return; }
       if (p.new?.key === 'pedido') { MESA.onPedido(p.new.value); return; }
       if (p.new?.key === 'guia') { MESA.onGuia(p.new.value); return; }
       if (p.new?.key === 'video') { MESA.onVideo(p.new.value); return; }

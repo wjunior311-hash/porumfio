@@ -23,7 +23,7 @@ const VIDEOS = {
   celeste: { src: 'video/celeste.mp4', nome: 'a bordadeira se revelando', curto: 'A bordadeira se revela', fim: 'Fechar o vídeo' },
   rasgados: { src: 'video/rasgados.mp4', nome: 'a lenda dos Rasgados', curto: 'A lenda dos Rasgados', fim: 'Fechar o vídeo' },
   circulo: { src: 'video/circulo.mp4', nome: 'o círculo apagado', curto: 'O círculo apagado', fim: 'Fechar o vídeo' },
-  abertura3: { src: 'video/abertura3.mp4?v=2', nome: 'a abertura da sessão presencial', curto: 'Abertura', fim: 'Fechar o vídeo' },
+  abertura3: { src: 'video/abertura-sessao3.mp4', nome: 'a abertura da sessão presencial', curto: 'Abertura', fim: 'Fechar o vídeo' },
 };
 const RODA_SVG = `<svg viewBox="0 0 340 360" xmlns="http://www.w3.org/2000/svg" style="width:min(80vw,420px);background:#2a2018;border-radius:10px"><g transform="translate(170 50)"><path d="M0 -13 L13 12 H-13 Z" stroke="#f3ead8" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text y="34" text-anchor="middle" font-size="15" fill="#d9ccb0" font-family="Georgia,serif" font-style="italic">cinza</text></g><path d="M208 56 A120 120 0 0 1 267 99" stroke="#c9a87a" stroke-width="2" fill="none" stroke-dasharray="5 4"/><path d="M257 95 L267 99 L265 89" stroke="#c9a87a" stroke-width="2" fill="none"/><g transform="translate(284 133)"><path d="M0 -14 L12 0 L0 14 L-12 0 Z" stroke="#f3ead8" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text y="34" text-anchor="middle" font-size="15" fill="#d9ccb0" font-family="Georgia,serif" font-style="italic">raiz</text></g><path d="M290 171 A120 120 0 0 1 267 240" stroke="#c9a87a" stroke-width="2" fill="none" stroke-dasharray="5 4"/><path d="M269 230 L267 240 L277 236" stroke="#c9a87a" stroke-width="2" fill="none"/><g transform="translate(241 267)"><path d="M-11 -11 L11 11 M11 -11 L-11 11" stroke="#f3ead8" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text y="34" text-anchor="middle" font-size="15" fill="#d9ccb0" font-family="Georgia,serif" font-style="italic">osso</text></g><path d="M206 284 A120 120 0 0 1 134 284" stroke="#c9a87a" stroke-width="2" fill="none" stroke-dasharray="5 4"/><path d="M144 282 L134 284 L141 292" stroke="#c9a87a" stroke-width="2" fill="none"/><g transform="translate(99 267)"><path d="M0 -13 V13 M-13 0 H13" stroke="#f3ead8" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text y="34" text-anchor="middle" font-size="15" fill="#d9ccb0" font-family="Georgia,serif" font-style="italic">sopro</text></g><path d="M73 240 A120 120 0 0 1 50 171" stroke="#c9a87a" stroke-width="2" fill="none" stroke-dasharray="5 4"/><path d="M55 180 L50 171 L45 180" stroke="#c9a87a" stroke-width="2" fill="none"/><g transform="translate(56 133)"><circle r="11" stroke="#f3ead8" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text y="34" text-anchor="middle" font-size="15" fill="#d9ccb0" font-family="Georgia,serif" font-style="italic">lodo</text></g><path d="M73 99 A120 120 0 0 1 132 56" stroke="#c9a87a" stroke-width="2" fill="none" stroke-dasharray="5 4"/><path d="M125 64 L132 56 L122 54" stroke="#c9a87a" stroke-width="2" fill="none"/></svg>`;
 const PROVAS = {
@@ -404,7 +404,7 @@ export function criarMesa(ctx) {
     return `<a class="pr-logo" href="#/" title="Voltar às fichas"><img src="img/logo-horizontal.webp" alt="Breu"></a>
       <div class="pr-fases">${fases}</div>
       ${c ? `<div class="pr-rod"><span class="lbl">Rodada</span><b>${c.rodada}</b><button class="btn sm" data-mp="rodada" title="Nova rodada: o movimento de todos volta">+1</button></div>` : ''}
-      <div class="pr-links"><button class="btn sm" data-pr-gaveta="guia">? Guia completo e "se acontecer"</button><a class="btn sm ghost" href="#/projetor" target="_blank" rel="noopener">Projetor ↗</a><a class="btn sm ghost" href="#/tv" target="_blank" rel="noopener">TV ↗</a></div>`;
+      <div class="pr-links">${U.recomecar ? `<button class="btn sm pr-perigo" data-pr-recomecar="sim">Sim, voltar tudo para o começo</button><button class="btn sm ghost" data-pr-recomecar="nao">Não</button>` : `<button class="btn sm ghost" data-pr-recomecar="perguntar" title="Volta a mesa, a noite, as peças e os cenários para como estavam no começo desta sessão">↺ Recomeçar a sessão</button>`}<button class="btn sm" data-pr-gaveta="guia">? Guia completo e "se acontecer"</button><a class="btn sm ghost" href="#/projetor" target="_blank" rel="noopener">Projetor ↗</a><a class="btn sm ghost" href="#/tv" target="_blank" rel="noopener">TV ↗</a></div>`;
   }
   function prPassos() {
     const at = passoAt();
@@ -423,8 +423,9 @@ export function criarMesa(ctx) {
   function prTv() {
     const v = S.video, vivo = v?.acao === 'tocar' && Date.now() - (v.em || 0) < 4 * 60e3, som = ctx.som?.(), t = som?.tocando();
     const hora = ['Tarde', 'Crepúsculo', 'Breu', 'Hora Morta', 'Antes da aurora', 'Aurora'][(S.noite?.fase ?? -1) + 1] || '';
-    return `<div class="pr-vista">${vivo ? `<span>▶ ${esc((VIDEOS[v.qual] || {}).nome || 'vídeo')}</span>` : `<span class="pr-hora">${esc(hora)}</span>`}</div>
-      <div class="pr-pe">${TAG.tv.replace('TV', 'Na TV agora')}<b>${vivo ? 'Vídeo passando' : 'Telão: a hora da noite'}</b><small>${t ? '♪ ' + esc(som.nome(t)) : 'Sem trilha'}</small></div>`;
+    const desc = (S.mesa?.passo ?? 0) === 0;
+    return `<div class="pr-vista">${vivo ? `<span>▶ ${esc((VIDEOS[v.qual] || {}).nome || 'vídeo')}</span>` : desc ? '<img src="img/logo-principal.webp" alt="" style="height:110px;opacity:.85">' : `<span class="pr-hora">${esc(hora)}</span>`}</div>
+      <div class="pr-pe">${TAG.tv.replace('TV', 'Na TV agora')}<b>${vivo ? 'Vídeo passando' : desc ? 'Tela de descanso: o logo (até o passo 2)' : 'Telão: a hora da noite'}</b><small>${t ? '♪ ' + esc(som.nome(t)) : 'Sem trilha'}</small></div>`;
   }
   function prMesa() {
     const c = A.cena(), no = c && A.ativa() === c.id;
@@ -494,7 +495,26 @@ export function criarMesa(ctx) {
     const pe = document.querySelector('[data-pr-mesa] .pr-pe'); if (pe) { const tmp = document.createElement('div'); tmp.innerHTML = prMesa(); pe.replaceWith(tmp.querySelector('.pr-pe')); }
     const g = document.querySelector('[data-pr-gav]'); if (g && g.querySelector('[data-ms-aba]') && U.gaveta !== 'guia') { const a = g.querySelector('[data-ms-aba]'); const y = a.scrollTop; a.innerHTML = abaHtml(); a.scrollTop = y; }
   }
+  // volta tudo (noite, peças, cenários, pedido, som, vídeo, passo do roteiro) ao começo desta sessão, guardado em marco-sessao3.json
+  async function recomecar() {
+    const m = await (await fetch('marco-sessao3.json?v=' + Date.now())).json();
+    const idsT = m.tokens.map((t) => t.id), idsC = m.cenas.map((c) => c.id);
+    let r = await sb.from('breu_tokens').delete().not('id', 'in', `(${idsT.join(',')})`); if (r.error) throw r.error;
+    r = await sb.from('breu_cenas').delete().not('id', 'in', `(${idsC.join(',')})`); if (r.error) throw r.error;
+    r = await sb.from('breu_cenas').upsert(m.cenas); if (r.error) throw r.error;
+    r = await sb.from('breu_tokens').upsert(m.tokens); if (r.error) throw r.error;
+    const agora = new Date().toISOString();
+    for (const [key, value] of Object.entries(m.state)) { r = await sb.from('breu_state').upsert({ key, value, updated_at: agora }); if (r.error) throw r.error; }
+  }
   async function prClick(e) {
+    const rc = e.target.closest('[data-pr-recomecar]');
+    if (rc) {
+      const v = rc.dataset.prRecomecar;
+      if (v === 'perguntar') U.recomecar = true;
+      else if (v === 'nao') U.recomecar = false;
+      else { rc.disabled = true; rc.textContent = 'Voltando…'; try { await recomecar(); toast('A mesa voltou para o começo da sessão.'); setTimeout(() => location.reload(), 600); } catch (err) { console.error(err); toast('Não consegui voltar a mesa. Tente de novo.'); } U.recomecar = false; }
+      const t = document.querySelector('[data-pr-topo]'); if (t) t.innerHTML = prTopo(); return true;
+    }
     const ir = e.target.closest('[data-pr-ir]');
     if (ir) { await salvaMesa({ passo: +ir.dataset.prIr }); document.querySelector('[data-pr-centro]')?.scrollTo(0, 0); return true; }
     const gv = e.target.closest('[data-pr-gaveta]');

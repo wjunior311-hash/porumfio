@@ -939,3 +939,9 @@ html:fullscreen .proj:hover { cursor: default; }
 .prancha:not(.mapg) .pr-mapa .mp-tok .nm { display: none; }
 .pr-mini { flex-wrap: wrap; gap: 4px 10px; }
 .pr-pj { grid-template-columns: 36px minmax(0, 1fr); } .pr-foto img { width: 36px; height: 36px; }
+/* TV: tela de descanso com o logo, antes de a sessão começar */
+.tv-logo { position: absolute; left: 50%; top: 50%; width: min(42vw, 70vh); transform: translate(-50%, -50%); opacity: 0; transition: opacity 2.5s; pointer-events: none; filter: drop-shadow(0 0 40px rgba(200,119,46,.25)); }
+.tv.descanso .tv-logo { opacity: .92; animation: tv-resp 9s ease-in-out infinite; }
+.tv .tv-hora { transition: opacity 2.5s; }
+.tv.descanso .tv-hora { opacity: 0; }
+.pr-perigo { background: #5a1d12 !important; border-color: #c4472e !important; color: #fff !important; }
