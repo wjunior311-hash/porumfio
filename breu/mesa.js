@@ -1168,6 +1168,7 @@ export function criarMesa(ctx) {
         a === 'ausente' ? l.add(id) : l.delete(id);
         S.mesa = { ...(S.mesa || {}), ausentes: [...l] };
         await sb.from('breu_state').upsert({ key: 'mesa', value: S.mesa, updated_at: new Date().toISOString() });
+        if (a === 'ausente') await sb.from('breu_tokens').delete().eq('kind', 'pc').eq('character_id', id);
         if (a === 'chegou') { await A.porGrupo(); toast(`${ctx.charById(id)?.data.nome || 'O personagem'} entrou na mesa.`); }
         pintarPainel(); repintar(); return true;
       }
