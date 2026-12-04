@@ -128,7 +128,12 @@ function subscribe() {
       if (p.new?.key === 'guia') { MESA.onGuia(p.new.value); return; }
       if (p.new?.key === 'video') { MESA.onVideo(p.new.value); return; }
       if (p.new?.key === 'som') { SOM.onSom(p.new.value); return; }
-      if (p.new?.key === 'fx') { if ((tvR() || proj()) && p.new.value?.k === 'sangue' && Date.now() - (p.new.value.em || 0) < 15000) SANGUE.espirrar(); return; }
+      if (p.new?.key === 'fx') {
+        if (p.new.value?.k !== 'sangue') return;
+        if (tvR()) SANGUE.espirrar();
+        else if (proj()) { SANGUE.espirrar({ x: 0.5, y: 0.5, forte: 1.4 }); setTimeout(() => SANGUE.espirrar({ x: 0.25, y: 0.35 }), 220); setTimeout(() => SANGUE.espirrar({ x: 0.76, y: 0.66 }), 420); }
+        return;
+      }
       if (p.new?.key !== 'noite') return;
       if (noiteSalvando) return;
       S.noite = p.new.value; if (['', 'noite'].includes(route().name)) rerender();
