@@ -1097,7 +1097,7 @@ export function criarMesa(ctx) {
     const tecla = (ev) => { if (ev.key === 'Escape') fechar(); };
     r.addEventListener('click', fechar); document.addEventListener('keydown', tecla);
     document.body.appendChild(r);
-    if (ctx.route().name === 'tv') setTimeout(fechar, 12000);
+    if (['tv', 'projetor'].includes(ctx.route().name)) setTimeout(fechar, 10000);
   }
   // o estado do próprio personagem pinta a borda da tela do jogador
   function estadoProprio() {
