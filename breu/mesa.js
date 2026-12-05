@@ -213,7 +213,7 @@ export function criarMesa(ctx) {
     if (it) {
       const v = vidaItem(it), pc = it.id.startsWith('pc:');
       vez = `<div class="lt-vez"><span class="lbl">Na vez</span><b>${esc(itemNome(it))}</b>${v ? `<small>Sangue ${v.s ?? '–'}${v.m ? `/${v.m}` : ''}${v.def ? ` · Defesa ${v.def}` : ''}</small>` : ''}
-        ${pc ? `<p class="ms-dica">Ele joga no celular. Você vê aqui o que ele escolhe e o resultado.</p><div class="lt-bts"><button class="btn sm" data-ms="vant" data-v="${it.id.slice(3)}">★ Dar vantagem (+3)</button><span class="lt-vt">Guardadas: ${vantDe(it.id.slice(3))}</span></div>`
+        ${pc ? `<p class="ms-dica">Ele joga no celular. Você vê aqui o que ele escolhe e o resultado.</p><div class="lt-bts"><button class="btn sm" data-ms="vant" data-v="${it.id.slice(3)}">★ Dar vantagem (+3)</button><span class="lt-vt">Guardadas: ${vantDe(it.id.slice(3))}</span>${vantDe(it.id.slice(3)) ? `<button class="btn sm ghost" data-ms="tiravant" data-v="${it.id.slice(3)}">Tirar uma</button>` : ''}</div>`
           : `<p class="ms-dica">Você joga por ele: a ficha dele abriu no alto deste painel, com Atacar (escolha qualquer alvo) e Rolar um teste.</p>`}
         ${efeitosLista(it.id.startsWith('pc:') ? it.id : 'tok:' + it.id.slice(4))}</div>`;
     }
@@ -512,7 +512,7 @@ export function criarMesa(ctx) {
     return `<h3 class="lbl">O grupo</h3><div class="pr-pjs">${pjs().map((c) => {
       const t = ctx.trackerDe(c), b = R.barras(c.data), est = ctx.estadoDe(c), pct = b.sangue ? Math.max(0, Math.min(100, (t.sangue / b.sangue) * 100)) : 0;
       return `<div class="pr-pj ${est}"><span class="pr-foto"><img src="${esc(ctx.picChar(c))}" alt=""></span>
-        <div class="pr-pjn"><b>${esc(c.data.nome.split(' ')[0])}</b><small>${est === 'inteiro' ? '' : esc(est)}</small><button class="pr-vant ${vantDe(c.id) ? 'tem' : ''}" data-ms="vant" data-v="${c.id}" title="Boa interpretação: dar uma vantagem (+3 num teste que ele escolher)">★${vantDe(c.id) ? ' ' + vantDe(c.id) : ''}</button></div>
+        <div class="pr-pjn"><b>${esc(c.data.nome.split(' ')[0])}</b><small>${est === 'inteiro' ? '' : esc(est)}</small><button class="pr-vant ${vantDe(c.id) ? 'tem' : ''}" data-ms="vant" data-v="${c.id}" title="Boa interpretação: dar uma vantagem (+3 num teste que ele escolher)">★${vantDe(c.id) ? ' ' + vantDe(c.id) : ''}</button>${vantDe(c.id) ? `<button class="pr-vant tirar" data-ms="tiravant" data-v="${c.id}" title="Tirar uma vantagem">−</button>` : ''}</div>
         <div class="pr-sg"><button data-trk="${c.id}:sangue:-1" aria-label="Menos Sangue">−</button><span class="pr-bar"><i style="width:${pct}%"></i></span><em>${t.sangue}/${b.sangue}</em><button data-trk="${c.id}:sangue:1" aria-label="Mais Sangue">+</button></div>
         <div class="pr-mini"><span>Pavor <button data-trk="${c.id}:pavor:-1">−</button><b>${t.pavor || 0}</b><button data-trk="${c.id}:pavor:1">+</button></span>${b.brasa ? `<span>Brasa <button data-trk="${c.id}:brasa:-1">−</button><b>${t.brasa ?? b.brasa}</b><button data-trk="${c.id}:brasa:1">+</button></span>` : ''}</div></div>`;
     }).join('')}</div>`;
@@ -1245,6 +1245,7 @@ export function criarMesa(ctx) {
         vezMudou(); pintarPainel(); return true;
       }
       if (a === 'vant') { const v = { ...(S.mesa?.vant || {}) }; v[t.dataset.v] = (v[t.dataset.v] || 0) + 1; await salvaMesa({ vant: v }); toast(`${ctx.charById(t.dataset.v)?.data.nome || 'Ele'} ganhou uma vantagem (+3 num teste que escolher).`); return true; }
+      if (a === 'tiravant') { const v = { ...(S.mesa?.vant || {}) }; v[t.dataset.v] = Math.max(0, (v[t.dataset.v] || 0) - 1); await salvaMesa({ vant: v }); toast(`${ctx.charById(t.dataset.v)?.data.nome || 'Ele'}: uma vantagem a menos (agora ${v[t.dataset.v]}).`); return true; }
       if (a === 'tiraef') { ctx.mexerNoite((n) => { const e = (n.efeitos || []).find((x) => x.id === t.dataset.v); if (e?.circ) n.circulo = Math.max(0, (n.circulo ?? 14) - e.circ); n.efeitos = (n.efeitos || []).filter((x) => x.id !== t.dataset.v); }); return true; }
       if (a === 'aceso') { U.aceso = t.dataset.v === '1'; pintarPainel(); return true; }
       if (a === 'pausa') {
