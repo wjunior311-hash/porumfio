@@ -455,6 +455,18 @@ export function criarMesa(ctx) {
   document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.closest?.('[data-calc-dados]')) { e.preventDefault(); calcRegistrar(); } });
   // calculadora de rolagens: o jogador rola o dado de verdade, fala os números, o mestre digita e o app registra
   const calcPers = () => [...Object.keys(ATR), ...R.PERICIAS.map(([n]) => n)];
+  const CALC_AC = ['tratar', 'encorajar', 'ajudar', 'prender', 'empurrar', 'chamar', 'enganar', 'ler'];
+  function calcAc(c) {
+    const ak = String(U.calc?.per || '').slice(3), a = R.ACOES_LUTA.find((x) => x.k === ak); if (!a) return null;
+    const alvo = U.calc?.alvoA || null, ferr = ak === 'tratar' ? (U.calc?.ferr || 'maos') : null;
+    let dif = 0;
+    if (ak === 'tratar') { const caido = alvo?.startsWith('pc:') ? (S.noite?.grupo?.[alvo.slice(3)]?.sangue === 0) : alvo ? A.vidaDe(A.tokens().find((t) => t.id === alvo.slice(4)) || {}).sangue === 0 : false; dif = caido ? 15 : 10; }
+    else if (ak === 'encorajar' || ak === 'ajudar') dif = 10;
+    else if (ak === 'chamar' || ak === 'enganar') dif = 12;
+    else if (ak === 'ler') dif = 15;
+    else if (alvo) dif = C.fichaDe(A.tokens().find((x) => x.id === alvo.slice(4)))?.defesa || 0;
+    return { ak, a, per: a.per, alvo, ferr, dif, mais: ferr === 'atadura' ? 1 : 0 };
+  }
   // a calculadora no modo ataque: com que arma, em quem, e a Defesa que precisa passar
   function calcAtk(c) {
     const arma = R.armaDe(c.data), alvo = A.tokens().find((x) => x.id === U.calc?.alvo) || null;
@@ -465,12 +477,13 @@ export function criarMesa(ctx) {
   function calcPrevia() {
     const c = U.calc?.c && ctx.charById(U.calc.c), per0 = U.calc?.per; if (!c || !per0) return '';
     if (U.calc.danoPara) { const q = R.dadosDe(U.calc.danoPara.expr); return `<p class="pr-calc-como">Acertou! Agora o dano: role <b>${q.n} d${q.f}</b> e digite os números. O app tira o Sangue de ${esc(U.calc.danoPara.nome)} sozinho.</p>`; }
-    let per = per0, atk = null;
+    let per = per0, atk = null, ac = null;
     if (per0 === 'atk') { atk = calcAtk(c); if (!atk.arma) return ''; per = atk.arma.per; }
+    if (String(per0).startsWith('ac:')) { ac = calcAc(c); if (!ac) return ''; per = ac.per; atk = { aj: ac.mais, def: ac.dif }; }
     const p = U.calc.ped ? (S.pedidos || []).find((x) => x.id === U.calc.ped) : null;
     const m0 = maoDe(c, per), m = atk ? { ...m0, n: Math.min(5, m0.n + atk.aj) } : m0, nums = String(U.calc.dados || '').split(/[^0-9]+/).map(Number).filter((n) => n >= 1 && n <= 20);
     const dif = atk ? atk.def : p?.dif;
-    const como = `${m.n <= 0 ? 'Mão vazia: role 2 dados, vale o <b>menor</b>' : `Role <b>${m.n} dado${m.n > 1 ? 's' : ''}</b>${m.n > 1 ? ', vale o maior' : ''}`}${m.b ? ` · soma +${m.b} da perícia` : ''}${dif ? ` · precisa de ${dif}` : ''}${atk?.fN?.vinte ? ' · ou tirar 20' : ''}${atk?.aj > 0 ? ' · o risco vence: +1 dado' : atk?.aj < 0 ? ' · o risco perde: −1 dado' : ''}`;
+    const como = `${m.n <= 0 ? 'Mão vazia: role 2 dados, vale o <b>menor</b>' : `Role <b>${m.n} dado${m.n > 1 ? 's' : ''}</b>${m.n > 1 ? ', vale o maior' : ''}`}${m.b ? ` · soma +${m.b} da perícia` : ''}${dif ? ` · precisa de ${dif}` : ''}${atk?.fN?.vinte ? ' · ou tirar 20' : ''}${ac ? (ac.mais ? ' · atadura: +1 dado' : '') + (ac.ak === 'tratar' ? ` · se passar, o app rola a cura: d6 (15 ou mais: 2d6)${ac.ferr === 'unguento' ? ' +2' : ''}; caído volta com 1` : '') : atk?.aj > 0 ? ' · o risco vence: +1 dado' : atk?.aj < 0 ? ' · o risco perde: −1 dado' : ''}`;
     if (!nums.length) return `<p class="pr-calc-como">${como}</p>`;
     const fica = m.n <= 0 ? Math.min(...nums) : Math.max(...nums), tot = fica + m.b + (U.calc.vant && vantDe(c.id) ? 3 : 0);
     const ok = dif ? tot >= dif || (atk?.fN?.vinte && m.n > 0 && nums.includes(20)) : null;
@@ -483,11 +496,12 @@ export function criarMesa(ctx) {
         <div class="pr-calc-quem">${pjs().map((c) => `<button class="${k.c === c.id ? 'on' : ''}" data-calc-c="${c.id}">${esc(c.data.nome.split(' ')[0])}</button>`).join('')}</div>
         <select data-calc-per aria-label="O que está rolando">
           <option value="">O que está rolando?</option>
-          ${(() => { const cc = k.c && ctx.charById(k.c), ar = cc && R.armaDe(cc.data); return ar?.dano ? `<optgroup label="Luta"><option value="atk" ${k.per === 'atk' ? 'selected' : ''}>⚔ Atacar com ${esc(ar.curto || ar.n)} (${esc(ar.per)}, dano ${esc(ar.dano)})</option></optgroup>` : ''; })()}
+          ${(() => { const cc = k.c && ctx.charById(k.c), ar = cc && R.armaDe(cc.data); return (ar?.dano ? `<optgroup label="Luta"><option value="atk" ${k.per === 'atk' ? 'selected' : ''}>⚔ Atacar com ${esc(ar.curto || ar.n)} (${esc(ar.per)}, dano ${esc(ar.dano)})</option></optgroup>` : '') + `<optgroup label="Ações na luta">${R.ACOES_LUTA.filter((a) => CALC_AC.includes(a.k)).map((a) => `<option value="ac:${a.k}" ${k.per === 'ac:' + a.k ? 'selected' : ''}>${esc(a.n)} (${esc(a.per)})</option>`).join('')}</optgroup>`; })()}
           ${peds.length ? `<optgroup label="Pedido aberto">${peds.map((p) => `<option value="ped:${p.id}" ${k.ped === p.id ? 'selected' : ''}>${esc(p.label)}</option>`).join('')}</optgroup>` : ''}
           <optgroup label="Atributo">${Object.keys(ATR).map((n) => `<option value="${n}" ${!k.ped && k.per === n ? 'selected' : ''}>${n}</option>`).join('')}</optgroup>
           <optgroup label="Perícia">${R.PERICIAS.map(([n]) => `<option value="${esc(n)}" ${!k.ped && k.per === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</optgroup>
         </select>
+        ${String(k.per || '').startsWith('ac:') && k.c ? (() => { const ak = k.per.slice(3), ops = ALVO_K[ak] === 'aliado' ? aliados(ctx.charById(k.c)) : bichos(ctx.charById(k.c)); if (!ops.some((o) => o.v === U.calc.alvoA) && ops[0]) U.calc.alvoA = ops[0].v; return (ops.length ? `<select data-calc-alvoa aria-label="Em quem">${ops.map((o) => `<option value="${o.v}" ${U.calc.alvoA === o.v ? 'selected' : ''}>Em: ${esc(String(o.nome).replace(/<[^>]+>/g, ''))}${o.perto ? ' · ' + esc(o.perto) : ''}</option>`).join('')}</select>` : '<p class="ms-dica">Ninguém à vista para isso.</p>') + (ak === 'tratar' ? `<select data-calc-ferr aria-label="Com o quê"><option value="maos" ${(U.calc.ferr || 'maos') === 'maos' ? 'selected' : ''}>Com as mãos e um pano</option><option value="atadura" ${U.calc.ferr === 'atadura' ? 'selected' : ''}>Com atadura (+1 dado)</option><option value="unguento" ${U.calc.ferr === 'unguento' ? 'selected' : ''}>Com unguento ou erva (cura +2)</option></select>` : ''); })() : ''}
         ${k.per === 'atk' && !k.danoPara && k.c ? (() => { const ops = bichos(ctx.charById(k.c)); if (!k.alvo && ops[0]) U.calc.alvo = ops[0].x.id; return ops.length ? `<select data-calc-alvo aria-label="Em quem">${ops.map((o) => `<option value="${o.x.id}" ${U.calc.alvo === o.x.id ? 'selected' : ''}>Em: ${esc(o.x.nome)} (Defesa ${C.fichaDe(o.x)?.defesa ?? '?'})</option>`).join('')}</select>` : '<p class="ms-dica">Nenhum bicho ou Rasgado à vista no mapa.</p>'; })() : ''}
         <div class="pr-calc-in"><input type="text" inputmode="numeric" placeholder="${k.danoPara ? 'Os números do dano: 5' : 'Os números: 14 8 3'}" value="${esc(k.dados || '')}" data-calc-dados aria-label="Números que saíram nos dados"><button class="btn primary" data-calc-ok>Registrar</button></div>
         ${k.c && vantDe(k.c) ? `<label class="pr-calc-vant"><input type="checkbox" data-calc-vant ${k.vant ? 'checked' : ''}> Usar a vantagem guardada (+3)</label>` : ''}
@@ -567,6 +581,14 @@ export function criarMesa(ctx) {
     if (!k.per) return toast('Escolha o que está rolando.');
     if (!nums.length) return toast('Digite os números que saíram (de 1 a 20).');
     U.vant = !!(k.vant && vantDe(c.id) > 0);
+    if (String(k.per || '').startsWith('ac:')) {
+      const ac = calcAc(c); if (!ac) return;
+      if (!ac.alvo && ac.ak !== 'riscar') return toast('Escolha em quem.');
+      const rot = `${ac.a.n}${ac.alvo ? ' → ' + (nomeAlvo(ac.alvo) || '') : ''}${ac.dif ? ` (precisa de ${ac.dif})` : ''}`;
+      const res = await rolarComo(c, ac.per, null, rot, { dados: nums, dif: ac.dif, ajuste: ac.mais, detail: { acao: ac.ak, alvoA: ac.alvo, ferr: ac.ferr } });
+      const r = res?._row; if (r) { gastarEfeitos(r); if (r.detail?.vantagem) gastarVantagem(r); aplicarPavor(r); await aplicarAcao(r); }
+      U.calc = { c: k.c, per: k.per, alvoA: k.alvoA, ferr: k.ferr }; pintarCalc(); pintarPrancha(); pintarPainel(); return;
+    }
     if (k.per === 'atk') {
       const t = calcAtk(c); if (!t.arma?.dano) return toast('Esse personagem não tem arma de dano.');
       if (!t.alvo) return toast('Escolha em quem.');
@@ -1253,6 +1275,8 @@ export function criarMesa(ctx) {
   }
   async function onChange(t) {
     if (t.matches('[data-calc-vant]')) { U.calc = { ...(U.calc || {}), vant: t.checked }; const pv = document.querySelector('[data-calc-previa]'); if (pv) pv.innerHTML = calcPrevia(); return true; }
+    if (t.matches('[data-calc-alvoa]')) { U.calc = { ...(U.calc || {}), alvoA: t.value }; const pv = document.querySelector('[data-calc-previa]'); if (pv) pv.innerHTML = calcPrevia(); return true; }
+    if (t.matches('[data-calc-ferr]')) { U.calc = { ...(U.calc || {}), ferr: t.value }; const pv = document.querySelector('[data-calc-previa]'); if (pv) pv.innerHTML = calcPrevia(); return true; }
     if (t.matches('[data-calc-alvo]')) { U.calc = { ...(U.calc || {}), alvo: t.value }; const pv = document.querySelector('[data-calc-previa]'); if (pv) pv.innerHTML = calcPrevia(); return true; }
     if (t.matches('[data-calc-per]')) { const v = t.value; U.calc = { ...(U.calc || {}), danoPara: null, ped: v.startsWith('ped:') ? v.slice(4) : null, per: v.startsWith('ped:') ? (S.pedidos || []).find((p) => p.id === v.slice(4))?.per || 'Firmeza' : v }; pintarCalc(); return true; }
     if (t.matches('[data-som-vol]') && ctx.som?.()) { ctx.som().change({ target: t }); return true; }
