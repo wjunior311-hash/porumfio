@@ -4,6 +4,7 @@ import * as M from './mestre-dados.js?v=2';
 import * as C from './combate.js?v=2';
 import { ASS_TEXTO, JOGADAS, JOGADA_BASE, FAMILIA, RASGADOS } from './ass-texto.js?v=4';
 import * as R from './regras.js?v=11';
+import * as RS from './riscar.js?v=1';
 import { criarCenaViva, CENAS_VIVAS, ASPECTO_VIVO, horaDaNoite } from './cenas-vivas.js?v=23';
 
 const HORAS = [['', 'Seguir a noite'], [0.06, 'Tarde'], [0.2, 'Entardecer'], [0.34, 'Crepúsculo'], [0.52, 'Breu'], [0.7, 'Hora Morta'], [0.86, 'Antes da aurora'], [0.95, 'Aurora']];
@@ -166,8 +167,8 @@ export function criarMapa(ctx) {
       const pc = meuPc();
       const mov = pc ? `<span class="mp-mov">Pode andar <b>${Math.max(0, pc.passos - distPassos(pc, pc.x, pc.y)).toFixed(1).replace('.', ',')}</b> de ${String(pc.passos).replace('.', ',')} passos</span>` : '';
       const entrar = !pc && meusChars().length ? meusChars().map((ch) => `<button class="btn sm primary" data-mp="entrar" data-v="${ch.id}">Colocar ${esc(ch.data.nome || 'meu personagem')} na cena</button>`).join('') : '';
-      const circ = pc ? `<span class="mp-ajl">Riscar um círculo</span><div class="seg">${RAIOS.map((r) => `<button data-mp="circ" data-v="${r.r}">${r.n}</button>`).join('')}</div>` : '';
-      return `${mov}${entrar}${ajBtn}${MP.aj ? `<div class="mp-aj"><span class="mp-ajl">Zoom</span>${zoom}${somBtn()}${circ}</div>` : ''}`;
+      const risca = pc ? `<button class="btn sm primary mp-riscar" data-mp="riscar"><img src="img/tracos/raiz-barrar-osso.webp" alt="">Riscar</button>` : '';
+      return `${mov}${entrar}${risca}${ajBtn}${MP.aj ? `<div class="mp-aj"><span class="mp-ajl">Zoom</span>${zoom}${somBtn()}</div>` : ''}`;
     }
     const fogOn = c.fog?.on !== false;
     return `<button class="btn sm primary" data-mp="rodada" title="Libera o movimento de todos de novo">Nova rodada</button>
@@ -201,7 +202,7 @@ export function criarMapa(ctx) {
     if (t) {
       const d = t.kind === 'npc' || t.kind === 'assombro' ? vidaDe(t) : t.data || {};
       if (t.kind === 'circulo') {
-        sel = `<div class="mp-sel"><b>${esc(t.nome || 'Círculo')}</b>
+        sel = `<div class="mp-sel"><b>${esc(t.nome || 'Círculo')}</b>${d.raizes?.length ? `<div class="mp-row"><span>${esc(d.raizes.join(' + '))}${d.essencia ? ` · ${esc(d.essencia)}` : ''}${d.ajuda ? ` · com ${esc(d.ajuda.split(' ')[0])}` : ''}</span></div>` : ''}
           <div class="mp-row"><span>Força</span><button class="btn sm" data-mp="forca" data-v="-1">−</button><b>${d.forca ?? 0}</b><button class="btn sm" data-mp="forca" data-v="1">+</button></div>
           <div class="mp-row"><span>Tamanho</span>${RAIOS.map((r) => `<button class="btn sm ${d.raio === r.r ? 'primary' : ''}" data-mp="raio" data-v="${r.r}">${r.n}</button>`).join('')}</div>
           <button class="btn sm ghost" data-mp="apagar">Apagar o círculo</button></div>`;
@@ -338,7 +339,7 @@ export function criarMapa(ctx) {
     } else if (alvo.startsWith('tok:')) {
       const c = MP.tokens.find((x) => x.id === alvo.slice(4)); if (!c) return;
       const d = { ...(c.data || {}) }, f = d.forca ?? 0;
-      if (total > f) { texto = `rompeu o círculo!`; ruim = true; d.forca = 0; setTimeout(() => efeitoTodos({ tipo: 'brecha' }), 1400); } else { d.forca = Math.max(0, f - 2); texto = `o círculo segura: força ${d.forca}`; }
+      if (total > f) { texto = `rompeu o círculo!`; ruim = true; d.forca = 0; setTimeout(() => efeitoTodos({ tipo: 'brecha' }), 1400); } else { d.forca = Math.max(0, f - 2); d.cortes = [...(d.cortes || []), Math.random() * Math.PI * 2]; texto = `o círculo segura: força ${d.forca}`; }
       c.data = d; await sb.from('breu_tokens').update({ data: d }).eq('id', c.id); draw(); paintSide();
     }
     const row = { id: 'atq-' + Date.now(), nome: t.nome, img: t.img, label: `Ataque: ${t.nome}`, total, detail: { tipo: 'ataque', dados, fica, bonus, resultado: texto, ruim } };
@@ -440,8 +441,10 @@ export function criarMapa(ctx) {
     const sz = tokPx(), pp = passoPx();
     const vis = MP.tokens.filter((t) => isGM() || t.owner === uid() || (t.visivel && (t.kind === 'pc' || t.kind === 'circulo' || revelado(t.x, t.y))));
     const circ = vis.filter((t) => t.kind === 'circulo').map((t) => {
-      const r = (t.data?.raio || 1) * pp;
-      return `<div class="mp-circ ${MP.sel === t.id ? 'sel' : ''} ${podeMover(t) ? 'mov' : ''}" data-tok="${t.id}" style="width:${r * 2}px;height:${r * 2}px;left:${t.x * W}px;top:${t.y * H}px"><span>${t.data?.forca ?? 0}</span></div>`;
+      const d = t.data || {}, r = Math.max(26, (d.raio || 1) * pp), caiu = (d.forca ?? 0) <= 0;
+      const volta = !d.modo || d.modo === 'volta';
+      const dentro = volta ? RS.desenho(d, r * 2, t.id.slice(0, 6)) : `<span class="mp-sigilo"><img src="${RS.imgModo(d.modo)}" alt="">${(d.raizes || []).map((n) => `<img src="${RS.imgRaiz(n, true)}" alt="">`).join('')}${d.essencia ? `<img class="e" src="${RS.imgEss(d.essencia)}" alt="">` : ''}</span>`;
+      return `<div class="mp-circ giz ${volta ? '' : 'sigilo'} ${caiu ? 'caiu' : ''} ${MP.sel === t.id ? 'sel' : ''} ${podeMover(t) ? 'mov' : ''}" data-tok="${t.id}" style="width:${r * 2}px;height:${r * 2}px;left:${t.x * W}px;top:${t.y * H}px">${dentro}<span>${caiu ? 'caiu' : d.forca ?? 0}</span></div>`;
     }).join('');
     const pecas = vis.filter((t) => t.kind !== 'circulo').map((t) => {
       const ch = t.character_id ? charById(t.character_id) : null;
@@ -601,6 +604,17 @@ export function criarMapa(ctx) {
       const { error } = await sb.from('breu_tokens').insert({ cena_id: c.id, kind: 'pc', character_id: ch.id, owner: uid(), nome: ch.data.nome || 'Sem nome', x: 0.5, y: 0.55 });
       if (error) toast('Não consegui entrar na cena.'); else { await loadTokens(); draw(); }
       return;
+    }
+    if (a === 'riscar') {
+      const pc = meuPc(), ch = pc && charById(pc.character_id); if (!ch) return;
+      const aj = MP.tokens.filter((x) => x.kind === 'pc' && x.character_id && x.character_id !== ch.id).map((x) => charById(x.character_id)).filter(Boolean)
+        .map((o) => ({ id: o.id, nome: o.data.nome || 'Alguém', raizes: R.tracosConhecidos(o.data) }));
+      t.disabled = true; const r = await ctx.riscar?.(ch, aj); t.disabled = false; if (!r) return;
+      const d = { raio: r.raio, forca: r.forca, forca0: r.forca, modo: r.modo, raizes: r.raizes, essencia: r.essencia, autor: ch.data.nome || '', ajuda: r.ajuda, cortes: [] };
+      const { data, error } = await sb.from('breu_tokens').insert({ cena_id: c.id, kind: 'circulo', owner: uid(), nome: `Traço de ${(ch.data.nome || '').split(' ')[0]}`, x: pc.x, y: pc.y, ax: pc.x, ay: pc.y, data: d }).select().single();
+      if (error) { toast('Não consegui pôr o traço no mapa.'); return; }
+      if (!MP.tokens.some((x2) => x2.id === data.id)) MP.tokens.push(data);
+      MP.sel = data.id; draw(); paintSide(); return;
     }
     if (a === 'circ') {
       const base = isGM() ? (sel && sel.kind !== 'circulo' ? sel : null) : meuPc();

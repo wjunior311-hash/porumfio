@@ -1,6 +1,6 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 import * as R from './regras.js?v=11';
-import * as AR from './armas.js?v=4';
+import * as AR from './armas.js?v=5';
 import * as M from './mestre-dados.js?v=2';
 import * as C from './combate.js?v=2';
 import * as SANGUE from './sangue.js?v=1';
@@ -9,8 +9,8 @@ import * as SANGUE from './sangue.js?v=1';
   addEventListener('mousemove', () => { document.documentElement.classList.remove('mouse-some'); clearTimeout(t); t = setTimeout(esconde, 2000); }); }
 import * as CT from './conteudo.js?v=2';
 import { ligado as fisico, chaveHtml as fisicoHtml, pedirDados, quandoMudar } from './fisico.js?v=1';
-import { criarMapa } from './mapa.js?v=61';
-import { criarMesa } from './mesa.js?v=86';
+import { criarMapa } from './mapa.js?v=62';
+import { criarMesa } from './mesa.js?v=87';
 import { criarPresencial } from './presencial.js?v=9';
 import { criarTV } from './tv.js?v=11';
 import { criarSom } from './som.js?v=3';
@@ -47,7 +47,7 @@ const tvR = () => route().name === 'tv';
 const naMesa = () => ['mapa', 'mestre', 'projetor'].includes(route().name);
 const MAPA = criarMapa({ sb, S, isGM: () => isGM() && !proj() && !tvR(), projetor: () => proj(), anelPx: () => PRES?.anel(), projTodos: () => PRES?.todos(), projBon: () => PRES?.bon(), esc, toast, picOf: (p) => picOf(p), picChar: (c) => picChar(c), estCls: (c) => estCls(c), charById: (id) => charById(id), rerender: () => rerender(),
   onCenas: () => MESA?.pintarTopo(), onSel: () => {},
-  animar: (r) => MESA?.animar(r), efeito: (e) => MESA?.efeito(e), noite: () => S.noite, escolhe: (p) => MESA?.onEscolhe?.(p),
+  animar: (r) => MESA?.animar(r), riscar: (c, aj) => MESA?.riscar(c, aj), efeito: (e) => MESA?.efeito(e), noite: () => S.noite, escolhe: (p) => MESA?.onEscolhe?.(p),
   ferir: (c, dano, txt) => { S.noite ||= novaNoite(); const t = trackerDe(c); t.sangue = Math.max(0, t.sangue - dano); logNoite(txt); salvarNoite(); MESA?.repintar(); },
   forcaCirculo: (v, txt) => { S.noite ||= novaNoite(); S.noite.circulo = v; if (txt) logNoite(txt); salvarNoite(); MESA?.repintar(); },
   mexerNoite: (fn) => { if (!isGM()) return; S.noite ||= novaNoite(); fn(S.noite); salvarNoite(); MESA?.repintar(); },

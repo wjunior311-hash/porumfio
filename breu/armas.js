@@ -16,8 +16,10 @@ const VENCE = { Cinza: 'Raiz', Raiz: 'Osso', Osso: 'Sopro', Sopro: 'Lodo', Lodo:
 const PERDE = Object.fromEntries(Object.entries(VENCE).map(([a, b]) => [b, a]));
 
 export const essencias = (ess) => String(ess || '').split(/\s+e\s+/).filter((e) => SIMB[e]);
+// o acento de cada essência, como está no livro (Som não tem acento: usa a raiz Som)
+const ACENTO = { Cinza: 'ess-cinza', Raiz: 'ess-raiz', Osso: 'ess-osso', Sopro: 'ess-sopro', Lodo: 'ess-lodo', Som: 'raiz-som' };
 export function simbolo(ess, cls = '') {
-  return essencias(ess).map((e) => `<svg class="simb ${cls}" viewBox="0 0 40 40" aria-hidden="true">${SIMB[e]}</svg>`).join('');
+  return essencias(ess).map((e) => `<img class="simb ${cls}" src="img/tracos/${ACENTO[e]}.webp" alt="" aria-hidden="true">`).join('');
 }
 
 // o Riscador lê qualquer símbolo; os outros leem o que já leram (ou o que a luta mostrou)
@@ -48,7 +50,7 @@ export function cartaHtml(a, { p = null, botoes = '', dono = '', mini = false } 
     <div class="ct-corpo">
       <div class="ct-chips">${a.dano ? `<span>Dano ${a.dano}</span>` : '<span>Instrumento</span>'}<span>${a.per}</span>${(a.tags || []).map((t) => `<span>${t}</span>`).join('')}${mun != null ? `<span class="ct-mun">${mun} de ${a.mun}</span>` : ''}</div>
       ${dono ? `<span class="ct-dono">Com ${dono}</span>` : `<p class="ct-txt">${a.d}</p>
-      ${leu ? `<div class="ct-ess"><span class="lbl">Essência: ${a.ess}</span><ul>${contraHtml(a)}</ul></div>`
+      ${leu ? `<div class="ct-ess"><span class="lbl">${simbolo(a.ess, 'mini')}Essência: ${a.ess}</span><ul>${contraHtml(a)}</ul></div>`
         : `<div class="ct-ess nao"><span class="lbl">Essência: você não sabe ler este risco</span>${tentouLer(p, a.k) ? '<small>Você tentou e não entendeu. Pergunte a quem sabe.</small>' : ''}</div>`}
       ${botoes ? `<div class="ct-bts">${botoes}</div>` : ''}`}
     </div>

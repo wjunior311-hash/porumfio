@@ -1,7 +1,7 @@
 // A mesa ao vivo: a tela do mestre no computador (guia, mapa e painel juntos),
 // o pedido de rolagem, os dados que rolam no meio do mapa e o vídeo de abertura.
 import * as R from './regras.js?v=11';
-import * as AR from './armas.js?v=4';
+import * as AR from './armas.js?v=5';
 import * as M from './mestre-dados.js?v=2';
 import { abrirTour, jaViu } from './tutorial.js?v=3';
 import { ligado as fisico, chaveHtml as fisicoHtml, pedirDados, quandoMudar } from './fisico.js?v=1';
@@ -10,6 +10,7 @@ import { criarGuia, faixaDe } from './guia.js?v=37';
 import { ROLA, FX_C } from './guia-dados.js?v=19';
 
 import * as C from './combate.js?v=2';
+import * as RS from './riscar.js?v=1';
 import { ROTEIRO, FASE_NOME } from './roteiro.js?v=10';
 const ATR = { Vigor: 'vigor', Agilidade: 'agilidade', Juízo: 'juizo', Presença: 'presenca', Firmeza: 'firmeza' };
 const ATN = Object.fromEntries(R.ATRIBUTOS.map((a) => [a.k, a.n]));
@@ -966,6 +967,20 @@ export function criarMesa(ctx) {
     pandeiro: [[15, 'o círculo ganha +4 até a próxima vez dele'], [10, 'o círculo ganha +2 até a próxima vez dele'], [0, 'o som chama: o bicho mais perto vem nele']],
     rabeca: [[15, 'os bichos a até 5 passos perdem 1 dado, e os que sentem medo perdem ele de vista'], [10, 'os bichos a até 5 passos perdem 1 dado no próximo ataque'], [0, 'desafinou: o bicho mais perto vem nele']],
   };
+
+  // riscar um traço: a tela de escolher, a rolagem de Traços e a força que vai para o mapa
+  async function riscar(c, ajudantes = []) {
+    if (!c) return null;
+    const e = await RS.abrir(c.data, ajudantes); if (!e) return null;
+    if (e.raizes.some((r) => r.de === 'noite-nova')) { const n = e.raizes.find((r) => r.de === 'noite-nova').n; c.data.raizNoite = { raiz: n, em: Date.now() }; await ctx.salvarChar(c); }
+    const nomes = e.raizes.map((r) => r.n), rot = `Riscar: ${nomes.join(' + ')}${e.essencia ? ` de ${e.essencia}` : ''}`;
+    const res = await rolarComo(c, 'Traços', null, rot, { ajuste: e.mao.ajuste, detail: { acao: 'riscar', raizes: nomes, essencia: e.essencia, ajuda: e.ajudante?.nome || '' } });
+    if (!res) return null;
+    const aceso = R.domIndex(c.data) > 0 && e.acender, forca = RS.forcaDe(res.total, aceso);
+    toast(aceso ? (res.total >= 10 ? `Traço aceso: força ${forca}. Desconte 1 Brasa.` : `Não acendeu (precisa de 10): força ${forca}. A Brasa se perdeu.`) : `Traço apagado: força ${forca} (metade de ${res.total}).`);
+    if (!forca) return null;
+    return { forca, raio: e.modo === 'volta' ? e.raio : 0.6, modo: e.modo, raizes: nomes, essencia: e.essencia, ajuda: e.ajudante?.nome || '' };
+  }
   async function rolarComo(c, per, pedId, rotulo, ex = {}) {
     const attr = ATR[per] || R.PERICIA_ATRIB[per], pericia = ATR[per] ? '' : per;
     const p = pedId ? (S.pedidos || []).find((x) => x.id === pedId) || null : null;
@@ -1369,5 +1384,5 @@ export function criarMesa(ctx) {
   function onGuia(v) { S.guia = v; MAPA.redraw?.(); if (JSON.stringify(v) === JSON.stringify(G.estado())) return; G.setEstado(v); if (noMapa()) { pintarGuia(); pintarPainel(); } }
   function onNoite() { repintar(); }
 
-  return { viewJogM, jmTela, onEscolhe, efeito, baixarVideo: preCarregarVideo, animar, pedirPavor, viewGM, viewJogador, jogDesktop, desktop, mount, dockWrap, pintarDock, repintar, click, onChange, onSubmit, onRoll, onPedido, onGuia, onVideo, onNoite, pintarTopo, pintarPainel };
+  return { riscar, viewJogM, jmTela, onEscolhe, efeito, baixarVideo: preCarregarVideo, animar, pedirPavor, viewGM, viewJogador, jogDesktop, desktop, mount, dockWrap, pintarDock, repintar, click, onChange, onSubmit, onRoll, onPedido, onGuia, onVideo, onNoite, pintarTopo, pintarPainel };
 }

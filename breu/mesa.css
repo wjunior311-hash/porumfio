@@ -626,7 +626,8 @@ div.g-rec b { font-family: var(--display); color: var(--claro); }
 .ct-arte { position: relative; aspect-ratio: 440 / 669; }
 .ct-arte img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .ct-arte-simb { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: #8f5326; border-radius: 12px; }
-.ct-arte-simb .simb { width: 70px; height: 70px; color: #f4ecd8; }
+.ct-arte-simb .simb { width: 70px; height: 70px; object-fit: contain; }
+.simb.mini { height: 26px; width: auto; vertical-align: middle; margin-right: 6px; }
 .ct-nome { position: absolute; left: 6%; right: 6%; top: 83.6%; height: 12%; display: flex; align-items: center; justify-content: center; font-family: var(--display); font-size: 21px; font-weight: 600; color: #f3e6c8; text-shadow: 0 1px 2px #000; }
 .ct-corpo { padding: 8px 4px 0; display: grid; gap: 6px; }
 .ct-chips { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -1045,3 +1046,34 @@ html:fullscreen .proj:hover { cursor: default; }
 .pj-mchip button { border: 0; background: #c8772e; color: #fff; width: 18px; height: 18px; border-radius: 50%; font-size: 11px; line-height: 18px; padding: 0; cursor: pointer; }
 
 .pr-vant.tirar { margin-left: 2px; min-width: 22px; }
+
+/* ---------- riscar: a tela e o traço no mapa ---------- */
+.rs-caixa { width: min(460px, 100%); max-height: calc(100vh - 32px); overflow-y: auto; gap: 8px; }
+.rs-t { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: 4px; font-family: var(--label); font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--osso2); }
+.rs-t em { font-style: normal; letter-spacing: .02em; text-transform: none; color: var(--brasa2); font-size: 12.5px; }
+.rs-g { display: grid; gap: 7px; }
+.rs-g5 { grid-template-columns: repeat(5, minmax(0, 1fr)); } .rs-g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } .rs-g6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.rs-op { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; background: #0f0c0a; border: 1px solid var(--line2); border-radius: 10px; padding: 6px 3px 5px; color: var(--osso2); font: 12.5px var(--body); cursor: pointer; min-height: 44px; }
+.rs-op img { width: 100%; height: 46px; object-fit: contain; }
+.rs-g6 .rs-op img { height: 38px; }
+.rs-op.sel { border-color: var(--brasa); color: var(--claro); background: rgba(196,90,54,.16); box-shadow: 0 0 0 1px var(--brasa) inset; }
+.rs-op.off { opacity: .32; cursor: not-allowed; }
+.rs-op small { font-size: 10px; line-height: 1.1; }
+.rs-tag { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); background: var(--brasa); color: #1a0d06; font: 600 9.5px system-ui, sans-serif; padding: 1px 6px; border-radius: 8px; white-space: nowrap; }
+.rs-tam { display: flex; gap: 6px; flex-wrap: wrap; }
+.rs-tam button { flex: 1; min-height: 40px; border: 1px solid var(--line2); background: transparent; color: var(--osso2); border-radius: 999px; font: 13.5px var(--body); cursor: pointer; }
+.rs-tam button.on { border-color: var(--brasa); background: rgba(196,90,54,.16); color: var(--claro); }
+.rs-dica { margin: 0; font-size: 13.5px; color: var(--osso2); }
+.rs-brasa { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--osso2); }
+.rs-mao { display: grid; gap: 1px; background: #0d0a08; border: 1px dashed var(--line2); border-radius: 10px; padding: 9px 12px; font-size: 14.5px; }
+.rs-mao .m { color: #e58b6d; } .rs-mao .p { color: #8fc08a; } .rs-mao b { margin-top: 3px; color: var(--claro); } .rs-mao small { color: var(--osso3); font-size: 12px; }
+.mp-riscar { display: inline-flex; align-items: center; gap: 6px; } .mp-riscar img { height: 20px; }
+.mp-circ.giz { border: 0; background: radial-gradient(circle, rgba(233,223,202,.05), transparent 70%); }
+.mp-circ.giz .rs-desenho { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 4px rgba(233,223,202,.35)); pointer-events: none; }
+.mp-circ.giz > span { top: auto; bottom: -4px; transform: translate(-50%, 50%); border: 1px solid var(--brasa); }
+.mp-circ.giz.sel .rs-desenho { filter: drop-shadow(0 0 6px rgba(208,85,44,.8)); }
+.mp-circ.caiu .rs-desenho, .mp-circ.caiu .mp-sigilo { opacity: .28; filter: grayscale(1); }
+.mp-circ.caiu > span { color: #e58b6d; }
+.mp-circ.sigilo { border-radius: 12px; background: rgba(10,8,6,.55); }
+.mp-sigilo { position: absolute; inset: 4px; display: flex; align-items: center; justify-content: center; gap: 2px; pointer-events: none; }
+.mp-sigilo img { height: 70%; max-width: 40%; object-fit: contain; } .mp-sigilo img:first-child { opacity: .6; } .mp-sigilo img.e { height: 50%; }
