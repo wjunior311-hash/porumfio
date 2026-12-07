@@ -1,6 +1,6 @@
 // As cartas do arsenal de Antero: o desenho, o símbolo riscado, o que a peça faz.
 // Quem não leu o símbolo vê o risco, mas não sabe a essência.
-import * as R from './regras.js?v=10';
+import * as R from './regras.js?v=11';
 
 const T = 'stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"';
 // os riscos de Antero, como estão no couro: triângulo, círculo, losango, cruz e xis

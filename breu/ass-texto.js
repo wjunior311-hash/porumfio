@@ -156,7 +156,7 @@ export const ASS_TEXTO = {
  "velho": {
   "tipo": "LODO E RAIZ · ENORME · VELHO",
   "desc": "Mistura de Lodo e Raiz. Antigo, cansado e terrível, arrasta-se entre as árvores com coisas presas no corpo: rodas de carroça, pedaços de cerca, restos do que já engoliu. Toda a região em volta dele fica em silêncio.",
-  "esp": "Duas essências. Contra ele, traços e armas de Sopro valem +4; de Cinza não mudam nada (vencem a Raiz, perdem para o Lodo); de Osso valem −4. Descobrir isso a tempo é metade da luta. Duas ações. Age duas vezes por rodada. Raízes no chão. Uma vez por noite, prende todos a até dez passos (Atletismo 20 para se soltar). Faro antigo. Fareja quem está sob traços de Calar.",
+  "esp": "Duas essências. Contra ele, traços e armas de Sopro ganham +1 dado; de Cinza não mudam nada (vencem a Raiz, perdem para o Lodo); de Osso perdem 1 dado. Descobrir isso a tempo é metade da luta. Duas ações. Age duas vezes por rodada. Raízes no chão. Uma vez por noite, prende todos a até dez passos (Atletismo 20 para se soltar). Faro antigo. Fareja quem está sob traços de Calar.",
   "despojos": "Sangue em quantidade, pele, fibra, resíduo, e o que ele tiver preso no corpo.",
   "alt": "6,0 m de altura"
  }

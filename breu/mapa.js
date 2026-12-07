@@ -2,8 +2,8 @@
 // Posições são guardadas de 0 a 1 (fração da largura e da altura da imagem).
 import * as M from './mestre-dados.js?v=2';
 import * as C from './combate.js?v=2';
-import { ASS_TEXTO, JOGADAS, JOGADA_BASE, FAMILIA, RASGADOS } from './ass-texto.js?v=3';
-import * as R from './regras.js?v=10';
+import { ASS_TEXTO, JOGADAS, JOGADA_BASE, FAMILIA, RASGADOS } from './ass-texto.js?v=4';
+import * as R from './regras.js?v=11';
 import { criarCenaViva, CENAS_VIVAS, ASPECTO_VIVO, horaDaNoite } from './cenas-vivas.js?v=23';
 
 const HORAS = [['', 'Seguir a noite'], [0.06, 'Tarde'], [0.2, 'Entardecer'], [0.34, 'Crepúsculo'], [0.52, 'Breu'], [0.7, 'Hora Morta'], [0.86, 'Antes da aurora'], [0.95, 'Aurora']];
@@ -334,11 +334,11 @@ export function criarMapa(ctx) {
     } else if (alvo === 'circ') {
       const f = ctx.noite?.()?.circulo ?? 14;
       if (total > f) { texto = `abriu uma brecha no círculo!`; ruim = true; ctx.forcaCirculo?.(0, `${t.nome} abriu uma brecha no círculo (${total} contra força ${f}).`); setTimeout(() => efeitoTodos({ tipo: 'brecha' }), 1400); }
-      else { texto = `a linha segura: força ${Math.max(0, f - 3)}`; ctx.forcaCirculo?.(Math.max(0, f - 3), `${t.nome} investiu contra o círculo (${total} contra ${f}): segurou, força ${Math.max(0, f - 3)}.`); }
+      else { texto = `a linha segura: força ${Math.max(0, f - 2)}`; ctx.forcaCirculo?.(Math.max(0, f - 2), `${t.nome} investiu contra o círculo (${total} contra ${f}): segurou, força ${Math.max(0, f - 2)}.`); }
     } else if (alvo.startsWith('tok:')) {
       const c = MP.tokens.find((x) => x.id === alvo.slice(4)); if (!c) return;
       const d = { ...(c.data || {}) }, f = d.forca ?? 0;
-      if (total > f) { texto = `rompeu o círculo!`; ruim = true; d.forca = 0; setTimeout(() => efeitoTodos({ tipo: 'brecha' }), 1400); } else { d.forca = Math.max(0, f - 3); texto = `o círculo segura: força ${d.forca}`; }
+      if (total > f) { texto = `rompeu o círculo!`; ruim = true; d.forca = 0; setTimeout(() => efeitoTodos({ tipo: 'brecha' }), 1400); } else { d.forca = Math.max(0, f - 2); texto = `o círculo segura: força ${d.forca}`; }
       c.data = d; await sb.from('breu_tokens').update({ data: d }).eq('id', c.id); draw(); paintSide();
     }
     const row = { id: 'atq-' + Date.now(), nome: t.nome, img: t.img, label: `Ataque: ${t.nome}`, total, detail: { tipo: 'ataque', dados, fica, bonus, resultado: texto, ruim } };

@@ -1,13 +1,13 @@
 // A mesa ao vivo: a tela do mestre no computador (guia, mapa e painel juntos),
 // o pedido de rolagem, os dados que rolam no meio do mapa e o vídeo de abertura.
-import * as R from './regras.js?v=10';
+import * as R from './regras.js?v=11';
 import * as AR from './armas.js?v=4';
 import * as M from './mestre-dados.js?v=2';
 import { abrirTour, jaViu } from './tutorial.js?v=3';
 import { ligado as fisico, chaveHtml as fisicoHtml, pedirDados, quandoMudar } from './fisico.js?v=1';
 import { CENAS_VIVAS } from './cenas-vivas.js?v=23';
-import { criarGuia, faixaDe } from './guia.js?v=36';
-import { ROLA, FX_C } from './guia-dados.js?v=18';
+import { criarGuia, faixaDe } from './guia.js?v=37';
+import { ROLA, FX_C } from './guia-dados.js?v=19';
 
 import * as C from './combate.js?v=2';
 import { ROTEIRO, FASE_NOME } from './roteiro.js?v=10';
@@ -336,7 +336,7 @@ export function criarMesa(ctx) {
   function circuloHtml() {
     const f = S.noite?.circulo ?? 14;
     return `<div class="g-painel ms-circ"><h4>O círculo da vila <small>os Assombros investem contra isto</small></h4>
-      <div class="ms-cf"><b class="${f <= 0 ? 'rompido' : ''}">${f > 0 ? f : 'Brecha'}</b><div class="g-seg"><button data-ms="circ" data-v="-3">Investida (−3)</button><button data-ms="circ" data-v="-1">−1</button><button data-ms="circ" data-v="1">+1</button><button data-ms="circ" data-v="0">Brecha</button></div></div>
+      <div class="ms-cf"><b class="${f <= 0 ? 'rompido' : ''}">${f > 0 ? f : 'Brecha'}</b><div class="g-seg"><button data-ms="circ" data-v="-2">Investida (−2)</button><button data-ms="circ" data-v="-1">−1</button><button data-ms="circ" data-v="1">+1</button><button data-ms="circ" data-v="0">Brecha</button></div></div>
       <div class="ms-cons"><span class="lbl">Consertar o trecho</span>
         <div class="g-seg"><button class="${U.aceso ? '' : 'on'}" data-ms="aceso" data-v="0">Sem o Dom (metade)</button><button class="${U.aceso ? 'on' : ''}" data-ms="aceso" data-v="1">Com o Dom, gastou 1 Brasa</button></div>
         <label class="ms-cr">Resultado de Traços <input class="field sm" type="number" min="0" max="45" placeholder="ex.: 17" data-ms-forca></label>

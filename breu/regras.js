@@ -1,5 +1,5 @@
 // Regras de criação de personagem do Breu (capítulo 4 do Livro Básico).
-import * as C from './conteudo.js';
+import * as C from './conteudo.js?v=2';
 
 export const ATRIBUTOS = [
   { k: 'vigor', n: 'Vigor', d: 'Força, resistência, aguentar o tranco.' },
@@ -27,7 +27,7 @@ export const PERICIAS = [
 export const SOTAQUES = {
   Serra: '+2 de força em Barrar e em traços de Osso. Leva o dobro do tempo.',
   Litoral: 'Não se apaga com chuva nem água; +2 em Sopro e Lodo. −2 de força em terra seca e pedra.',
-  'Terra seca': 'Traça na metade do tempo; +2 em Cinza. Perde 4 por investida, em vez de 3.',
+  'Terra seca': 'Traça na metade do tempo; +2 em Cinza. Perde 3 por investida, em vez de 2.',
   Mata: '+2 em Prender e em traços de Raiz. Não funciona no modo No ar.',
   Cidades: 'Qualquer um aprende sem perder dado; aceito em todo lugar. Nenhum bônus.',
 };
@@ -53,7 +53,7 @@ export const OFICIOS = [
     pericias: ['Traços', 'Ofícios'], fortes: 'Juízo, Firmeza',
     hab: ['Mão firme', 'Uma vez por noite, você refaz uma rolagem de Traços e fica com o melhor resultado.'],
     equip: 'Carvão, giz de osso, vara de medir, cordão com nós, faca, saco de sal.', protecao: 0, essenciaExtra: true,
-    caminhos: [{ k: 'mestrecirculos', n: 'Mestre de Círculos', d: 'Grandes defesas', habs: [['Círculo largo', '', 'Seus círculos levam metade do tempo, e você traça círculos grandes sem perder dado.'], ['Costura firme', '', 'Seus círculos começam com +3 de força.']] },
+    caminhos: [{ k: 'mestrecirculos', n: 'Mestre de Círculos', d: 'Grandes defesas', habs: [['Trecho largo', '', 'Seus trechos levam metade do tempo para serem traçados.'], ['Elo forte', '', 'O trecho mais fraco de um círculo seu ganha +3 de força.']] },
       { k: 'marcador', n: 'Marcador', d: 'Tatua Marcas nos outros', habs: [['Agulha certa', '', 'Tatua Marcas em outras pessoas; quem recebe gasta 1 Brasa a menos para usá-las.'], ['Tinta escura', '', 'A primeira Marca de sangue de Assombro que você faz em cada pessoa não soma Sombra.']] }],
     armas: ['Faca'] },
   { k: 'rezadeira', n: 'Rezadeira / Ervateira', d: 'Cuida do corpo e do medo. Conhece as plantas, os chás, as rezas e o jeito de segurar a mão de quem está tremendo.',
@@ -275,7 +275,7 @@ export function opcoesMelhoria(p) {
     alvos: PERICIAS.filter(([n]) => grauPericia(p, n) < 3).map(([n, d]) => { const g = grauPericia(p, n); return { v: n, n: `${n}: ${GRAUS[g]} → ${GRAUS[g + 1]} (+${(g + 1) * 3})`, d }; }) });
   ops.push({ tipo: 'raiz', n: 'Aprender uma raiz de traço', d: 'Raízes avançadas pedem o Dom em Chama; mestras, em Fogueira.',
     alvos: RAIZES.filter((r) => !conhecidas.includes(r.n)).map((r) => ({ v: r.n, n: `${r.n} (${r.grau})`, d: r.d, bloq: di < RAIZ_PEDE[r.grau] ? `Pede o Dom em ${DOM[RAIZ_PEDE[r.grau]].n}` : '' })) });
-  ops.push({ tipo: 'essencia', n: 'Aprender uma essência', d: 'Seus traços valem +4 contra o tipo de Assombro que ela vence.',
+  ops.push({ tipo: 'essencia', n: 'Aprender uma essência', d: 'Seus traços ganham +1 dado contra o tipo de Assombro que ela vence.',
     alvos: Object.entries(ESSENCIAS).filter(([e]) => !ess.includes(e)).map(([e, d]) => ({ v: e, n: e, d })) });
   ops.push({ tipo: 'marca', n: 'Receber uma Marca', d: 'Pede o Dom desperto e alguém que tatue. Combine a cena com o mestre.',
     bloq: di < 1 ? 'Pede o Dom desperto (Faísca ou mais)' : '',

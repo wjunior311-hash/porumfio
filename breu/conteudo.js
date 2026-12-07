@@ -49,7 +49,7 @@ export const PATAMARES = [
   { m: 0, n: 'Novato', d: 'A habilidade inicial do ofício.' },
   { m: 3, n: 'Calejado', d: 'O caminho do ofício e as duas habilidades dele.' },
   { m: 6, n: 'Veterano', d: 'A terceira habilidade do caminho.' },
-  { m: 9, n: 'Mestre do ofício', d: 'Uma habilidade de mestria.' },
+  { m: 9, n: 'Mestre do ofício', d: 'Uma habilidade de mestre.' },
   { m: 12, n: 'Lenda', d: 'Um feito que muda o mundo à sua volta, combinado com o mestre.' },
 ];
 
@@ -57,7 +57,7 @@ export const PATAMARES = [
 export const CAMINHO_ALTO = {
   batedor: [['Atalho de sol', 'Uma vez por viagem, encurta um trecho em meio dia sem perder o pouso.'], ['Ninguém fica para trás', 'Na estrada, todo o grupo usa o seu Pé na estrada e nunca é pego pelo Crepúsculo por erro de caminho.']],
   embaixador: [['Casa aberta', 'Toda comunidade em que você já esteve abriga o grupo por uma noite, sem pedir nada.'], ['Paz de uma noite', 'Uma vez por aventura, convence dois grupos inimigos (vilas, guarda, até Rasgados) a passarem uma noite sem se atacar.']],
-  mestrecirculos: [['Círculo vivo', 'A primeira investida de cada fase não tira força dos seus círculos.'], ['Costura de vila', 'Você sozinho traça um círculo de vila num dia, sem mutirão.']],
+  mestrecirculos: [['Círculo vivo', 'A primeira investida de cada fase não tira força dos seus círculos.'], ['Círculo de vila', 'Você sozinho traça um círculo de vila num dia, sem mutirão.']],
   marcador: [['Agulha de passagem', 'Tatua uma Marca numa noite, em vez de num dia inteiro.'], ['Marca de duas pontas', 'Uma vez, faz uma Marca que vale para duas pessoas: as duas gastam a Brasa de quem usar.']],
   curandeira: [['Mão que levanta', 'Quem você trata volta da queda com metade do Sangue, e não com 1.'], ['Ninguém morre hoje', 'Uma vez por noite, alguém que cairia morto fica caído até a aurora.']],
   benzedeira: [['Reza de longe', 'Sua reza alcança quem você vê, não só quem você toca.'], ['Fechar o corpo', 'Uma vez por noite, um aliado ignora todo o Pavor e o pânico até a fase virar.']],

@@ -1,6 +1,6 @@
 // O guia da mesa, dentro do app: o mestre segue a sessão por aqui e aperta os botões que mexem no mapa.
-import { ASS_TEXTO as AT } from './ass-texto.js?v=3';
-import { GENTE, VISTO, ROLA, FX_C, PISTAS, PISTA_ONDE, MUNDO, ATOS, RESOLVER, SITUACOES, MOMENTOS as M } from './guia-dados.js?v=18';
+import { ASS_TEXTO as AT } from './ass-texto.js?v=4';
+import { GENTE, VISTO, ROLA, FX_C, PISTAS, PISTA_ONDE, MUNDO, ATOS, RESOLVER, SITUACOES, MOMENTOS as M } from './guia-dados.js?v=19';
 
 export const PADRAO_GUIA = { aqui: 'inicio', trecho: '', corpo: '', celeste: '', bras: '', pistas: [], tarefas: {}, rec: {}, armado: [], feitos: [] };
 // o que o grupo conseguiu durante o dia; muda o conserto, o corpo e a noite
@@ -165,7 +165,7 @@ function noiteHtml() {
   const terror = (itens) => ({ f: 'Se a mesa esfriar, solte um destes', d: 'Um por vez, sem pressa. Depois, silêncio.', leia: itens.map((t) => ['', t]) });
   const investida = aberto
     ? { f: 'O trecho está aberto', d: 'Eles não investem: passam pelo vão. Quem estiver no caminho, luta.' }
-    : { f: 'Quando um bicho investe contra a linha', d: 'Clique no bicho, escolha <b>O círculo da vila</b> e aperte <b>Rolar o ataque</b>. <b>Não superou:</b> a linha segura e perde 3 de força (o Rolador tira 4). <b>Superou:</b> abre uma brecha. Fechar a brecha é Riscar na hora, ou alguém segura a brecha com a lança enquanto outro risca.' };
+    : { f: 'Quando um bicho investe contra a linha', d: 'Clique no bicho, escolha <b>O círculo da vila</b> e aperte <b>Rolar o ataque</b>. <b>Não superou:</b> a linha segura e perde 2 de força (o Rolador tira 3). <b>Superou:</b> abre uma brecha. Fechar a brecha é Riscar na hora, ou alguém segura a brecha com a lança enquanto outro risca.' };
 
   colhe = [];
   const corpo = `
@@ -349,7 +349,7 @@ function mapaHtml() {
     <h4>Nomes</h4><p>Os jogadores não sabem o nome de ninguém da vila. Descreva a pessoa pelo que se vê ("a moça de lenço", "o homem tatuado"). Quando alguém perguntar o nome, a pessoa responde, e você aperta <b>Revelar o nome</b> na peça, no app. Até lá, eles veem ?? embaixo da peça.</p>
     <h4>Mostre, não conte</h4><p>Quando um NPC faz algo escondido, você não diz "ela usou um poder". Você descreve o que os personagens veem e deixa os jogadores concluírem. A página da noite já traz o texto de cada caso.</p>
     <h4>Como rodar uma luta</h4><ul><li>Diga "agora a noite anda em rodadas".</li><li>Os jogadores agem primeiro, na ordem que quiserem: cada um anda e faz uma ação.</li><li>Depois os Assombros agem. Eles atacam rolando a mão contra a Defesa do personagem, ou contra a força do círculo.</li><li>Atacar é Luta ou Pontaria contra a Defesa do Assombro. Acertou: role o dano e tire do Sangue dele no app. Arma sem traço não fere: só faz ele perder o próximo movimento.</li><li>No app, aperte <b>Nova rodada</b> a cada volta.</li></ul>
-    <h4>Círculo e brecha</h4><p>Cada investida que não supera a força do círculo tira 3 dela. Uma que supera abre uma brecha: fechar leva uma rodada inteira e uma nova rolagem de Traços.</p>
+    <h4>Círculo e brecha</h4><p>Cada investida que não supera a força do círculo tira 2 dela. Uma que supera abre uma brecha: fechar leva uma rodada inteira e uma nova rolagem de Traços.</p>
     <h4>Muitos jogadores</h4><p>Se alguém está calado há tempo, vire para ele: "e você, Flecha, enquanto isso?" É metade do trabalho.</p>
     <h4>Os NPCs vêm até eles</h4><p>Se a mesa parar, alguém da vila aparece com o que quer. A vila não espera.</p>`,
 };

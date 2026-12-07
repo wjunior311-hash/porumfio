@@ -1,5 +1,5 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import * as R from './regras.js?v=10';
+import * as R from './regras.js?v=11';
 import * as AR from './armas.js?v=4';
 import * as M from './mestre-dados.js?v=2';
 import * as C from './combate.js?v=2';
@@ -7,10 +7,10 @@ import * as SANGUE from './sangue.js?v=1';
 // na TV e no projetor, o mouse aparece quando mexe e some depois de 2 segundos parado
 { let t = null; const esconde = () => { if (tvR() || proj()) document.documentElement.classList.add('mouse-some'); };
   addEventListener('mousemove', () => { document.documentElement.classList.remove('mouse-some'); clearTimeout(t); t = setTimeout(esconde, 2000); }); }
-import * as CT from './conteudo.js';
+import * as CT from './conteudo.js?v=2';
 import { ligado as fisico, chaveHtml as fisicoHtml, pedirDados, quandoMudar } from './fisico.js?v=1';
-import { criarMapa } from './mapa.js?v=60';
-import { criarMesa } from './mesa.js?v=85';
+import { criarMapa } from './mapa.js?v=61';
+import { criarMesa } from './mesa.js?v=86';
 import { criarPresencial } from './presencial.js?v=9';
 import { criarTV } from './tv.js?v=11';
 import { criarSom } from './som.js?v=3';
@@ -426,7 +426,7 @@ function viewNoite() {
     <h2>O círculo</h2>
     <div class="card circ-m">
       <div class="pool"><span class="lbl">Força do círculo</span><strong>${n.circulo > 0 ? n.circulo : 'Rompido'}</strong></div>
-      <div class="sub-opts"><button class="btn sm" data-act="investida">Investida não passou (−3)</button><button class="btn sm" data-act="brecha">Abriu brecha</button></div>
+      <div class="sub-opts"><button class="btn sm" data-act="investida">Investida não passou (−2)</button><button class="btn sm" data-act="brecha">Abriu brecha</button></div>
       <div style="display:flex;gap:8px;align-items:center"><label class="flab" for="nt-forca" style="margin:0">Refazer com força</label><input class="field" id="nt-forca" type="number" min="0" max="40" value="${Math.max(0, n.circulo)}" style="width:90px"><button class="btn sm" data-act="refazer">Refazer</button></div>
     </div>
     ${n.log.length ? `<h2>O que aconteceu</h2><ol class="marcos">${n.log.slice(0, 15).map((l) => `<li class="small">${esc(l.t)}</li>`).join('')}</ol>` : ''}`;
@@ -683,7 +683,7 @@ function sheetBody(p, c = null) {
     ${or ? `<h2>Origem</h2><div class="or-wrap"><img class="or-fig" src="img/or-${or.k}.webp" alt="" onerror="this.remove()"><dl class="kv"><div><dt>Costume da terra</dt><dd><b>${or.costume[0]}.</b> ${or.costume[1]}</dd></div><div><dt>Como é a gente de lá</dt><dd class="small">${or.visual}</dd></div></dl></div>` : ''}
     ${of ? `<h2>Ofício</h2><dl class="kv"><div><dt>Habilidade inicial</dt><dd><b>${of.hab[0]}.</b> ${of.hab[1]}</dd></div>
       ${cam ? cam.habs.map(([n, custo, d]) => `<div><dt>Caminho ${esc(cam.n)}</dt><dd><b>${n}.</b>${custo ? ` <span class="dim">(${custo})</span>` : ''} ${d}</dd></div>`).join('') : `<div><dt>Caminho</dt><dd class="dim">Escolhido no terceiro marco: ${of.caminhos.map((x) => x.n).join(' ou ')}.</dd></div>`}
-      ${R.caminhoAlto(p).map((h) => `<div><dt>${h.marco === 6 ? 'Veterano' : 'Mestria'}</dt><dd><b>${h.n}.</b> ${h.d}</dd></div>`).join('')}
+      ${R.caminhoAlto(p).map((h) => `<div><dt>${h.marco === 6 ? 'Veterano' : 'Mestre do ofício'}</dt><dd><b>${h.n}.</b> ${h.d}</dd></div>`).join('')}
       ${R.oficiosAprendidos(p).map((o) => `<div><dt>De outro ofício (${o.n})</dt><dd><b>${o.hab[0]}.</b> ${o.hab[1]}</dd></div>`).join('')}
       ${of.k === 'pozeiro' ? `<div><dt>A licença</dt><dd class="small">${of.licenca}</dd></div>` : ''}</dl>` : ''}
     ${R.posDe(p).length ? `<h2>Pós</h2><dl class="kv">${R.posDe(p).map((k) => { const x = R.POS.find((y) => y.k === k); return `<div><dt>${x.n} · base ${x.ingr}</dt><dd>${x.d}</dd></div>`; }).join('')}</dl>
@@ -989,7 +989,7 @@ document.addEventListener('click', async (e) => {
     if (act === 'complicacao') { n.paisagem = $('#nt-pais').value; n.complicacao = M.pick(M.COMPLICACOES[n.paisagem] || Object.values(M.COMPLICACOES)[0]); salvarNoite(); rerender(); return; }
     if (act === 'virarFase') { t.disabled = true; await virarFase(); return; }
     if (act === 'novaNoite') { if (!confirm('Começar uma nova noite? O relógio, o grupo e o círculo voltam ao início.')) return; S.noite = novaNoite(); salvarNoite(); rerender(); return; }
-    if (act === 'investida') { n.circulo = Math.max(0, n.circulo - 3); logNoite(`Investida no círculo: força ${n.circulo}.`); salvarNoite(); rerender(); return; }
+    if (act === 'investida') { n.circulo = Math.max(0, n.circulo - 2); logNoite(`Investida no círculo: força ${n.circulo}.`); salvarNoite(); rerender(); return; }
     if (act === 'brecha') { n.circulo = 0; logNoite('O círculo abriu uma brecha.'); salvarNoite(); rerender(); return; }
     if (act === 'refazer') { n.circulo = Math.max(0, +$('#nt-forca').value || 0); logNoite(`Círculo refeito com força ${n.circulo}.`); salvarNoite(); rerender(); return; }
   }
