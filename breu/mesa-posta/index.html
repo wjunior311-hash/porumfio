@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Breu · Mesa Posta</title>
+<meta name="robots" content="noindex"><meta name="theme-color" content="#050403"><meta property="og:title" content="Breu · Mesa Posta"><meta property="og:description" content="Uma carta para você. Abra no escuro."><meta name="x"  content="Convite interativo de terror para uma sessão de RPG chamada Mesa Posta: tela preta pedindo luz apagada e fones, batidas na porta, uma carta passando por baixo da porta, lacre que se quebra segurando, a mesa posta revelada pela luz de uma vela que segue o dedo, perguntas que escolhem um personagem e um prato que se desvira revelando o retrato. Visual de nanquim, âmbar e preto, com som.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE sussurro, luto e ameaça · IDEA uma carta passada por baixo da porta na noite sem fogo · PICTURE a mesa posta revelada só onde a vela alcança
+   COLOUR preto total, âmbar de vela, osso, gota vermelha · TYPE IM Fell (prelo antigo), Inter só nos rótulos · LAYOUT um celular; ao lado, os controles da prévia */
+:root{--preto:#050403;--osso:#e8dcc4;--osso2:#a79b83;--ambar:#d99a3e;--gota:#9a2318}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:#050403;color:var(--osso);font:17px/1.5 'IM Fell English',Georgia,serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;transition-duration:.01s!important}}
+.palco{display:flex;justify-content:center;min-height:100vh;min-height:100dvh}
+.lbl{font:600 11px Inter,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--osso2)}
+</style></head><body>
+<style>
+.cel{width:100%;max-width:520px;height:100vh;height:100dvh;background:var(--preto);position:relative;overflow:hidden;user-select:none;-webkit-user-select:none}
+.tela{position:absolute;inset:0;display:none;flex-direction:column;overflow-y:auto;overflow-x:hidden}
+.tela.on{display:flex;animation:entra 1.2s ease}.tela>*{flex-shrink:0}
+@keyframes entra{from{opacity:0}to{opacity:1}}
+.bt{display:block;width:100%;min-height:50px;border-radius:999px;border:1px solid #5a4936;background:transparent;color:var(--osso);font:600 14px Inter,sans-serif;letter-spacing:.06em;cursor:pointer;margin-top:10px}
+.bt.p{background:var(--ambar);color:#1c1206;border-color:var(--ambar)}
+.bt:focus-visible,.op:focus-visible,input:focus-visible,.lacre:focus-visible{outline:2px solid var(--ambar);outline-offset:3px}
+.sus{font-style:italic;color:var(--osso2);text-align:center}
+</style>
+<div class="palco"><div class="cel" id="cel">
+
+<!-- 0 · apague a luz -->
+<style>#t0{align-items:center;justify-content:center;text-align:center;padding:40px}#t0 p{max-width:270px;margin:0 auto 26px;color:var(--osso2)}
+.fone{width:44px;height:44px;margin:0 auto 22px;opacity:.5}</style>
+<section class="tela on" id="t0">
+ <svg class="fone" viewBox="0 0 48 48" fill="none" stroke="#e8dcc4" stroke-width="2"><path d="M8 30v-6a16 16 0 0 1 32 0v6"/><rect x="6" y="28" width="8" height="12" rx="3"/><rect x="34" y="28" width="8" height="12" rx="3"/></svg>
+ <p>Esta carta foi feita para ser aberta no escuro.<br><br>Apague a luz. Coloque os fones. Aumente o volume.</p>
+ <button class="bt" id="comecar" style="max-width:230px;margin:0 auto">Estou no escuro</button>
+</section>
+
+<!-- 1 · a porta -->
+<style>
+#t1{background:var(--preto);cursor:default}
+.porta{position:absolute;left:0;right:0;bottom:16%;height:3px;background:linear-gradient(90deg,transparent,#d99a3e 30%,#ffcf7a 50%,#d99a3e 70%,transparent);box-shadow:0 0 30px 6px #d99a3e44;opacity:0;animation:fresta 3s 1.2s forwards}
+@keyframes fresta{to{opacity:.9}}
+.porta.treme{animation:none;opacity:.9;filter:brightness(.4)}
+.chao{position:absolute;left:0;right:0;top:84%;bottom:0;overflow:hidden}
+.envelope{position:absolute;left:50%;top:0;width:230px;height:150px;transform:translate(-50%,-100%);background:linear-gradient(160deg,#2b231b,#191410);border-radius:4px;box-shadow:0 10px 30px #000;transition:transform 2.4s cubic-bezier(.2,.7,.2,1);clip-path:inset(0 0 0 0)}
+.envelope.dentro{transform:translate(-50%,8px)}
+#t1 .porta{bottom:auto;top:84%}
+#t1 .sus{position:absolute;left:0;right:0;top:32%;opacity:0;transition:opacity 2s;padding:0 30px}
+#t1 .sus.on{opacity:1}
+</style>
+<section class="tela" id="t1"><p class="sus" id="sus1">Três batidas. Devagar.</p><div class="porta" id="porta"></div><div class="chao"><div class="envelope" id="env"></div></div></section>
+
+<!-- 2 · o lacre -->
+<style>
+#t2{align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 55%,#1a130d,var(--preto) 65%);padding:30px}
+.env2{width:100%;aspect-ratio:1.45;background:linear-gradient(160deg,#2b231b,#1b1510);border-radius:5px;position:relative;box-shadow:0 20px 40px #000c;margin:10px 0 26px;transition:transform 1.2s,opacity 1.2s}
+.env2::before{content:'';position:absolute;inset:0;background:linear-gradient(to bottom right,transparent 49.6%,#0007 50%,transparent 50.4%),linear-gradient(to bottom left,transparent 49.6%,#0007 50%,transparent 50.4%);clip-path:polygon(0 0,100% 0,50% 58%)}
+.env2::before{pointer-events:none}
+.lacre{z-index:3;position:absolute;left:50%;top:58%;width:120px;height:120px;margin:-60px 0 0 -60px;border:0;padding:0;background:none;cursor:pointer;touch-action:none}
+.lacre .met{pointer-events:none;position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 40% 35%,#3a2a20,#16110d);border:1px solid #4a3a2b;box-shadow:0 6px 18px #000c;display:grid;place-items:center;transition:transform .9s cubic-bezier(.3,.1,.5,1),opacity .9s}
+.lacre .met img{width:92px}
+.lacre .a{clip-path:polygon(0 0,55% 0,45% 100%,0 100%)}.lacre .b{clip-path:polygon(55% 0,100% 0,100% 100%,45% 100%)}
+.lacre.quebrou .a{transform:translate(-40px,60px) rotate(-30deg);opacity:0}.lacre.quebrou .b{transform:translate(40px,70px) rotate(26deg);opacity:0}
+.lacre svg.anel{position:absolute;left:-10px;top:-10px;z-index:2;width:140px;height:140px;transform:rotate(-90deg);pointer-events:none}
+.lacre svg.anel circle{fill:none;stroke:#d99a3e;stroke-width:2.5;stroke-dasharray:408;stroke-dashoffset:408}
+.gota{position:absolute;left:50%;top:58%;width:7px;height:10px;margin-left:-3px;background:var(--gota);border-radius:50% 50% 50% 50%/30% 30% 70% 70%;opacity:0}
+.gota.cai{animation:gota 2.2s ease-in forwards}@keyframes gota{0%{opacity:1;transform:translateY(0)}100%{opacity:1;transform:translateY(80px) scaleY(1.4)}}
+#t2 .sus{min-height:2.4em}
+</style>
+<section class="tela" id="t2">
+ <span class="lbl">Alguém deixou isto por baixo da porta</span>
+ <div class="env2" id="env2"><button class="lacre" id="lacre" aria-label="Segure para quebrar o lacre"><span class="met a"><img src="tigela.png" alt=""></span><span class="met b"><img src="tigela.png" alt=""></span><svg class="anel" viewBox="0 0 140 140"><circle cx="70" cy="70" r="65" id="anel"/></svg></button><i class="gota" id="gota"></i></div>
+ <p class="sus" id="sus2">Segure o lacre para quebrar.</p>
+</section>
+
+<!-- 3 · a carta, à luz da vela -->
+<style>
+#t3{background:var(--preto)}
+.mesa{position:relative;height:60%;min-height:400px;overflow:hidden;touch-action:pan-y;cursor:none}
+.mesa .fundo,.mesa .luz{position:absolute;inset:0;background:url(arte.webp) center 15%/cover}
+.mesa .fundo{filter:brightness(.09) saturate(.5)}
+.mesa .luz{--x:68%;--y:27%;--r:120px;-webkit-mask-image:radial-gradient(circle var(--r) at var(--x) var(--y),#000 0,#000c 35%,transparent 100%);mask-image:radial-gradient(circle var(--r) at var(--x) var(--y),#000 0,#000c 35%,transparent 100%)}
+.mesa::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,transparent 60%,var(--preto));pointer-events:none}
+.mesa .dica{position:absolute;left:0;right:0;top:20px;text-align:center;font:600 11px Inter,sans-serif;letter-spacing:.14em;color:#d99a3e99;z-index:2;transition:opacity 1s}
+.logo{width:88%;margin:-130px auto 0;position:relative;z-index:1;opacity:0;transition:opacity 2.5s;filter:drop-shadow(0 4px 18px #000)}
+.logo img{width:100%;display:block}.logo.on{opacity:1}
+.corpo{padding:0 26px 28px}
+.corpo .ln{margin:0 0 12px;font-size:16.5px;opacity:0;transform:translateY(6px);transition:opacity 1.6s,transform 1.6s}.corpo .ln.on{opacity:1;transform:none}
+.quando{display:flex;justify-content:space-between;border-top:1px solid #3a2f24;border-bottom:1px solid #3a2f24;padding:10px 0;margin:16px 0;font:600 12px Inter,sans-serif;letter-spacing:.06em;color:var(--osso2)}.quando b{color:var(--ambar)}
+input.nome{width:100%;min-height:50px;background:#110e0b;border:1px solid #4a3c2e;border-radius:10px;color:var(--osso);font:17px 'IM Fell English',serif;padding:0 14px;user-select:text;-webkit-user-select:text}
+.miud{font:12px Inter,sans-serif;color:var(--osso2);margin-top:8px}
+</style>
+<section class="tela" id="t3">
+ <div class="mesa" id="mesa"><div class="fundo"></div><div class="luz" id="luz"></div><div class="dica" id="dica">PASSE O DEDO: A VELA É SUA</div></div>
+ <div class="logo" id="logo"><img src="logo.webp" alt="Breu · Mesa Posta"></div>
+ <div class="corpo">
+  <p class="ln">Na Mesa Posta, cada família põe na mesa um prato para cada pessoa que morreu no ano, virado de boca para baixo. No pôr do sol apaga-se todo o fogo, porque os mortos só acham o caminho de casa no escuro.</p>
+  <p class="ln">E quem bate à porta nessa noite não pode ficar do lado de fora. Pode ser um deles voltando.</p>
+  <p class="ln"><i>Há uma cadeira esperando por você num pouso de estrada, longe de tudo.</i></p>
+  <div class="ln"><div class="quando"><span>15 DE DEZEMBRO · <b>20H</b></span><span>ONLINE · 2H30 · +18</span></div>
+  <label class="lbl" for="nome">Como devemos te chamar à mesa</label>
+  <input class="nome" id="nome" placeholder="Seu nome" autocomplete="given-name" style="margin-top:8px">
+  <button class="bt p" data-acao="aceita">Vou sentar à mesa</button>
+  <button class="bt" data-acao="recusa">Não posso</button>
+  <div class="miud">Uma noite só. Personagens prontos. Terror pesado: sangue, agulha e escolhas que não têm volta. 5 cadeiras livres.</div></div>
+ </div>
+</section>
+
+<!-- 4 · as perguntas -->
+<style>
+#t4{background:var(--preto)}
+.pratos{display:flex;justify-content:center;gap:12px;padding:34px 0 18px}
+.pr{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle,#2a2119 0 38%,#3a2d22 40% 55%,#211a14 57%);border:1px solid #4a3a2b;transition:transform .7s,background .7s}
+.pr.on{transform:rotateX(180deg);background:radial-gradient(circle,#d99a3e33 0 30%,#3a2d22 32% 55%,#211a14 57%)}
+.qq{padding:0 24px 26px;flex:1;display:flex;flex-direction:column}
+.qq h2{font:400 25px/1.2 'IM Fell English',serif;margin:0 0 6px}.qq .voz{color:var(--osso2);font-style:italic;margin:0 0 16px;font-size:15.5px}
+.op{display:block;width:100%;text-align:left;background:#110e0b;border:1px solid #3a2f24;border-radius:12px;color:var(--osso);font:16.5px/1.35 'IM Fell English',serif;padding:13px 16px;margin-bottom:9px;cursor:pointer;min-height:48px;opacity:0;transform:translateY(6px);transition:opacity .8s,transform .8s,border-color .2s,background .2s}
+.op.on{opacity:1;transform:none}.op:hover{border-color:#6a5640}.op.sel{border-color:var(--ambar);background:#2a1c0e}
+</style>
+<section class="tela" id="t4"><div class="pratos" id="pratos"></div><div class="qq"><h2 id="qt"></h2><p class="voz" id="qv"></p><div id="qo"></div></div></section>
+
+<!-- 5 · o prato -->
+<style>
+#t5{align-items:center;justify-content:center;text-align:center;padding:30px;background:radial-gradient(ellipse at 50% 50%,#1d150e,var(--preto) 65%)}
+.prato{width:250px;height:250px;perspective:900px;margin:18px auto 22px;cursor:pointer;border:0;background:none;padding:0}
+.prato .in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform 1.6s cubic-bezier(.4,.1,.3,1)}
+.prato.virou .in{transform:rotateY(180deg)}
+.prato .f,.prato .v{position:absolute;inset:0;border-radius:50%;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.prato .f{background:radial-gradient(circle at 45% 40%,#4a3a2b,#2a2018 55%,#1a140f 70%);border:2px solid #5a4636;box-shadow:0 18px 40px #000c,inset 0 0 0 26px #0003}
+.prato .f::after{content:'';position:absolute;inset:34%;border-radius:50%;border:1.5px solid #6a5440;opacity:.6}
+.prato .v{transform:rotateY(180deg);background:#110e0b center top/cover;border:2px solid #6a5440;box-shadow:0 0 50px #d99a3e33}
+</style>
+<section class="tela" id="t5"><span class="lbl" id="t5l">Seu lugar está pronto</span><button class="prato" id="prato" aria-label="Desvirar o seu prato"><div class="in"><div class="f"></div><div class="v" id="pv"></div></div></button><p class="sus" id="t5s">Desvire o seu prato.</p></section>
+
+<!-- 6 · a revelação -->
+<style>
+#t6{background:radial-gradient(ellipse at 50% 0,#22180f,var(--preto) 60%);padding:0 22px 30px}
+.ret{width:calc(100% + 44px);margin:0 -22px 12px;aspect-ratio:3/4;max-height:420px;position:relative;overflow:hidden}
+.ret img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}.ret::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,transparent 55%,var(--preto))}
+#t6 h2{font:400 34px/1 'IM Fell English SC',serif;text-align:center;margin:4px 0 0}#t6 .of{text-align:center;color:var(--osso2);font-style:italic;margin:4px 0 14px}
+#t6 .quem{font-size:16px;margin:0 0 14px}
+.atr{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:0 0 14px}.atr div{background:#110e0b;border:1px solid #3a2f24;border-radius:8px;text-align:center;padding:6px 0}
+.atr b{display:block;font:400 22px 'IM Fell English',serif}.atr span{font:600 9.5px Inter,sans-serif;letter-spacing:.06em;color:var(--osso2)}
+.blk{border-top:1px solid #3a2f24;padding:10px 0}.blk p{margin:4px 0 0;font-size:15.5px}
+.seg{position:relative;cursor:pointer}.seg p{filter:blur(7px);transition:filter .8s}.seg.aberto p{filter:none}
+.seg .tap{position:absolute;inset:26px 0 0;display:grid;place-items:center;font:600 12px Inter,sans-serif;letter-spacing:.08em;color:var(--ambar)}.seg.aberto .tap{display:none}
+.fim{margin-top:14px;padding:14px;border:1px dashed #4a3c2e;border-radius:12px;font-style:italic;text-align:center;color:var(--osso2)}
+</style>
+<section class="tela" id="t6">
+ <div class="ret"><img id="pimg" src="" alt=""></div>
+ <span class="lbl" style="text-align:center">Seu lugar à mesa</span>
+ <h2 id="pn"></h2><div class="of" id="po"></div><p class="quem" id="pq"></p><div class="atr" id="pa"></div>
+ <div class="blk"><span class="lbl">Você leva</span><p id="pl"></p></div>
+ <div class="blk"><span class="lbl">Quem você conhece ali</span><p id="pla"></p></div>
+ <div class="blk seg" id="segredo"><span class="lbl">Seu segredo</span><p id="ps"></p><span class="tap">TOQUE PARA LER · SÓ VOCÊ PODE VER</span></div>
+ <div class="blk"><span class="lbl">O que te prende à vida</span><p id="pan"></p></div>
+ <div class="fim">No dia 15, às 20h, a mesa estará posta.<br>Não conte o seu segredo a ninguém.</div>
+</section>
+
+<!-- 7 · recusou -->
+<section class="tela" id="t7" style="align-items:center;justify-content:center;text-align:center;padding:40px">
+ <div class="prato" style="cursor:default"><div class="in"><div class="f"></div></div></div>
+ <h2 style="font:400 26px 'IM Fell English',serif;margin:0 0 10px">Tudo bem.</h2><p class="sus" id="t7s">Vamos deixar um prato virado com o seu nome.</p>
+ <button class="bt" data-ir="3" style="max-width:240px;margin:14px auto 0">Mudei de ideia</button></section>
+</div>
+
+
+<!-- 8 · mesa cheia -->
+<section class="tela" id="t8" style="align-items:center;justify-content:center;text-align:center;padding:40px"><h2 style="font:400 26px 'IM Fell English',serif;margin:0 0 10px">A mesa encheu.</h2><p class="sus">As cinco cadeiras já têm dono. Seu nome ficou na lista de espera: se alguém levantar, a cadeira é sua.</p></section>
+<!-- 9 · lista do mestre -->
+<style>#t9{padding:24px 18px 40px;background:#0b0907}#t9 h2{font:400 26px 'IM Fell English SC',serif;margin:0 0 4px}
+#t9 table{width:100%;border-collapse:collapse;font:13.5px Inter,sans-serif;margin-top:14px}#t9 th,#t9 td{text-align:left;padding:9px 5px;border-bottom:1px solid #2a231c;vertical-align:top}#t9 th{color:var(--osso2);font-size:11.5px}
+#t9 select,#t9 .mini{background:#1b1612;border:1px solid #3a2f24;color:var(--osso);border-radius:8px;font:13px Inter,sans-serif;padding:6px;min-height:34px}#t9 .mini{cursor:pointer}
+#t9 .resp{font:12.5px Inter,sans-serif;color:var(--osso2);margin-top:4px}#t9 .vg{font:600 13px Inter,sans-serif;color:var(--ambar)}</style>
+<section class="tela" id="t9"><span class="lbl">Só o mestre vê</span><h2>Quem sentou à mesa</h2><div class="vg" id="mvagas"></div><div id="mlista"></div></section>
+</div>
+<audio id="trilha" loop preload="auto" src="trilha.mp3"></audio>
+
+<script type="module">
+// o banco carrega à parte: se a rede falhar, a carta continua funcionando
+const SBp=import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm').then(({createClient})=>createClient('https://pziqkepgluxvdikllfwq.supabase.co','sb_publishable_J0n__8-3G6Tf6rnz4Xu_7A_uLIbfKbJ',{auth:{persistSession:true,autoRefreshToken:true}})).catch(()=>null);
+const nada={data:null,error:{message:'sem rede'}};
+const sb={rpc:async(...a)=>{const c=await SBp;return c?c.rpc(...a):nada},from:(...a)=>({_a:a}),auth:{getSession:async()=>{const c=await SBp;return c?c.auth.getSession():{data:{session:null}}}}};
+const tab=async()=>{const c=await SBp;return c&&c.from('mp_convites')};
+{
+const RET=(k)=>`r-${k}.webp`;
+const ORD=['zefa','davi','luzia','nina','severino'];
+const Q=[
+ {t:'Quem ficou de prato virado na sua mesa este ano?',v:'A Zefa pergunta, servindo o feijão frio.',o:[['Minha mãe. Ainda sinto o cheiro dela na cozinha.','zefa'],['Meu pai. Ninguém mais canta lá em casa.','davi'],['Alguém que eu nunca tive coragem de chorar.','luzia'],['Ninguém, ainda. E isso me dá medo.','nina'],['Meu irmão. Mas eu não sei se ele está morto.','severino']]},
+ {t:'O que você traz no bolso?',v:'Na soleira, antes de entrar, todo mundo esvazia os bolsos.',o:[['Ervas secas e um pano limpo.','zefa'],['Um toco de carvão.','davi'],['Uma música que não sai da cabeça.','luzia'],['Uma carta que não é minha.','nina'],['Um vidro que não devia estar comigo.','severino']]},
+ {t:'Batem à porta depois que o fogo apagou. Você...',v:'Três batidas. Devagar.',o:[['Vai abrir. A casa é sua, o costume é seu.','zefa'],['Confere se o círculo lá fora está segurando.','davi'],['Escuta antes. Tem alguma coisa nessa voz.','luzia'],['Fica perto de quem você ama.','nina'],['Repara nas mãos de quem entra.','severino']]},
+ {t:'O que você não perdoa?',v:'Pergunta de mesa, no escuro, para passar o tempo.',o:[['Quem desperdiça comida.','zefa'],['Quem esconde um erro para não passar vergonha.','davi'],['Quem não acredita no que você ouve.','luzia'],['Quem promete e não cumpre.','nina'],['Quem faz mal a alguém do seu sangue.','severino']]},
+ {t:'No escuro total, o que te acalma?',v:'Ninguém enxerga ninguém. Só se ouve a respiração.',o:[['Lembrar do cheiro de pão.','zefa'],['A voz de alguém cantando baixinho.','davi'],['Uma mão segurando a sua.','luzia'],['Pensar no mar.','nina'],['Repetir um nome, baixinho.','severino']]}
+];
+const $=(id)=>document.getElementById(id);
+let qi=0,pts={},esc=null,timers=[];
+const later=(f,ms)=>timers.push(setTimeout(f,ms));
+const limpa=()=>{timers.forEach(clearTimeout);timers=[]};
+
+// ---------- som: zumbido provisório + efeitos, todos feitos no navegador ----------
+let AC=null,master=null;
+function som(){ if(AC) return; try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.9;master.connect(AC.destination);drone()}catch(e){} }
+function ruido(seg){const b=AC.createBuffer(1,AC.sampleRate*seg,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=AC.createBufferSource();s.buffer=b;return s}
+function drone(){
+  const trilha=$('trilha'); if(trilha.getAttribute('src')){trilha.volume=0;trilha.play().then(()=>{let v=0;const up=setInterval(()=>{v=Math.min(.75,v+.03);trilha.volume=v;if(v>=.75)clearInterval(up)},120)}).catch(()=>{});return}
+  const g=AC.createGain();g.gain.value=0;g.connect(master);g.gain.linearRampToValueAtTime(.22,AC.currentTime+6);
+  [43.6,43.9,65.4].forEach((f,i)=>{const o=AC.createOscillator();o.type=i<2?'sawtooth':'sine';o.frequency.value=f;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=180;o.connect(lp);lp.connect(g);o.start()});
+  const v=ruido(8);v.loop=true;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=420;bp.Q.value=.6;const vg=AC.createGain();vg.gain.value=.05;v.connect(bp);bp.connect(vg);vg.connect(g);v.start();
+  const lfo=AC.createOscillator();lfo.frequency.value=.07;const lg=AC.createGain();lg.gain.value=260;lfo.connect(lg);lg.connect(bp.frequency);lfo.start();
+}
+function batida(t){if(!AC)return;const n=ruido(.25),lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=260;const g=AC.createGain();g.gain.setValueAtTime(1.4,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);n.connect(lp);lp.connect(g);g.connect(master);n.start(t);
+  const o=AC.createOscillator();o.frequency.setValueAtTime(95,t);o.frequency.exponentialRampToValueAtTime(45,t+.15);const og=AC.createGain();og.gain.setValueAtTime(.9,t);og.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(og);og.connect(master);o.start(t);o.stop(t+.25)}
+function estalo(){if(!AC)return;const t=AC.currentTime,n=ruido(.18),hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=1800;const g=AC.createGain();g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.001,t+.15);n.connect(hp);hp.connect(g);g.connect(master);n.start(t)}
+function sopro(d=1.4,f=600){if(!AC)return;const t=AC.currentTime,n=ruido(d),bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.setValueAtTime(f,t);bp.frequency.linearRampToValueAtTime(f*2.5,t+d);const g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+d*.4);g.gain.linearRampToValueAtTime(0,t+d);n.connect(bp);bp.connect(g);g.connect(master);n.start(t)}
+function prato(){if(!AC)return;const t=AC.currentTime;[220,331,497].forEach((f,i)=>{const o=AC.createOscillator();o.frequency.value=f;const g=AC.createGain();g.gain.setValueAtTime(.12/(i+1),t);g.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(g);g.connect(master);o.start(t);o.stop(t+.7)})}
+const vibrar=(p)=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+
+// ---------- as cenas ----------
+function ir(n){limpa();document.querySelectorAll('.tela').forEach(t=>t.classList.toggle('on',t.id==='t'+n));$('cel').scrollTop=0;({1:porta,2:lacreIni,3:carta}[n]||(()=>{}))()}
+function porta(){
+  $('porta').className='porta';$('env').className='envelope';$('sus1').className='sus';
+  later(()=>{$('sus1').classList.add('on');if(AC){const t=AC.currentTime+.2;[0,.7,1.4].forEach(d=>batida(t+d))}vibrar([60,640,60,640,60]);document.getElementById('porta').classList.add('treme');setTimeout(()=>$('porta').classList.remove('treme'),1600)},2600);
+  later(()=>{$('env').classList.add('dentro');sopro(2.2,300)},5200);
+  later(()=>ir(2),8200);
+}
+let seg=null;
+function lacreIni(){$('lacre').className='lacre';$('anel').style.opacity=1;$('gota').className='gota';$('anel').style.transition='none';$('anel').style.strokeDashoffset=408;$('sus2').textContent='Segure o lacre para quebrar.';$('env2').style.transform='';$('env2').style.opacity=1}
+function segurar(on){
+  const a=$('anel');
+  if(on){a.style.transition='stroke-dashoffset 1.6s linear';a.style.strokeDashoffset=0;seg=setTimeout(quebrar,1600);vibrar(20)}
+  else{clearTimeout(seg);a.style.transition='stroke-dashoffset .4s';a.style.strokeDashoffset=408}
+}
+function quebrar(){
+  $('lacre').classList.add('quebrou');$('anel').style.opacity=0;estalo();vibrar([30,40,90]);$('gota').classList.add('cai');$('sus2').textContent='';
+  later(()=>{$('env2').style.transform='scale(1.6)';$('env2').style.opacity=0;sopro(1.2,800)},1800);
+  later(()=>ir(3),3000);
+}
+let vela=null;
+function carta(){
+  const l=$('luz');let x=68,y=27,tx=x,ty=y,manual=false;
+  document.querySelectorAll('#t3 .ln').forEach(e=>e.classList.remove('on'));$('logo').classList.remove('on');$('dica').style.opacity=1;
+  const m=$('mesa');
+  const mv=(e)=>{const r=m.getBoundingClientRect(),p=e.touches?e.touches[0]:e;tx=(p.clientX-r.left)/r.width*100;ty=(p.clientY-r.top)/r.height*100;if(!manual){manual=true;$('dica').style.opacity=0}};
+  m.onpointermove=mv;m.ontouchmove=mv;
+  cancelAnimationFrame(vela);let t0=performance.now();
+  const passo=(t)=>{x+=(tx-x)*.08;y+=(ty-y)*.08;const r=110+Math.sin(t/90)*5+Math.sin(t/37)*3+Math.min(60,(t-t0)/60);l.style.setProperty('--x',x+'%');l.style.setProperty('--y',y+'%');l.style.setProperty('--r',r+'px');vela=requestAnimationFrame(passo)};
+  vela=requestAnimationFrame(passo);
+  later(()=>$('logo').classList.add('on'),2500);
+  document.querySelectorAll('#t3 .ln').forEach((e,i)=>later(()=>e.classList.add('on'),4200+i*1700));
+}
+function pergunta(){
+  const q=Q[qi];$('pratos').innerHTML=Q.map((_,i)=>`<i class="pr ${i<qi?'on':''}"></i>`).join('');
+  $('qt').textContent=q.t;$('qv').textContent=q.v;
+  const ops=[...q.o].sort(()=>Math.random()-.5);
+  $('qo').innerHTML=ops.map(([t,k])=>`<button class="op" data-k="${k}">${t}</button>`).join('');
+  document.querySelectorAll('.tela').forEach(t=>t.classList.toggle('on',t.id==='t4'));$('cel').scrollTop=0;
+  document.querySelectorAll('.op').forEach((o,i)=>setTimeout(()=>o.classList.add('on'),500+i*260));
+}
+let meu=null,resp={};
+async function escolher(){
+  const rank=ORD.slice().sort((a,b)=>(pts[b]||0)-(pts[a]||0)||ORD.indexOf(a)-ORD.indexOf(b));
+  const nome=($('nome').value||'').trim();
+  $('t5l').textContent=nome?`${nome}, seu lugar está pronto`:'Seu lugar está pronto';
+  const { data, error } = await sb.rpc('mp_responder',{p_nome:nome,p_aceita:true,p_respostas:resp,p_ranking:rank});
+  if(error){alert0('A carta não chegou. Tente de novo em um minuto.');return}
+  try{localStorage.setItem('mp_token',data.token)}catch(e){}
+  if(data.espera||!data.personagem){ir(8);return}
+  meu=data.personagem;$('pv').style.backgroundImage=`url(${RET(meu.chave)})`;$('prato').classList.remove('virou');$('t5s').textContent='Desvire o seu prato.';
+  ir(5);
+}
+function alert0(m){const p=document.createElement('p');p.className='sus';p.textContent=m;p.style.cssText='position:fixed;left:0;right:0;bottom:30px;z-index:9';document.body.appendChild(p);setTimeout(()=>p.remove(),5000)}
+function revelar(){
+  if(!meu)return;const p=meu.dados;$('pimg').src=RET(meu.chave);$('pimg').alt='Retrato de '+p.n;$('pn').textContent=p.n;$('po').textContent=p.o;$('pq').textContent=p.q;
+  $('pa').innerHTML=['Vigor','Agilid.','Juízo','Presen.','Firmeza'].map((n,i)=>`<div><b>${Number(p.a[i])}</b><span>${n}</span></div>`).join('');
+  $('pl').textContent=p.l;$('pla').textContent=p.la;$('ps').textContent=p.s;$('pan').textContent=p.an;$('segredo').classList.remove('aberto');ir(6);
+}
+$('comecar').onclick=()=>{som();ir(1)};
+const lc=$('lacre');
+lc.addEventListener('pointerdown',e=>{e.preventDefault();segurar(true)});['pointerup','pointerleave','pointercancel'].forEach(ev=>lc.addEventListener(ev,()=>{if(!lc.classList.contains('quebrou'))segurar(false)}));
+lc.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();quebrar()}});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-ir],[data-acao],.op,#segredo,#prato');if(!b)return;
+  if(b.id==='segredo'){b.classList.add('aberto');sopro(.8,900);return}
+  if(b.id==='prato'){if(b.classList.contains('virou'))return;b.classList.add('virou');prato();sopro(1.6,400);vibrar(40);$('t5s').textContent='';setTimeout(revelar,2600);return}
+  if(b.classList.contains('op')){if(b.classList.contains('sel'))return;pts[b.dataset.k]=(pts[b.dataset.k]||0)+1;resp['p'+(qi+1)]=b.textContent;b.classList.add('sel');prato();const pr=document.querySelectorAll('.pr')[qi];pr&&pr.classList.add('on');setTimeout(()=>{qi++;qi<Q.length?pergunta():escolher()},700);return}
+  if(b.dataset.acao==='aceita'){if(!$('nome').value.trim()){$('nome').focus();$('nome').placeholder='Escreva seu nome antes';return}qi=0;pts={};resp={};pergunta();return}
+  if(b.dataset.acao==='recusa'){const n=$('nome').value.trim();if(!n){$('nome').focus();$('nome').placeholder='Escreva seu nome antes';return}sb.rpc('mp_responder',{p_nome:n,p_aceita:false,p_respostas:{},p_ranking:[]}).then(({data})=>{try{data&&localStorage.setItem('mp_token',data.token)}catch(e){}});$('t7s').textContent=n?`Vamos deixar um prato virado com o nome de ${n}.`:'Vamos deixar um prato virado com o seu nome.';ir(7);return}
+  som();ir(+b.dataset.ir);
+});
+sb.rpc('mp_vagas').then(({data})=>{if(typeof data==='number'){const el=document.querySelector('#t3 .miud');if(el)el.textContent=el.textContent.replace(/\d+ cadeiras livres\./,data>0?`${data} cadeira${data>1?'s':''} livre${data>1?'s':''}.`:'A mesa está cheia: quem aceitar entra na espera.')}});
+async function voltar(){
+  let tok=null;try{tok=localStorage.getItem('mp_token')}catch(e){}
+  if(!tok)return;const {data}=await sb.rpc('mp_meu',{p_token:tok});if(!data)return;
+  $('comecar').textContent='Voltar à minha cadeira';
+  $('comecar').onclick=()=>{som();if(data.personagem){meu=data.personagem;revelar()}else if(data.espera)ir(8);else{$('t7s').textContent=`Vamos deixar um prato virado com o nome de ${data.nome}.`;ir(7)}};
+}
+const NOMES={zefa:'Zefa',davi:'Davi',luzia:'Luzia',nina:'Nina',severino:'Severino'};
+async function mestre(){
+  const {data:{session}}=await sb.auth.getSession();
+  ir(9);if(!session){$('mlista').innerHTML='<p class="sus">Entre no Breu como mestre e volte a este link.</p>';return}
+  const T=await tab();if(!T){$('mlista').innerHTML='<p class="sus">Sem conexão.</p>';return}const {data:rows,error}=await T.select('*').order('created_at');
+  if(error){$('mlista').innerHTML='<p class="sus">Só o mestre vê esta lista.</p>';return}
+  const ocup=rows.filter(r=>r.personagem).map(r=>r.personagem);
+  $('mvagas').textContent=`${5-ocup.length} cadeira(s) livre(s) · ${rows.filter(r=>r.aceita).length} aceitaram · ${rows.filter(r=>!r.aceita).length} recusaram`;
+  const esc=(s)=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  $('mlista').innerHTML=`<table><thead><tr><th>Quem</th><th>Personagem</th><th></th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${esc(r.nome)}</b><div class="resp">${r.aceita?(r.espera?'na espera':'vai'):'não vai'} · ${new Date(r.created_at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</div>${r.respostas?.p1?`<div class="resp">Prato virado: ${esc(r.respostas.p1)}</div>`:''}</td><td>${r.aceita?`<select data-troca="${r.id}"><option value="">—</option>${ORD.filter(k=>k===r.personagem||!ocup.includes(k)).map(k=>`<option value="${k}" ${k===r.personagem?'selected':''}>${NOMES[k]}</option>`).join('')}</select>`:''}</td><td><button class="mini" data-tira="${r.id}">Tirar</button></td></tr>`).join('')}</tbody></table>`;
+}
+document.addEventListener('change',async e=>{const s=e.target.closest('[data-troca]');if(!s)return;const v=s.value||null;const {error}=await (await tab()).update({personagem:v,espera:!v}).eq('id',s.dataset.troca);if(error)alert0('Não consegui trocar.');mestre()});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-tira]');if(!b)return;await (await tab()).delete().eq('id',b.dataset.tira);mestre()});
+if(location.hash==='#mestre')mestre();else voltar();
+
+}
+</script>
+</body></html>
