@@ -10,7 +10,7 @@ import { criarGuia, faixaDe } from './guia.js?v=37';
 import { ROLA, FX_C } from './guia-dados.js?v=19';
 
 import * as C from './combate.js?v=2';
-import * as RS from './riscar.js?v=1';
+import * as RS from './riscar.js?v=2';
 import { ROTEIRO, FASE_NOME } from './roteiro.js?v=10';
 const ATR = { Vigor: 'vigor', Agilidade: 'agilidade', Juízo: 'juizo', Presença: 'presenca', Firmeza: 'firmeza' };
 const ATN = Object.fromEntries(R.ATRIBUTOS.map((a) => [a.k, a.n]));

@@ -4,7 +4,7 @@ import * as M from './mestre-dados.js?v=2';
 import * as C from './combate.js?v=2';
 import { ASS_TEXTO, JOGADAS, JOGADA_BASE, FAMILIA, RASGADOS } from './ass-texto.js?v=4';
 import * as R from './regras.js?v=11';
-import * as RS from './riscar.js?v=1';
+import * as RS from './riscar.js?v=2';
 import { criarCenaViva, CENAS_VIVAS, ASPECTO_VIVO, horaDaNoite } from './cenas-vivas.js?v=23';
 
 const HORAS = [['', 'Seguir a noite'], [0.06, 'Tarde'], [0.2, 'Entardecer'], [0.34, 'Crepúsculo'], [0.52, 'Breu'], [0.7, 'Hora Morta'], [0.86, 'Antes da aurora'], [0.95, 'Aurora']];
@@ -203,9 +203,11 @@ export function criarMapa(ctx) {
       const d = t.kind === 'npc' || t.kind === 'assombro' ? vidaDe(t) : t.data || {};
       if (t.kind === 'circulo') {
         sel = `<div class="mp-sel"><b>${esc(t.nome || 'Círculo')}</b>${d.raizes?.length ? `<div class="mp-row"><span>${esc(d.raizes.join(' + '))}${d.essencia ? ` · ${esc(d.essencia)}` : ''}${d.ajuda ? ` · com ${esc(d.ajuda.split(' ')[0])}` : ''}</span></div>` : ''}
-          <div class="mp-row"><span>Força</span><button class="btn sm" data-mp="forca" data-v="-1">−</button><b>${d.forca ?? 0}</b><button class="btn sm" data-mp="forca" data-v="1">+</button></div>
-          <div class="mp-row"><span>Tamanho</span>${RAIOS.map((r) => `<button class="btn sm ${d.raio === r.r ? 'primary' : ''}" data-mp="raio" data-v="${r.r}">${r.n}</button>`).join('')}</div>
-          <button class="btn sm ghost" data-mp="apagar">Apagar o círculo</button></div>`;
+          ${podeMover(t) ? `<div class="mp-row"><span>Força</span><button class="btn sm" data-mp="forca" data-v="-1">−</button><b>${d.forca ?? 0}</b><button class="btn sm" data-mp="forca" data-v="1">+</button></div>
+          <div class="mp-row"><span>Tamanho</span><button class="btn sm" data-mp="raiomais" data-v="-0.5" aria-label="Diminuir">−</button><b>${String(d.raio ?? 1).replace('.', ',')} passo${(d.raio ?? 1) === 1 ? '' : 's'}</b><button class="btn sm" data-mp="raiomais" data-v="0.5" aria-label="Aumentar">+</button></div>
+          <div class="mp-row">${RAIOS.map((r) => `<button class="btn sm ${d.raio === r.r ? 'primary' : ''}" data-mp="raio" data-v="${r.r}">${r.n}</button>`).join('')}</div>
+          <p class="mp-dica">Arraste o círculo para onde quiser. Para mudar o tamanho, puxe a bolinha da borda.</p>
+          <button class="btn sm ghost" data-mp="apagar">Apagar o círculo</button>` : `<div class="mp-row"><span>Força</span><b>${d.forca ?? 0}</b></div>`}</div>`;
       } else if (isGM()) {
         const b = d.best ? M.BESTIARIO.find((x) => x.id === d.best) : null;
         const oculto = t.kind !== 'pc' && !t.visivel;
@@ -444,7 +446,7 @@ export function criarMapa(ctx) {
       const d = t.data || {}, r = Math.max(26, (d.raio || 1) * pp), caiu = (d.forca ?? 0) <= 0;
       const volta = !d.modo || d.modo === 'volta';
       const dentro = volta ? RS.desenho(d, r * 2, t.id.slice(0, 6)) : `<span class="mp-sigilo"><img src="${RS.imgModo(d.modo)}" alt="">${(d.raizes || []).map((n) => `<img src="${RS.imgRaiz(n, true)}" alt="">`).join('')}${d.essencia ? `<img class="e" src="${RS.imgEss(d.essencia)}" alt="">` : ''}</span>`;
-      return `<div class="mp-circ giz ${volta ? '' : 'sigilo'} ${caiu ? 'caiu' : ''} ${MP.sel === t.id ? 'sel' : ''} ${podeMover(t) ? 'mov' : ''}" data-tok="${t.id}" style="width:${r * 2}px;height:${r * 2}px;left:${t.x * W}px;top:${t.y * H}px">${dentro}<span>${caiu ? 'caiu' : d.forca ?? 0}</span></div>`;
+      return `<div class="mp-circ giz ${volta ? '' : 'sigilo'} ${caiu ? 'caiu' : ''} ${MP.sel === t.id ? 'sel' : ''} ${podeMover(t) ? 'mov' : ''}" data-tok="${t.id}" style="width:${r * 2}px;height:${r * 2}px;left:${t.x * W}px;top:${t.y * H}px">${dentro}<span>${caiu ? 'caiu' : d.forca ?? 0}</span>${MP.sel === t.id && podeMover(t) ? '<i class="mp-alca" data-alca title="Puxe para mudar o tamanho"></i>' : ''}</div>`;
     }).join('');
     const pecas = vis.filter((t) => t.kind !== 'circulo').map((t) => {
       const ch = t.character_id ? charById(t.character_id) : null;
@@ -512,6 +514,16 @@ export function criarMapa(ctx) {
     }
     if (!n) { if (MP.sel) { MP.sel = null; draw(); paintSide(); } return; }
     const t = MP.tokens.find((x) => x.id === n.dataset.tok); if (!t) return;
+    if (e.target.closest('[data-alca]') && t.kind === 'circulo' && podeMover(t)) {
+      // puxar a borda: o raio é a distância do centro até o dedo, em passos
+      e.preventDefault(); e.stopPropagation(); stage.setPointerCapture(e.pointerId);
+      const raioEm = (p) => Math.max(0.5, Math.min(12, Math.round(Math.hypot(p.x - t.x, (p.y - t.y) * c.aspecto) * c.largura * 2) / 2));
+      const pp = n.offsetWidth / 2 / (t.data?.raio || 1);
+      const mv = (ev) => { const r = raioEm(pos(ev)); if (r === t.data.raio) return; t.data = { ...t.data, raio: r }; n.style.width = n.style.height = `${Math.max(26, r * pp) * 2}px`; };
+      const up = async () => { stage.removeEventListener('pointermove', mv); stage.removeEventListener('pointerup', up); stage.removeEventListener('pointercancel', up); await sb.from('breu_tokens').update({ data: t.data }).eq('id', t.id); enviar('reload', {}); draw(); paintSide(); };
+      stage.addEventListener('pointermove', mv); stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+      return;
+    }
     if (MP.sel !== t.id) { MP.sel = t.id; paintSide(); }
     if (!podeMover(t)) { draw(); if (!isGM() && (t.kind === 'npc' || t.kind === 'assombro') && t.img) ctx.efeito?.(retratoDe(t)); return; }
     e.preventDefault(); stage.setPointerCapture(e.pointerId);
@@ -641,6 +653,7 @@ export function criarMapa(ctx) {
     const d = vidaDe(sel);
     if (a === 'forca') { d.forca = Math.max(0, (d.forca || 0) + +v); }
     else if (a === 'raio') { d.raio = +v; }
+    else if (a === 'raiomais') { d.raio = Math.max(0.5, Math.min(12, Math.round(((d.raio ?? 1) + +v) * 2) / 2)); }
     else if (a === 'sangue') { d.sangue = Math.max(0, Math.min(d.max || 999, (d.sangue ?? d.max ?? 0) + +v)); }
     else if (a === 'forma') { await trocarForma(sel.nome); return; }
     else if (a === 'nome') { d.nomeVisto = !d.nomeVisto; sel.data = d; await sb.from('breu_tokens').update({ data: d }).eq('id', sel.id); enviar('reload', {}); draw(); paintSide(); return; }

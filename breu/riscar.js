@@ -115,11 +115,11 @@ export function desenho(d, px, uid = '') {
   for (let i = 0; i < N; i++) {
     const a0 = -Math.PI / 2 + o + i * 2 * Math.PI / N + vao, a1 = -Math.PI / 2 + o + (i + 1) * 2 * Math.PI / N - vao;
     const segs = d.essencia && i === N - 1 ? [[a0, topo - 0.09], [topo + 0.09, a1]] : [[a0, a1]];
-    segs.forEach(([b0, b1]) => { linhas += `<path d="${arco(b0, b1, R0, 0.5)}" stroke-width=".9" opacity=".92"/><path d="${arco(b0 + 0.04, b1 - 0.04, R0 - 2.3, 0.6)}" stroke-width=".45" opacity=".45"/>`; });
+    segs.forEach(([b0, b1]) => { linhas += `<path d="${arco(b0, b1, R0, 0.5)}" stroke-width="1.7" opacity=".92" vector-effect="non-scaling-stroke"/><path d="${arco(b0 + 0.04, b1 - 0.04, R0 - 2.3, 0.6)}" stroke-width=".9" opacity=".45" vector-effect="non-scaling-stroke"/>`; });
   }
   const nos = Array.from({ length: N }, (_, i) => { const a = -Math.PI / 2 + o + i * 2 * Math.PI / N; return `<image href="${imgRaiz(raizes[i % raizes.length], true)}" x="${(c + R0 * Math.cos(a) - no).toFixed(2)}" y="${(c + R0 * Math.sin(a) - no).toFixed(2)}" width="${2 * no}" height="${2 * no}"/>`; }).join('');
   const cortes = (d.cortes || []).map((a) => { const x = c + R0 * Math.cos(a), y = c + R0 * Math.sin(a); return `<path d="M${(x - 1.8).toFixed(1)} ${(y - 1.8).toFixed(1)} l3.6 3.6 M${(x + 1.6).toFixed(1)} ${(y - 2).toFixed(1)} l-3 3.8" stroke="#d0552c" stroke-width=".9" stroke-linecap="round"/>`; }).join('');
-  const ess = d.essencia ? `<image href="${imgEss(d.essencia)}" x="46.6" y="${(c - R0 - 6).toFixed(1)}" width="6.8" height="12.5"/>` : '';
+  const ew = Math.max(6.8, (14 / px) * 100), ess = d.essencia ? `<image href="${imgEss(d.essencia)}" x="${(c - ew / 2).toFixed(1)}" y="${(c - R0 - ew * 0.9).toFixed(1)}" width="${ew.toFixed(1)}" height="${(ew * 1.85).toFixed(1)}"/>` : '';
   const f = `giz${uid}`;
   return `<svg viewBox="0 0 100 100" class="rs-desenho" aria-hidden="true"><defs><filter id="${f}" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="2.2" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.1"/></filter></defs><g fill="none" stroke="#e9dfca" stroke-linecap="round" filter="url(#${f})">${linhas}</g>${nos}${cortes}${ess}</svg>`;
 }
