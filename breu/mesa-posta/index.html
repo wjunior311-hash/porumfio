@@ -100,7 +100,7 @@ input.nome{width:100%;min-height:50px;background:#110e0b;border:1px solid #4a3c2
   <input class="nome" id="nome" placeholder="Seu nome" autocomplete="given-name" style="margin-top:8px">
   <button class="bt p" data-acao="aceita">Vou sentar à mesa</button>
   <button class="bt" data-acao="recusa">Não posso</button>
-  <div class="miud">Uma noite só. Personagens prontos. Terror pesado: sangue, agulha e escolhas que não têm volta. 5 cadeiras livres.</div></div>
+  <div class="miud">Uma noite só. Personagens prontos. Terror pesado: sangue, agulha e escolhas que não têm volta. 7 cadeiras livres.</div></div>
  </div>
 </section>
 
@@ -182,13 +182,13 @@ const sb={rpc:async(...a)=>{const c=await SBp;return c?c.rpc(...a):nada},from:(.
 const tab=async()=>{const c=await SBp;return c&&c.from('mp_convites')};
 {
 const RET=(k)=>`r-${k}.webp`;
-const ORD=['zefa','davi','luzia','nina','severino'];
+const ORD=['zefa','davi','luzia','nina','severino','jonas','dalva'];
 const Q=[
- {t:'Quem ficou de prato virado na sua mesa este ano?',v:'A Zefa pergunta, servindo o feijão frio.',o:[['Minha mãe. Ainda sinto o cheiro dela na cozinha.','zefa'],['Meu pai. Ninguém mais canta lá em casa.','davi'],['Alguém que eu nunca tive coragem de chorar.','luzia'],['Ninguém, ainda. E isso me dá medo.','nina'],['Meu irmão. Mas eu não sei se ele está morto.','severino']]},
- {t:'O que você traz no bolso?',v:'Na soleira, antes de entrar, todo mundo esvazia os bolsos.',o:[['Ervas secas e um pano limpo.','zefa'],['Um toco de carvão.','davi'],['Uma música que não sai da cabeça.','luzia'],['Uma carta que não é minha.','nina'],['Um vidro que não devia estar comigo.','severino']]},
- {t:'Batem à porta depois que o fogo apagou. Você...',v:'Três batidas. Devagar.',o:[['Vai abrir. A casa é sua, o costume é seu.','zefa'],['Confere se o círculo lá fora está segurando.','davi'],['Escuta antes. Tem alguma coisa nessa voz.','luzia'],['Fica perto de quem você ama.','nina'],['Repara nas mãos de quem entra.','severino']]},
- {t:'O que você não perdoa?',v:'Pergunta de mesa, no escuro, para passar o tempo.',o:[['Quem desperdiça comida.','zefa'],['Quem esconde um erro para não passar vergonha.','davi'],['Quem não acredita no que você ouve.','luzia'],['Quem promete e não cumpre.','nina'],['Quem faz mal a alguém do seu sangue.','severino']]},
- {t:'No escuro total, o que te acalma?',v:'Ninguém enxerga ninguém. Só se ouve a respiração.',o:[['Lembrar do cheiro de pão.','zefa'],['A voz de alguém cantando baixinho.','davi'],['Uma mão segurando a sua.','luzia'],['Pensar no mar.','nina'],['Repetir um nome, baixinho.','severino']]}
+ {t:'Quem ficou de prato virado na sua mesa este ano?',v:'A Zefa pergunta, servindo o feijão frio.',o:[['Minha mãe. Ainda sinto o cheiro dela na cozinha.','zefa'],['Meu pai. Ninguém mais canta lá em casa.','davi'],['Alguém que eu nunca tive coragem de chorar.','luzia'],['Ninguém, ainda. E isso me dá medo.','nina'],['Meu irmão. Mas eu não sei se ele está morto.','severino'],['Gente que eu devia ter protegido.','jonas'],['Minha avó. Ninguém mais trança o meu cabelo.','dalva']]},
+ {t:'O que você traz no bolso?',v:'Na soleira, antes de entrar, todo mundo esvazia os bolsos.',o:[['Ervas secas e um pano limpo.','zefa'],['Um toco de carvão.','davi'],['Uma música que não sai da cabeça.','luzia'],['Uma carta que não é minha.','nina'],['Um vidro que não devia estar comigo.','severino'],['Uma ponta de osso amarrada num cordão.','jonas'],['Uma flecha quebrada que eu não jogo fora.','dalva']]},
+ {t:'Batem à porta depois que o fogo apagou. Você...',v:'Três batidas. Devagar.',o:[['Vai abrir. A casa é sua, o costume é seu.','zefa'],['Confere se o círculo lá fora está segurando.','davi'],['Escuta antes. Tem alguma coisa nessa voz.','luzia'],['Fica perto de quem você ama.','nina'],['Repara nas mãos de quem entra.','severino'],['Fica entre a porta e os outros.','jonas'],['Olha os pés de quem bate. Rastro diz mais que rosto.','dalva']]},
+ {t:'O que você não perdoa?',v:'Pergunta de mesa, no escuro, para passar o tempo.',o:[['Quem desperdiça comida.','zefa'],['Quem esconde um erro para não passar vergonha.','davi'],['Quem não acredita no que você ouve.','luzia'],['Quem promete e não cumpre.','nina'],['Quem faz mal a alguém do seu sangue.','severino'],['Quem abandona o posto.','jonas'],['Quem mexe com criança.','dalva']]},
+ {t:'No escuro total, o que te acalma?',v:'Ninguém enxerga ninguém. Só se ouve a respiração.',o:[['Lembrar do cheiro de pão.','zefa'],['A voz de alguém cantando baixinho.','davi'],['Uma mão segurando a sua.','luzia'],['Pensar no mar.','nina'],['Repetir um nome, baixinho.','severino'],['Alguém assobiando baixinho.','jonas'],['Ficar de costas para uma parede.','dalva']]}
 ];
 const $=(id)=>document.getElementById(id);
 let qi=0,pts={},esc=null,timers=[];
@@ -292,14 +292,14 @@ async function voltar(){
   $('comecar').textContent='Voltar à minha cadeira';
   $('comecar').onclick=()=>{som();if(data.personagem){meu=data.personagem;revelar()}else if(data.espera)ir(8);else{$('t7s').textContent=`Vamos deixar um prato virado com o nome de ${data.nome}.`;ir(7)}};
 }
-const NOMES={zefa:'Zefa',davi:'Davi',luzia:'Luzia',nina:'Nina',severino:'Severino',jonas:'Jonas (extra)',dalva:'Dalva (extra)'};
+const NOMES={zefa:'Zefa',davi:'Davi',luzia:'Luzia',nina:'Nina',severino:'Severino',jonas:'Jonas',dalva:'Dalva'};
 async function mestre(){
   const {data:{session}}=await sb.auth.getSession();
   ir(9);if(!session){$('mlista').innerHTML='<p class="sus">Entre no Breu como mestre e volte a este link.</p>';return}
   const T=await tab();if(!T){$('mlista').innerHTML='<p class="sus">Sem conexão.</p>';return}const {data:rows,error}=await T.select('*').order('created_at');
   if(error){$('mlista').innerHTML='<p class="sus">Só o mestre vê esta lista.</p>';return}
   const ocup=rows.filter(r=>r.personagem).map(r=>r.personagem);
-  $('mvagas').textContent=`${Math.max(0,5-ocup.length)} cadeira(s) livre(s)${ocup.length>=5?` · extras: ${7-ocup.length}`:''} · ${rows.filter(r=>r.aceita).length} aceitaram · ${rows.filter(r=>!r.aceita).length} recusaram`;
+  $('mvagas').textContent=`${7-ocup.length} cadeira(s) livre(s) · ${rows.filter(r=>r.aceita).length} aceitaram · ${rows.filter(r=>!r.aceita).length} recusaram`;
   const esc=(s)=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   $('mlista').innerHTML=`<table><thead><tr><th>Quem</th><th>Personagem</th><th></th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${esc(r.nome)}</b><div class="resp">${r.aceita?(r.espera?'na espera':'vai'):'não vai'} · ${new Date(r.created_at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</div>${r.respostas?.p1?`<div class="resp">Prato virado: ${esc(r.respostas.p1)}</div>`:''}</td><td>${r.aceita?`<select data-troca="${r.id}"><option value="">—</option>${ORD.filter(k=>k===r.personagem||!ocup.includes(k)).map(k=>`<option value="${k}" ${k===r.personagem?'selected':''}>${NOMES[k]}</option>`).join('')}</select>`:''}</td><td><button class="mini" data-tira="${r.id}">Tirar</button></td></tr>`).join('')}</tbody></table>`;
 }
