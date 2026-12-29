@@ -189,7 +189,8 @@ function render() {
   // no computador, as telas de leitura ficam mais largas
   app.classList.toggle('largo', ['', 'ficha', 'noite', 'prontos'].includes(r.name));
   if (r.name === 'convite') html = viewInvite(r.arg);
-  else if (!S.session) html = viewLogin();
+  else if (ui.modo === 'nova') html = viewNovaSenha();
+  else if (!S.session) html = ui.modo === 'esqueci' ? viewEsqueci() : viewLogin();
   else if (!S.me) html = viewNoMember();
   else if (r.name === 'criar' && charById(r.arg) && canEditCreation(charById(r.arg))) html = viewWizard(charById(r.arg), +r.arg2 || 0);
   else if (r.name === 'evoluir' && charById(r.arg) && canEdit(charById(r.arg))) html = viewEvoluir(charById(r.arg));
@@ -222,9 +223,37 @@ function viewLogin() {
       <div><label class="flab" for="lg-pass">Senha</label><input class="field" id="lg-pass" name="password" type="password" autocomplete="current-password" required></div>
       ${ui.loginErr ? `<p class="err" role="alert">${esc(ui.loginErr)}</p>` : ''}
       <button class="btn primary block" ${ui.busy ? 'disabled' : ''}>Entrar</button>
+      <button type="button" class="btn ghost block" data-act="esqueci">Esqueci a senha</button>
       <p class="small dim" style="margin:0;text-align:center">Ainda não tem conta? Peça o link de convite ao mestre.</p>
     </form>
     <a class="back" href="../">← Escolher outra mesa</a>
+  </section>`;
+}
+// esqueci a senha: o Supabase manda um link para o e-mail; a senha nova é digitada só por quem abre o link
+function viewEsqueci() {
+  return `<section class="auth">
+    <img class="logo" src="img/logo-principal.webp" alt="Breu">
+    <form class="card form" data-form="esqueci">
+      <h3 style="margin:0">Esqueci a senha</h3>
+      <p class="small muted" style="margin:0">Digite o e-mail da sua conta. Chega um link para você criar uma senha nova.</p>
+      <div><label class="flab" for="es-email">E-mail</label><input class="field" id="es-email" name="email" type="email" autocomplete="email" required></div>
+      ${ui.loginErr ? `<p class="err" role="alert">${esc(ui.loginErr)}</p>` : ''}
+      ${ui.okMsg ? `<p class="small" role="status" style="margin:0">${esc(ui.okMsg)}</p>` : ''}
+      <button class="btn primary block" ${ui.busy ? 'disabled' : ''}>Mandar o link</button>
+      <button type="button" class="btn ghost block" data-act="voltar-login">Voltar</button>
+    </form>
+  </section>`;
+}
+function viewNovaSenha() {
+  return `<section class="auth">
+    <img class="logo" src="img/logo-principal.webp" alt="Breu">
+    <form class="card form" data-form="novasenha">
+      <h3 style="margin:0">Crie uma senha nova</h3>
+      <div><label class="flab" for="ns-1">Senha nova (8 letras ou mais)</label><input class="field" id="ns-1" name="p1" type="password" autocomplete="new-password" minlength="8" required></div>
+      <div><label class="flab" for="ns-2">Repita a senha</label><input class="field" id="ns-2" name="p2" type="password" autocomplete="new-password" minlength="8" required></div>
+      ${ui.loginErr ? `<p class="err" role="alert">${esc(ui.loginErr)}</p>` : ''}
+      <button class="btn primary block" ${ui.busy ? 'disabled' : ''}>Salvar e entrar</button>
+    </form>
   </section>`;
 }
 function viewNoMember() {
@@ -1051,6 +1080,8 @@ document.addEventListener('click', async (e) => {
     if (error) return toast('Não consegui subir o Dom.');
     const ch = charById(t.dataset.id); ch.data.domSubidas = (ch.data.domSubidas || 0) + 1; toast('O Dom subiu: ' + R.domDe(ch.data).n + '.'); rerender(); return;
   }
+  if (act === 'esqueci') { ui.modo = 'esqueci'; ui.loginErr = ''; ui.okMsg = ''; render(); return; }
+  if (act === 'voltar-login') { ui.modo = ''; ui.loginErr = ''; ui.okMsg = ''; render(); return; }
   if (act === 'logout') { await sb.auth.signOut(); S.me = null; location.hash = '#/'; return; }
   if (act === 'novo') {
     t.disabled = true;
@@ -1141,6 +1172,22 @@ document.addEventListener('submit', async (e) => {
   if (f.dataset.msForm) { e.preventDefault(); await MESA.onSubmit(f); return; }
   if (!kind) return;
   e.preventDefault();
+  if (kind === 'esqueci') {
+    ui.busy = true; ui.loginErr = ''; ui.okMsg = ''; render();
+    const { error } = await sb.auth.resetPasswordForEmail(f.email.value.trim(), { redirectTo: location.origin + location.pathname + location.search });
+    ui.busy = false;
+    if (error) ui.loginErr = 'Não consegui mandar agora. Espere um minuto e tente de novo.';
+    else ui.okMsg = 'Se esse e-mail tiver conta, o link chega em alguns minutos. Olhe também a caixa de spam.';
+    render(); return;
+  }
+  if (kind === 'novasenha') {
+    if (f.p1.value !== f.p2.value) { ui.loginErr = 'As duas senhas não estão iguais.'; render(); return; }
+    ui.busy = true; ui.loginErr = ''; render();
+    const { error } = await sb.auth.updateUser({ password: f.p1.value });
+    ui.busy = false;
+    if (error) { ui.loginErr = 'Não consegui salvar. Abra o link do e-mail de novo e tente outra vez.'; render(); return; }
+    ui.modo = ''; location.hash = '#/'; toast('Senha nova salva.'); render(); return;
+  }
   if (kind === 'login') {
     ui.busy = true; ui.loginErr = ''; render();
     const { error } = await sb.auth.signInWithPassword({ email: f.email.value.trim(), password: f.password.value });
@@ -1203,6 +1250,7 @@ async function boot() {
   S.ready = true;
   render();
   sb.auth.onAuthStateChange(async (event, sess) => {
+    if (event === 'PASSWORD_RECOVERY') { S.session = sess; ui.modo = 'nova'; ui.loginErr = ''; render(); return; }
     if (event === 'SIGNED_IN' && (!S.session || S.session.user.id !== sess?.user.id)) {
       S.session = sess; await loadAll(); if (S.me) { subscribe(); MESA.baixarVideo(); } render();
     } else if (event === 'SIGNED_OUT') {
