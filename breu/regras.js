@@ -1,5 +1,5 @@
 // Regras de criação de personagem do Breu (capítulo 4 do Livro Básico).
-import * as C from './conteudo.js?v=2';
+import * as C from './conteudo.js?v=3';
 
 export const ATRIBUTOS = [
   { k: 'vigor', n: 'Vigor', d: 'Força, resistência, aguentar o tranco.' },
@@ -46,7 +46,7 @@ export const OFICIOS = [
     pericias: ['Atletismo', 'Sobrevivência'], fortes: 'Agilidade, Vigor',
     hab: ['Pé na estrada', 'Você viaja uma vez e meia a distância normal num dia e ganha +1 dado em Sobrevivência na estrada.'],
     equip: 'Bolsa de couro, faca, funda, lanterna de fresta, cantil, mapa riscado à mão.', protecao: 0,
-    caminhos: [{ k: 'batedor', n: 'Batedor', d: 'Estradas e rapidez', habs: [['Antes do sol', '2 Sangue', 'Uma vez por viagem, encontra um abrigo seguro antes do Crepúsculo.'], ['Passo sem som', '', 'Andando devagar, nunca é percebido por Assombros que ouvem.']] },
+    caminhos: [{ k: 'batedor', n: 'Batedor', d: 'Estradas e rapidez', habs: [['Antes do sol', '2 Sangue', 'Uma vez por viagem, role Sobrevivência contra 12. Passando, encontra um abrigo seguro antes do Crepúsculo. Falhando, encontra, mas o Crepúsculo já começou.'], ['Passo sem som', '', 'Andando devagar, você rola Furtividade com +2 dados contra Assombros que ouvem.']] },
       { k: 'embaixador', n: 'Embaixador', d: 'Acordos entre povos', habs: [['Palavra empenhada', '2 Prumo', '+2 dados em Lábia para convencer uma comunidade a abrigar ou ajudar o grupo.'], ['Muitos sotaques', '', 'Não perde dado com traços de sotaques que já viu de perto.']] }],
     armas: ['Faca', 'Funda'] },
   { k: 'riscador', n: 'Riscador', d: 'Quem traça, lê e conserta as proteções. Em muitas vilas, o Riscador é a pessoa mais importante depois do sol, e a primeira a ser culpada quando um círculo rompe.',
@@ -61,20 +61,20 @@ export const OFICIOS = [
     hab: ['Mão que cura', 'Com ervas, você devolve 1d6 + Juízo de Sangue a um ferido, uma vez por pessoa por dia.'],
     equip: 'Bolsa de ervas, pilão pequeno, faca, panos limpos, cabaça de unguento.', protecao: 0,
     caminhos: [{ k: 'curandeira', n: 'Curandeira', d: 'O corpo', habs: [['Fecha a ferida', '2 Prumo', 'Tira o estado de ferido de alguém no meio da noite.'], ['Chá de vigília', '', 'Preparado de dia; quem toma ganha +1 dado nos testes de Pavor daquela noite.']] },
-      { k: 'benzedeira', n: 'Benzedeira', d: 'O medo', habs: [['Reza que acalma', '2 Prumo', 'Remove todo o Pavor de uma pessoa.'], ['Benzer o lugar', '', 'Assombros que sentem medo não encontram quem está num cômodo benzido.']] }],
+      { k: 'benzedeira', n: 'Benzedeira', d: 'O medo', habs: [['Reza que acalma', '2 Prumo', 'Remove todo o Pavor de uma pessoa.'], ['Benzer o lugar', '', 'Ao benzer um cômodo, role Saberes. Um Assombro que sente medo só encontra quem está lá dentro se o dado de ataque dele passar do seu resultado.']] }],
     armas: ['Faca'] },
   { k: 'cantador', n: 'Cantador', d: 'Guarda a memória das comunidades e leva as notícias no verso. No cerco, é quem mantém todo mundo de pé quando a noite pesa.',
     pericias: ['Canto', 'Lábia'], fortes: 'Presença, Firmeza',
     hab: ['Verso de coragem', '1 Prumo. Uma vez por fase da noite, devolve 1 dado a todos que ouvem você, na próxima rolagem deles.'],
     equip: 'Viola, pandeiro ou rabeca, caderno de versos, faca, cobertor.', protecao: 0,
-    caminhos: [{ k: 'repentista', n: 'Repentista', d: 'Ânimo no cerco', habs: [['Desafio', '', 'Cantando para alguém em pânico, você encerra o pânico na hora.'], ['Toada do cerco', '', 'Enquanto você canta, Assombros que ouvem perdem 1 dado.']] },
+    caminhos: [{ k: 'repentista', n: 'Repentista', d: 'Ânimo no cerco', habs: [['Desafio', '', 'Cantando para alguém em pânico, você encerra o pânico na hora.'], ['Toada do cerco', '', 'Enquanto você canta, role Canto uma vez por fase. Os Assombros que ouvem perdem 1 dado, menos os que passarem do seu resultado com o dado de ataque.']] },
       { k: 'memoria', n: 'Guardião da Memória', d: 'Saber e nomes', habs: [['Já ouvi falar', '', 'Com Saberes 10, sabe o sentido e a essência de um Assombro só pela descrição.'], ['Caminho cantado', '', 'Nunca se perde numa estrada que alguém já lhe cantou.']] }],
     armas: ['Faca'] },
   { k: 'cacador', n: 'Caçador', d: 'Vai atrás do que ronda as roças. Lê rastros, prepara armadilhas e sabe que um Assombro morto vale mais que dez afastados.',
     pericias: ['Pontaria', 'Percepção'], fortes: 'Agilidade, Juízo',
     hab: ['Ler o rastro', 'Pelos sinais deixados, você descobre o sentido com que um Assombro caça antes de vê-lo.'],
     equip: 'Arco e 12 flechas (6 marcadas), faca, corda, iscas, armadilha de laço.', protecao: 0,
-    caminhos: [{ k: 'rastreador', n: 'Rastreador', d: 'Achar e enganar', habs: [['Faro de covil', '', 'Encontra onde um Assombro se esconde durante o dia, perto das fendas que não fecham.'], ['Isca certa', '', 'Suas iscas e armadilhas enganam qualquer sentido.']] },
+    caminhos: [{ k: 'rastreador', n: 'Rastreador', d: 'Achar e enganar', habs: [['Faro de covil', '', 'Encontra onde um Assombro se esconde durante o dia, perto das fendas que não fecham.'], ['Isca certa', '', 'Suas iscas e armadilhas servem para qualquer sentido. O Assombro cai nelas se o dado de ataque dele não passar da sua Sobrevivência.']] },
       { k: 'matador', n: 'Matador de Assombros', d: 'Abater e esfolar', habs: [['Golpe na essência', '2 Sangue', '+1 dado de dano contra um Assombro.'], ['Esfolar', '', 'Sempre tira despojos inteiros; pele e sangue vêm em dobro.']] }],
     armas: ['Arco (6 flechas marcadas)', 'Faca'] },
   { k: 'guardiao', n: 'Guardião', d: 'Fica na linha quando o círculo rompe. Segura a brecha, protege quem traça, é o último a dormir e o primeiro a acordar.',
@@ -118,7 +118,7 @@ export const RAIZES = [
   { n: 'Repelir', grau: 'básica', d: 'Empurra. Quem não supera a força recua e perde a ação.' },
   { n: 'Revelar', grau: 'básica', d: 'Mostra o escondido: Assombros parados, rastros, fendas prestes a abrir, traços apagados. +1 dado em Percepção na área.' },
   { n: 'Ferir', grau: 'avançada', d: 'Num objeto, a arma fere Assombros. No chão, quem atravessa sofre d6.' },
-  { n: 'Calar', grau: 'avançada', d: 'Abafa som, luz e cheiro. Assombros que ouvem ou farejam não percebem quem está dentro.' },
+  { n: 'Calar', grau: 'avançada', d: 'Abafa som, luz e cheiro. Um Assombro que ouve ou fareja só percebe quem está dentro se o dado de ataque dele passar da força do traço.' },
   { n: 'Prender', grau: 'avançada', d: 'Quem toca fica preso até vencer a força numa ação.' },
   { n: 'Som', grau: 'mestra', d: 'Num tambor de pele de Assombro: enquanto tocado, o círculo ganha +4 e quem ouve não se aproxima.' },
   { n: 'Ocultar', grau: 'mestra', d: 'Quem está dentro some para todos os sentidos dos Assombros, enquanto ficar parado e em silêncio.' },

@@ -1,16 +1,16 @@
 // A mesa ao vivo: a tela do mestre no computador (guia, mapa e painel juntos),
 // o pedido de rolagem, os dados que rolam no meio do mapa e o vídeo de abertura.
-import * as R from './regras.js?v=11';
-import * as AR from './armas.js?v=5';
+import * as R from './regras.js?v=12';
+import * as AR from './armas.js?v=6';
 import * as M from './mestre-dados.js?v=2';
 import { abrirTour, jaViu } from './tutorial.js?v=3';
 import { ligado as fisico, chaveHtml as fisicoHtml, pedirDados, quandoMudar } from './fisico.js?v=1';
 import { CENAS_VIVAS } from './cenas-vivas.js?v=23';
-import { criarGuia, faixaDe } from './guia.js?v=37';
+import { criarGuia, faixaDe } from './guia.js?v=38';
 import { ROLA, FX_C } from './guia-dados.js?v=19';
 
-import * as C from './combate.js?v=2';
-import * as RS from './riscar.js?v=2';
+import * as C from './combate.js?v=3';
+import * as RS from './riscar.js?v=3';
 import { ROTEIRO, FASE_NOME } from './roteiro.js?v=10';
 const ATR = { Vigor: 'vigor', Agilidade: 'agilidade', Juízo: 'juizo', Presença: 'presenca', Firmeza: 'firmeza' };
 const ATN = Object.fromEntries(R.ATRIBUTOS.map((a) => [a.k, a.n]));

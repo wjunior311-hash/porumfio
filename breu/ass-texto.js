@@ -14,7 +14,7 @@ export const ASS_TEXTO = {
  "cinza-2": {
   "tipo": "CINZA · PEQUENO · COMUM",
   "desc": "Do tamanho de um cachorro, focinho sempre no chão. Segue o cheiro de fumaça e de quem acendeu fogo recentemente.",
-  "esp": "Rastro de fogo. Sabe onde está qualquer pessoa que tenha acendido uma chama nesta noite. Mordida que queima. Quando acerta, a vítima perde 1 Prumo além do dano.",
+  "esp": "Rastro de fogo. Sabe onde está quem acendeu uma chama nesta noite, a não ser que a pessoa passe numa Furtividade contra o dado de ataque dele. Mordida que queima. Quando acerta, a vítima perde 1 Prumo além do dano.",
   "despojos": "Resíduo de cinza, uma presa.",
   "alt": "0,9 m de altura",
   "chega": "Lá fora, no escuro, um fungado curto, repetido. Para. Recomeça, um pouco mais perto. No ar, um cheiro de lenha molhada que queimou.",
@@ -135,7 +135,7 @@ export const ASS_TEXTO = {
  "lodo-2": {
   "tipo": "LODO · PEQUENO · COMUM",
   "desc": "Baixo e largo como um porco grande, de cabeça baixa, sempre fuçando e mastigando. Lento e guloso.",
-  "esp": "Apaga o sal. O rastro dele desfaz qualquer linha de sal ou pó que atravessar. Guloso. Uma isca de carne o distrai por uma fase inteira.",
+  "esp": "Apaga o sal. O rastro dele desfaz qualquer linha de sal ou pó que atravessar. Um traço resiste com a própria força contra o dado de ataque dele; sal comum não resiste. Guloso. Uma isca de carne o distrai por uma fase inteira.",
   "despojos": "Resíduo de lodo em quantidade.",
   "alt": "0,8 m de altura"
  },
@@ -203,16 +203,17 @@ export const JOGADA_BASE = [
 
 // o poder de cada família, para os bichos sem jogadas escritas
 export const FAMILIA = {
-  cinza: { n: 'Brasa morta (poder da família)', quando: 'Quando está perto de alguém', diga: 'Pelas rachaduras da pele, uma brasa sem luz acende.', faz: 'Cospe ou espalha brasa morta: d6 em quem estiver a até 2 passos (Atletismo 12 para escapar). Apaga qualquer chama pequena por perto.' },
+  cinza: { n: 'Brasa morta (poder da família)', quando: 'Quando está perto de alguém', diga: 'Pelas rachaduras da pele, uma brasa sem luz acende.', faz: 'Cospe ou espalha brasa morta: d6 em quem estiver a até 2 passos (Atletismo 12 para escapar). Apaga chama pequena por perto: quem segura a chama rola Vigor contra 12 para não perder a luz.' },
   osso: { n: 'Espinhos (poder da família)', quando: 'Quando é atacado de perto', diga: 'Os ossos por baixo da pele se mexem, como dedos procurando saída.', faz: 'Quem o atacou corpo a corpo leva d4 dos espinhos, acertando ou não.' },
   lodo: { n: 'Chão que engole (poder da família)', quando: 'Quando alguém está em terra molhada ou baixa', diga: 'A terra amolece debaixo dos pés, como se respirasse.', faz: 'Quem está a até 3 passos rola Atletismo 12 ou afunda até o joelho: perde o movimento até sair.' },
   raiz: { n: 'Raízes (poder da família)', quando: 'Quando alguém corre ou foge', diga: 'O chão estala, e raízes sobem como mãos.', faz: 'Prende quem estiver a até 4 passos (Atletismo 15 para escapar) e puxa um passo para perto dele.' },
-  sopro: { n: 'Levar o fôlego (poder da família)', quando: 'Quando alguém fala, canta ou risca', diga: 'O ar fica frio de repente, e a respiração de todo mundo vira fumaça.', faz: 'Quem está a até 3 passos rola Firmeza 12 ou perde o fôlego: −1 dado na próxima rolagem. Apaga traços frescos: −2 na força do último traço riscado.' },
+  sopro: { n: 'Levar o fôlego (poder da família)', quando: 'Quando alguém fala, canta ou risca', diga: 'O ar fica frio de repente, e a respiração de todo mundo vira fumaça.', faz: 'Quem está a até 3 passos rola Firmeza 12 ou perde o fôlego: −1 dado na próxima rolagem. Apaga traços frescos: quem riscou o último traço rola Traços contra o dado de ataque dele. Não passou, o traço perde 2 de força; passou, perde 1.' },
 };
 
 // a bordadeira e o moço dos baldes: Rasgados que estudaram com quem saiu do Almofariz. Podem matar todos; escolhem não matar.
 export const RASGADOS = {
-  celeste: { ficha: 'Pregadora. Sangue 20, Defesa 13, ataque 2d20+3, tesoura d6. Não rola Pavor. Os bichos só a atacam se ela estiver sangrando (Sangue abaixo da metade). Ela não quer matar: morto não abre porta. Ela fere, marca e sussurra.', jogadas: [
+  celeste: { ficha: 'Pregadora. Sangue 40, Defesa 21, ataque 2d20+5, tesoura d6. Pele costurada: todo golpe perde 2 de dano. De dia: Defesa 18, e a pele costurada não protege; de dia ela evita lutar, mas luta se provocada. Não rola Pavor. Os bichos só a atacam se ela estiver sangrando (Sangue abaixo da metade). Ela não quer matar: morto não abre porta. Ela fere, marca e sussurra.', jogadas: [
+    { n: 'Gesto de meia-lua', quando: 'Quando há círculo no caminho', diga: 'Ela passa a mão aberta sobre a linha, num arco lento, e a cal some debaixo dos dedos.', faz: 'Rola o ataque contra a força do trecho. Passou: o trecho perde 4. Não passou: perde 1. Se alguém segura a brecha ali, precisa passar também pela Defesa de quem segura.' },
     { n: 'Tesoura que sangra', quando: 'Quando alguém chega perto', diga: 'Ela sorri e abre os braços, como quem vai abraçar.', faz: '2d20+3 contra a Defesa, d6. Quem foi cortado sangra: perde 1 Sangue por rodada até alguém tratar (Ervas e Cura 10). E sangue chama: os bichos vão primeiro em quem sangra.' },
     { n: 'Linha vermelha', quando: 'Quando alguém canta, reza ou fala alto', diga: 'Ela tira do xale um carretel de linha vermelha e lambe a ponta.', faz: 'Pontaria 2d20+3 contra a Defesa: a linha costura a boca da pessoa. Sem falar, sem cantar, sem encorajar, até alguém cortar a linha (uma ação, com lâmina).' },
     { n: 'Pó de lume na pele', quando: 'Quando alguém se esconde no escuro', diga: 'Ela sopra um punhado de pó da palma da mão, devagar, como quem sopra um beijo.', faz: 'Pontaria contra a Defesa: a pessoa brilha fraquinho até o amanhecer. É a única luz da noite: todo bicho enxerga ela, e esconder fica impossível.' },
@@ -220,8 +221,9 @@ export const RASGADOS = {
     { n: 'Lanterna de chamado', quando: 'Quando a fase está acabando', diga: 'Ela abre a portinha da lanterna. A luz amarela sai para o escuro.', faz: 'Na próxima fase chega um Assombro Comum a mais, atraído pela luz.' },
     { n: 'Xale de couro de Assombro', quando: 'Sempre', diga: 'O golpe pega no xale e escorrega, como em couro molhado.', faz: 'O primeiro golpe de arma marcada contra ela, a cada rodada, perde 1 dado.' },
   ] },
-  zeca: { ficha: 'Rasgado, o cão de guarda dela. Sangue 16, Defesa 13, ataque 1d20+4, vara d8 (alcance de 2 passos). Não rola Pavor. Era mensageiro: mira boa. Tem a Marca da rédea nas palmas.', jogadas: [
-    { n: 'Vara de ponta de osso', quando: 'Quando alguém ameaça a tia', diga: 'Ele gira a vara dos baldes, e da ponta sai um osso afiado.', faz: '1d20+4 contra a Defesa, d8, alcance de 2 passos.' },
+  zeca: { ficha: 'Rasgado, o cão de guarda dela. Sangue 30, Defesa 18, ataque 2d20+4, vara d8 (alcance de 2 passos). Pele costurada: todo golpe perde 1 de dano. Se joga na frente dela uma vez por rodada. Não rola Pavor. Era mensageiro: mira boa. Tem a Marca da rédea nas palmas.', jogadas: [
+    { n: 'Gesto de meia-lua', quando: 'Quando há círculo no caminho', diga: 'Ele passa a mão aberta sobre a linha, num arco lento, e a cal some debaixo dos dedos.', faz: 'Rola o ataque contra a força do trecho. Passou: o trecho perde 4. Não passou: perde 1. Se alguém segura a brecha ali, precisa passar também pela Defesa de quem segura.' },
+    { n: 'Vara de ponta de osso', quando: 'Quando alguém ameaça a tia', diga: 'Ele gira a vara dos baldes, e da ponta sai um osso afiado.', faz: '2d20+4 contra a Defesa, d8, alcance de 2 passos.' },
     { n: 'Batizar', quando: 'Quando alguém está perto', diga: 'Ele pega um dos baldes. Dentro, um líquido escuro que fede a ferro e a fenda.', faz: 'Joga sangue de Assombro em alguém (Pontaria contra a Defesa). Até lavar com água (uma ação), todo bicho ataca essa pessoa com +1 dado.' },
     { n: 'Dardo de sono', quando: 'Quando alguém corre para a tia', diga: 'Ele leva um caniço fino à boca.', faz: 'Pontaria contra a Defesa: a pessoa resiste com Firmeza contra 14 ou perde a próxima ação.' },
     { n: 'Proteger', quando: 'Sempre que ela é atacada', diga: 'Ele se joga na frente, sem pensar.', faz: 'Leva o golpe no lugar dela.' },

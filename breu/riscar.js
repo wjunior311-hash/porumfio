@@ -1,6 +1,6 @@
 // Riscar um traço: modo + até 2 raízes + essência, com a Raiz da noite do Riscador e o mutirão.
 // O desenho do círculo no mapa também mora aqui, para a tela de riscar e o mapa usarem o mesmo.
-import * as R from './regras.js?v=11';
+import * as R from './regras.js?v=12';
 
 export const LIMITE = 2;
 const K = { Barrar: 'barrar', Repelir: 'repelir', Revelar: 'revelar', Ferir: 'ferir', Calar: 'calar', Prender: 'prender', Som: 'som', Ocultar: 'ocultar' };

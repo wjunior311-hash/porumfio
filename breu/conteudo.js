@@ -27,12 +27,12 @@ export const ARMAS_EXTRA = { Zarabatana: ['d4', 'Médio', 'Silenciosa. O dardo l
 export const POS = [
   { k: 'sono', n: 'Sono', ingr: 'erva', d: 'O Assombro perde a próxima ação. Um Comum que não resista por 5 ou mais dorme até a fase virar.' },
   { k: 'fuligem', n: 'Fuligem', ingr: 'resíduo', d: 'Cega quem caça pelo movimento: o Assombro perde 2 dados para atacar até a fase virar.' },
-  { k: 'faro', n: 'Faro falso', ingr: 'resíduo', d: 'Assombros que farejam seguem o cheiro para onde o pó caiu, por uma fase inteira.' },
+  { k: 'faro', n: 'Faro falso', ingr: 'resíduo', d: 'Assombros que farejam resistem com o dado de ataque contra 12. Quem não passa segue o cheiro para onde o pó caiu por uma fase inteira; quem passa, só por uma rodada.' },
   { k: 'silencio', n: 'Silêncio', ingr: 'erva', d: 'Numa roda de três passos, nada faz som até a fase virar. Quem ouve não percebe quem está dentro.' },
   { k: 'ardencia', n: 'Ardência', ingr: 'resíduo', d: 'd6 de dano que fere Assombros, como uma arma marcada. Com a essência certa, d10.' },
-  { k: 'sal', n: 'Sal grosso', ingr: 'sal', d: 'O Assombro recua três passos e perde o movimento.' },
+  { k: 'sal', n: 'Sal grosso', ingr: 'sal', d: 'O Assombro resiste com o dado de ataque contra 12. Não passou: recua três passos e perde o movimento. Passou: recua só um passo.' },
   { k: 'lume', n: 'Lume', ingr: 'erva', d: 'O alvo brilha fraco até o amanhecer: todos o enxergam no escuro, sem que a luz atraia nada.' },
-  { k: 'estouro', n: 'Estouro', ingr: 'resíduo', d: 'Estrondo e clarão: quem estiver a três passos perde 1 dado na próxima rolagem. Chama tudo o que ouve, de longe.' },
+  { k: 'estouro', n: 'Estouro', ingr: 'resíduo', d: 'Estrondo e clarão: quem estiver a três passos, aliado ou não, rola Firmeza contra 12 ou perde 1 dado na próxima rolagem. Chama tudo o que ouve, de longe.' },
 ];
 
 // jeitos de levar o pó
@@ -41,7 +41,7 @@ export const LEVAR = [
   { n: 'Na ponta', d: 'Numa flecha ou dardo. O ataque normal da arma; se acertar, o pó pega.' },
   { n: 'Soprado', d: 'Pela zarabatana, a distância média, sem barulho.' },
   { n: 'Na linha', d: 'Espalhado no chão numa ação: quem atravessar recebe o efeito.' },
-  { n: 'Na chama', d: 'Queimado numa lamparina, vira fumaça numa roda de cinco passos. Não precisa acertar, mas pega quem estiver dentro, amigo ou não.' },
+  { n: 'Na chama', d: 'Queimado numa lamparina, vira fumaça numa roda de cinco passos. Não precisa acertar: quem estiver dentro, amigo ou não, rola Vigor contra 12 para não pegar o efeito.' },
 ];
 
 // ---------- patamares ----------
@@ -55,20 +55,20 @@ export const PATAMARES = [
 
 // 3ª habilidade (marco 6) e mestria (marco 9) de cada caminho
 export const CAMINHO_ALTO = {
-  batedor: [['Atalho de sol', 'Uma vez por viagem, encurta um trecho em meio dia sem perder o pouso.'], ['Ninguém fica para trás', 'Na estrada, todo o grupo usa o seu Pé na estrada e nunca é pego pelo Crepúsculo por erro de caminho.']],
-  embaixador: [['Casa aberta', 'Toda comunidade em que você já esteve abriga o grupo por uma noite, sem pedir nada.'], ['Paz de uma noite', 'Uma vez por aventura, convence dois grupos inimigos (vilas, guarda, até Rasgados) a passarem uma noite sem se atacar.']],
+  batedor: [['Atalho de sol', 'Uma vez por viagem, encurta um trecho em meio dia sem perder o pouso.'], ['Ninguém fica para trás', 'Na estrada, todo o grupo usa o seu Pé na estrada. Uma vez por dia, role Sobrevivência contra 12: passando, ninguém é pego pelo Crepúsculo por erro de caminho.']],
+  embaixador: [['Casa aberta', 'Numa comunidade em que você já esteve, role Lábia contra 12 com +2 dados. Passando, ela abriga o grupo por uma noite sem pedir nada. Falhando, abriga, mas cobra alguma coisa.'], ['Paz de uma noite', 'Uma vez por aventura, propõe a dois grupos inimigos (vilas, guarda, até Rasgados) passarem uma noite sem se atacar. Cada lado resiste com Firmeza contra a sua Lábia; Rasgados com +2 dados. Quem não passa aceita a paz.']],
   mestrecirculos: [['Círculo vivo', 'A primeira investida de cada fase não tira força dos seus círculos.'], ['Círculo de vila', 'Você sozinho traça um círculo de vila num dia, sem mutirão.']],
   marcador: [['Agulha de passagem', 'Tatua uma Marca numa noite, em vez de num dia inteiro.'], ['Marca de duas pontas', 'Uma vez, faz uma Marca que vale para duas pessoas: as duas gastam a Brasa de quem usar.']],
   curandeira: [['Mão que levanta', 'Quem você trata volta da queda com metade do Sangue, e não com 1.'], ['Ninguém morre hoje', 'Uma vez por noite, alguém que cairia morto fica caído até a aurora.']],
   benzedeira: [['Reza de longe', 'Sua reza alcança quem você vê, não só quem você toca.'], ['Fechar o corpo', 'Uma vez por noite, um aliado ignora todo o Pavor e o pânico até a fase virar.']],
-  repentista: [['Verso que corta', 'Seu canto tira 1 dado de todos os Assombros que ouvem por uma rodada.'], ['Toada de vila', 'Cantando a noite toda, ninguém da comunidade testa Pavor.']],
-  memoria: [['Nome antigo', 'Sabe o nome de um Velho pela descrição; dito em voz alta, ele perde a próxima ação.'], ['Mapa cantado', 'Uma vez por aventura, lembra um caminho, um abrigo ou um objeto de antes que ninguém mais conhece.']],
+  repentista: [['Verso que corta', 'Role Canto. Por uma rodada, os Assombros que ouvem perdem 1 dado, menos os que passarem do seu resultado com o dado de ataque.'], ['Toada de vila', 'Cantando a noite toda, role Canto a cada fase. Se passar de 12, ninguém da comunidade testa Pavor naquela fase.']],
+  memoria: [['Nome antigo', 'Sabe o nome de um Velho pela descrição. Dito em voz alta, ele resiste com o dado de ataque contra a sua Presença; se não passar, perde a próxima ação.'], ['Mapa cantado', 'Uma vez por aventura, lembra um caminho, um abrigo ou um objeto de antes que ninguém mais conhece.']],
   rastreador: [['Covil marcado', 'Achado o covil, você sabe quantos Assombros dormem lá e de que família.'], ['Caçada de dia', 'Entra numa fenda que nunca fecha e volta, uma vez por aventura, sem testar Pavor.']],
   matador: [['Golpe certo', 'Seu primeiro ataque contra um Assombro em cada noite rola com +1 dado.'], ['Matador de Velhos', 'Contra um Velho, seu dano ignora a primeira resistência dele.']],
   muralha: [['Parede de gente', 'Enquanto você estiver na brecha, ela conta como um círculo com a sua Defesa como força.'], ['Ninguém passa', 'Uma vez por noite, um ataque que derrubaria você só tira metade.']],
   lanca: [['Lança comprida', 'Ataca de três passos, por cima de dois aliados.'], ['Varrer a brecha', 'Uma vez por fase, ataca todos os Assombros numa brecha de uma vez.']],
-  polvorista: [['Pó de chuva', 'Um Estouro ou Ardência pega todos numa roda de três passos.'], ['Barril da aurora', 'Uma vez por aventura, prepara uma carga que derruba um Velho por uma fase inteira.']],
-  fumaceira: [['Fumaça que esconde', 'Na sua fumaça, Assombros não encontram ninguém que fique parado.'], ['Muro de fumaça', 'Uma vez por noite, sua fumaça vale como um círculo inteiro até a fase virar.']],
+  polvorista: [['Pó de chuva', 'Um Estouro ou Ardência pega todos numa roda de três passos.'], ['Barril da aurora', 'Uma vez por aventura, prepara uma carga contra um Velho. Ele resiste com o dado de ataque contra o seu Ofícios. Se não passar, fica caído uma fase inteira; se passar, só uma rodada.']],
+  fumaceira: [['Fumaça que esconde', 'Na sua fumaça, um Assombro só encontra quem fica parado se o dado de ataque dele passar do seu Ofícios.'], ['Muro de fumaça', 'Uma vez por noite, sua fumaça vale como um círculo até a fase virar, com força igual ao seu resultado de Ofícios.']],
 };
 
 export const LENDAS = [

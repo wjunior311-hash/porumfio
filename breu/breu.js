@@ -1,16 +1,16 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import * as R from './regras.js?v=11';
-import * as AR from './armas.js?v=5';
+import * as R from './regras.js?v=12';
+import * as AR from './armas.js?v=6';
 import * as M from './mestre-dados.js?v=2';
-import * as C from './combate.js?v=2';
+import * as C from './combate.js?v=3';
 import * as SANGUE from './sangue.js?v=1';
 // na TV e no projetor, o mouse aparece quando mexe e some depois de 2 segundos parado
 { let t = null; const esconde = () => { if (tvR() || proj()) document.documentElement.classList.add('mouse-some'); };
   addEventListener('mousemove', () => { document.documentElement.classList.remove('mouse-some'); clearTimeout(t); t = setTimeout(esconde, 2000); }); }
-import * as CT from './conteudo.js?v=2';
+import * as CT from './conteudo.js?v=3';
 import { ligado as fisico, chaveHtml as fisicoHtml, pedirDados, quandoMudar } from './fisico.js?v=1';
-import { criarMapa } from './mapa.js?v=64';
-import { criarMesa } from './mesa.js?v=88';
+import { criarMapa } from './mapa.js?v=65';
+import { criarMesa } from './mesa.js?v=89';
 import { criarPresencial } from './presencial.js?v=9';
 import { criarTV } from './tv.js?v=11';
 import { criarSom } from './som.js?v=3';
