@@ -24,14 +24,14 @@ export const ASS_TEXTO = {
  "cinza-3": {
   "tipo": "CINZA · GRANDE · FORTE",
   "desc": "Alto e esguio, de braços longos demais, anda devagar e para de repente. Fica imóvel na beira do círculo esperando alguém se mexer.",
-  "esp": "Braço comprido. Ataca quem está até três passos para dentro de uma brecha, sem precisar entrar. Imóvel. Parado, é confundido com um tronco queimado; Percepção 20 para notar.",
+  "esp": "Braço comprido. Ataca quem está até três passos para dentro de uma brecha, sem precisar entrar. Imóvel. Parado, é confundido com um tronco queimado; Percepção 15 para notar.",
   "despojos": "Ossos longos (servem de cabo para lança marcada), resíduo.",
   "alt": "2,6 m de altura"
  },
  "cinza-4": {
   "tipo": "CINZA · GRANDE · FORTE",
   "desc": "Pesado, de patas grossas, carrega nas costas uma corcunda de cinza acumulada que solta fuligem quando ele respira.",
-  "esp": "Nuvem de fuligem. Uma vez por noite, sacode a corcunda: todos a até cinco passos perdem 1 dado na próxima rolagem, e chamas pequenas se apagam. Cego. Um grupo em silêncio total não é encontrado por ele.",
+  "esp": "Nuvem de fuligem. Uma vez por noite, sacode a corcunda: todos a até cinco passos rolam Vigor 12 ou perdem 1 dado na próxima rolagem, e chamas pequenas se apagam. Cego. Um grupo em silêncio total não é encontrado por ele.",
   "despojos": "Pele grossa (couro para tambor), resíduo em quantidade.",
   "alt": "3,0 m de altura",
   "chega": "O chão treme de leve, num passo pesado e lento. Uma respiração grossa, funda. E do céu começa a cair uma fuligem fina, como se chovesse cinza.",
@@ -48,7 +48,7 @@ export const ASS_TEXTO = {
  "raiz-2": {
   "tipo": "RAIZ · MÉDIO · COMUM",
   "desc": "Do tamanho de uma pessoa. Paciente, fica imóvel como um tronco seco junto às cercas, até alguém passar ao alcance.",
-  "esp": "Emboscada. Se não foi notado, seu primeiro ataque rola com +2 dados. Parece mato. Percepção 20 para notar enquanto ele está parado.",
+  "esp": "Emboscada. Se não foi notado, seu primeiro ataque rola com +2 dados. Parece mato. Percepção 15 para notar enquanto ele está parado.",
   "despojos": "Fibra de raiz, espinhos (pontas de flecha).",
   "alt": "1,9 m de altura"
  },
@@ -62,7 +62,7 @@ export const ASS_TEXTO = {
  "raiz-4": {
   "tipo": "RAIZ · ENORME · FORTE",
   "desc": "Alto como uma árvore jovem, com braços que se esticam muito além do corpo. Puxa as pessoas para fora dos círculos.",
-  "esp": "Puxar. Quando acerta alguém a até cinco passos, pode arrastá-lo três passos na sua direção, inclusive para fora de um círculo. Sente o medo. Ataca primeiro quem tiver mais Pavor.",
+  "esp": "Puxar. Quando acerta alguém a até cinco passos, a vítima rola Atletismo 15 ou é arrastada três passos na direção dele, inclusive para fora de um círculo. Sente o medo. Ataca primeiro quem tiver mais Pavor.",
   "despojos": "Fibra e espinhos em quantidade, sangue.",
   "alt": "4,5 m de altura"
  },
@@ -79,7 +79,7 @@ export const ASS_TEXTO = {
  "osso-2": {
   "tipo": "OSSO · PEQUENO · COMUM",
   "desc": "Do tamanho de um cachorro grande, magro, quase só esqueleto e dentes. A mandíbula se abre em quatro partes.",
-  "esp": "Mordida que prende. Quando acerta, continua mordendo: no começo da rodada seguinte, causa d6 de novo se a vítima não se soltar com Atletismo 15.",
+  "esp": "Mordida que prende. Quando acerta, continua mordendo: no começo da rodada seguinte, causa d6 de novo se a vítima não se soltar com Atletismo 12.",
   "despojos": "Dentes e placas de osso.",
   "alt": "1,0 m de altura"
  },
@@ -114,7 +114,7 @@ export const ASS_TEXTO = {
  "sopro-3": {
   "tipo": "SOPRO · GRANDE · FORTE",
   "desc": "Alto e dobrado, de braços muito finos e longos. Anda pelos tetos e pelas copas e desce de uma vez sobre quem está embaixo.",
-  "esp": "Pelo alto. Ataca traços no modo No ar com +1 dado e ignora os do modo No chão. Bote. Na primeira rodada em que ataca, a vítima perde 1 dado na defesa.",
+  "esp": "Pelo alto. Ataca traços no modo No ar com +1 dado e ignora os do modo No chão. Bote. Na primeira rodada em que ataca, a vítima rola Atletismo 12 ou perde 1 dado na defesa.",
   "despojos": "Ossos finos e longos (agulhas de tatuagem), pele.",
   "alt": "2,4 m de altura"
  },
@@ -156,7 +156,7 @@ export const ASS_TEXTO = {
  "velho": {
   "tipo": "LODO E RAIZ · ENORME · VELHO",
   "desc": "Mistura de Lodo e Raiz. Antigo, cansado e terrível, arrasta-se entre as árvores com coisas presas no corpo: rodas de carroça, pedaços de cerca, restos do que já engoliu. Toda a região em volta dele fica em silêncio.",
-  "esp": "Duas essências. Contra ele, traços e armas de Sopro ganham +1 dado; de Cinza não mudam nada (vencem a Raiz, perdem para o Lodo); de Osso perdem 1 dado. Descobrir isso a tempo é metade da luta. Duas ações. Age duas vezes por rodada. Raízes no chão. Uma vez por noite, prende todos a até dez passos (Atletismo 20 para se soltar). Faro antigo. Fareja quem está sob traços de Calar.",
+  "esp": "Duas essências. Contra ele, traços e armas de Sopro ganham +1 dado; de Cinza não mudam nada (vencem a Raiz, perdem para o Lodo); de Osso perdem 1 dado. Descobrir isso a tempo é metade da luta. Duas ações. Age duas vezes por rodada. Raízes no chão. Uma vez por noite, todos a até dez passos rolam Atletismo 15 ou ficam presos até passar no teste numa ação. Faro antigo. Fareja quem está sob traços de Calar.",
   "despojos": "Sangue em quantidade, pele, fibra, resíduo, e o que ele tiver preso no corpo.",
   "alt": "6,0 m de altura"
  }
@@ -204,7 +204,7 @@ export const JOGADA_BASE = [
 // o poder de cada família, para os bichos sem jogadas escritas
 export const FAMILIA = {
   cinza: { n: 'Brasa morta (poder da família)', quando: 'Quando está perto de alguém', diga: 'Pelas rachaduras da pele, uma brasa sem luz acende.', faz: 'Cospe ou espalha brasa morta: d6 em quem estiver a até 2 passos (Atletismo 12 para escapar). Apaga chama pequena por perto: quem segura a chama rola Vigor contra 12 para não perder a luz.' },
-  osso: { n: 'Espinhos (poder da família)', quando: 'Quando é atacado de perto', diga: 'Os ossos por baixo da pele se mexem, como dedos procurando saída.', faz: 'Quem o atacou corpo a corpo leva d4 dos espinhos, acertando ou não.' },
+  osso: { n: 'Espinhos (poder da família)', quando: 'Quando é atacado de perto', diga: 'Os ossos por baixo da pele se mexem, como dedos procurando saída.', faz: 'Quem o atacou corpo a corpo rola Atletismo 12 ou leva d4 dos espinhos, acertando ou não.' },
   lodo: { n: 'Chão que engole (poder da família)', quando: 'Quando alguém está em terra molhada ou baixa', diga: 'A terra amolece debaixo dos pés, como se respirasse.', faz: 'Quem está a até 3 passos rola Atletismo 12 ou afunda até o joelho: perde o movimento até sair.' },
   raiz: { n: 'Raízes (poder da família)', quando: 'Quando alguém corre ou foge', diga: 'O chão estala, e raízes sobem como mãos.', faz: 'Prende quem estiver a até 4 passos (Atletismo 15 para escapar) e puxa um passo para perto dele.' },
   sopro: { n: 'Levar o fôlego (poder da família)', quando: 'Quando alguém fala, canta ou risca', diga: 'O ar fica frio de repente, e a respiração de todo mundo vira fumaça.', faz: 'Quem está a até 3 passos rola Firmeza 12 ou perde o fôlego: −1 dado na próxima rolagem. Apaga traços frescos: quem riscou o último traço rola Traços contra o dado de ataque dele. Não passou, o traço perde 2 de força; passou, perde 1.' },

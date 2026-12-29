@@ -439,3 +439,4 @@ details.prontos summary { cursor: pointer; font-family: var(--label); letter-spa
 .top .marca { display: flex; align-items: center; gap: 10px; text-decoration: none; }
 .top .camp { font: 600 11px/1 var(--label); letter-spacing: .1em; text-transform: uppercase; color: var(--claro); opacity: .7; }
 @media (max-width: 440px) { .top .camp { display: none; } }
+.ass-cri { margin-top: 10px; }

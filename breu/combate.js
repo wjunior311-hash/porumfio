@@ -1,5 +1,5 @@
 // A luta de todo mundo: fichas curtas dos NPCs, iniciativa, efeitos que entram e saem sozinhos.
-import * as M from './mestre-dados.js?v=2';
+import * as M from './mestre-dados.js?v=3';
 
 const sem = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 

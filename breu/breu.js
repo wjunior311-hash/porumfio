@@ -1,16 +1,16 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import * as R from './regras.js?v=12';
-import * as AR from './armas.js?v=6';
-import * as M from './mestre-dados.js?v=2';
-import * as C from './combate.js?v=3';
+import * as R from './regras.js?v=13';
+import * as AR from './armas.js?v=7';
+import * as M from './mestre-dados.js?v=3';
+import * as C from './combate.js?v=4';
 import * as SANGUE from './sangue.js?v=1';
 // na TV e no projetor, o mouse aparece quando mexe e some depois de 2 segundos parado
 { let t = null; const esconde = () => { if (tvR() || proj()) document.documentElement.classList.add('mouse-some'); };
   addEventListener('mousemove', () => { document.documentElement.classList.remove('mouse-some'); clearTimeout(t); t = setTimeout(esconde, 2000); }); }
-import * as CT from './conteudo.js?v=3';
+import * as CT from './conteudo.js?v=4';
 import { ligado as fisico, chaveHtml as fisicoHtml, pedirDados, quandoMudar } from './fisico.js?v=1';
-import { criarMapa } from './mapa.js?v=65';
-import { criarMesa } from './mesa.js?v=89';
+import { criarMapa } from './mapa.js?v=66';
+import { criarMesa } from './mesa.js?v=90';
 import { criarPresencial } from './presencial.js?v=9';
 import { criarTV } from './tv.js?v=11';
 import { criarSom } from './som.js?v=3';
@@ -92,8 +92,9 @@ async function loadAll() {
   ]);
   S.chars = (chars.data || []).map((c) => ({ ...c, data: R.norm(c.data || {}) }));
   S.members = members.data || [];
-  const nt = await sb.from('breu_state').select('*').in('key', ['noite', 'mesa', 'pedido', 'guia', 'video', 'som']);
+  const nt = await sb.from('breu_state').select('*').in('key', ['noite', 'mesa', 'pedido', 'guia', 'video', 'som', 'criados']);
   const est = Object.fromEntries((nt.data || []).map((r) => [r.key, r.value]));
+  M.usarCriados(est.criados?.lista); S.criados = est.criados?.lista || [];
   S.noite = est.noite || null; S.mesa = est.mesa || {}; S.pedidos = est.pedido?.lista || (est.pedido?.id ? [est.pedido] : []); S.guia = est.guia || null; S.video = est.video || null; S.som = est.som || null;
   MESA?.onGuia(S.guia); // o guia foi criado antes de os dados chegarem: entrega o estado salvo
   if (S.video?.id) S.videoVisto = S.video.id; // um vídeo que já passou não volta a tocar ao abrir o app
@@ -129,6 +130,7 @@ function subscribe() {
     .on('postgres_changes', { event: '*', schema: 'public', table: 'breu_tokens' }, daqui((p) => MAPA.onToken(p)))
     .on('postgres_changes', { event: '*', schema: 'public', table: 'breu_state' }, daqui((p) => {
       if (p.new?.key === 'cena') { MAPA.onAtiva(p.new.value); return; }
+      if (p.new?.key === 'criados') { S.criados = p.new.value?.lista || []; M.usarCriados(S.criados); if (route().name === 'noite') rerender(); return; }
       if (p.new?.key === 'mesa') { S.mesa = p.new.value || {}; if (tvR()) { TV.pintar(); return; } if (proj()) { PRES?.pintar(); MAPA.redraw(); return; } if (naMesa() && MESA) { if (isGM()) MESA.repintar(); else MESA.pintarDock(); MAPA.redraw(); } return; }
       if (p.new?.key === 'pedido') { MESA.onPedido(p.new.value); return; }
       if (p.new?.key === 'guia') { MESA.onGuia(p.new.value); return; }
@@ -467,8 +469,33 @@ function viewNoite() {
     ${n.log.length ? `<h2>O que aconteceu</h2><ol class="marcos">${n.log.slice(0, 15).map((l) => `<li class="small">${esc(l.t)}</li>`).join('')}</ol>` : ''}`;
   const regras = `<h2>Regras desta mesa</h2>
     <div class="card"><div class="ro-adj"><div><span class="flab">Começar com Marca</span><p class="fhelp" style="margin:0">Quem cria em Faísca pode escolher uma Marca já na criação.</p></div>
-      <div class="sub-opts">${[[true, 'Sim'], [false, 'Não']].map(([v, l]) => `<button class="pill${marcaInicialLiberada() === v ? ' sel' : ''}" data-mesa-marca="${v}">${l}</button>`).join('')}</div></div></div>`;
-  return `${top()}<h1>A noite</h1><p class="muted" style="margin-top:6px">Só você vê esta tela. Os jogadores veem apenas a fase atual na mesa.</p>${diaHtml}${conduzir}${grupo}${montar}${regras}`;
+      <div class="sub-opts">${[[true, 'Sim'], [false, 'Não']].map(([v, l]) => `<button class="pill${marcaInicialLiberada() === v ? ' sel' : ''}" data-mesa-marca="${v}">${l}</button>`).join('')}</div></div></div>
+    <h3 style="margin-top:14px">Regras do 2.0</h3>${CT.REGRAS_20.map(([t, d]) => `<details class="card" style="margin-top:6px"><summary><b>${esc(t)}</b></summary><p class="small" style="margin:8px 0 0">${esc(d)}</p></details>`).join('')}`;
+  return `${top()}<h1>A noite</h1><p class="muted" style="margin-top:6px">Só você vê esta tela. Os jogadores veem apenas a fase atual na mesa.</p>${diaHtml}${conduzir}${grupo}${montar}${criarAssHtml()}${regras}`;
+}
+
+// criar Assombro: grau e porte dão os números (já equilibrados), a família dá a essência e o poder,
+// e a forma, o traço e o que sobrou da pessoa são sorteados
+function criarAssHtml() {
+  const c = ui.criando, sel = (id, ops, v) => `<select class="field sm" id="${id}" style="width:auto"><option value="">Sortear</option>${ops.map((o) => `<option ${v === o ? 'selected' : ''}>${o}</option>`).join('')}</select>`;
+  const ficha = (b, guardado) => `<div class="card ass-cri"><div><b>${esc(b.nome)}</b> <span class="dim small">${b.familia} · ${b.grau} · ${b.tam} · ${b.sentido}</span></div>
+    <div class="small">Sangue ${b.sangue} · Defesa ${b.defesa} · Ataque ${b.atq} · Dano ${b.dano}</div>
+    <p class="small" style="margin:6px 0 0"><b>Forma:</b> corpo de ${esc(b.forma.corpo)}; anda ${esc(b.forma.move)}.</p>
+    <p class="small" style="margin:4px 0 0"><b>Traço${b.tracos.length === 1 ? '' : 's'}:</b> ${b.tracos.length ? b.tracos.map((x) => `<b>${esc(x.n)}.</b> ${esc(x.d)}`).join(' ') : 'só o poder da família.'}</p>
+    <p class="small" style="margin:4px 0 0"><b>O que sobrou da pessoa:</b> ${esc(b.restos.join('; '))}. <span class="dim">É a pista para o nome.</span></p>
+    <div class="sub-opts" style="margin-top:8px">${guardado ? `<button class="btn sm ghost" data-act="tirar-ass" data-id="${b.id}">Tirar do bestiário</button>` : `<button class="btn sm primary" data-act="guardar-ass">Guardar no bestiário</button><button class="btn sm" data-act="criar-ass">Sortear outro</button>`}</div></div>`;
+  return `<h2>Criar um Assombro</h2>
+    <div class="card form">
+      <p class="small muted" style="margin:0">Escolha o que quiser e deixe o resto no sorteio. Os números já saem equilibrados para o grupo. Velho é chefe: só Grande ou Enorme.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="flab" style="margin:0">Grau</label>${sel('ca-g', Object.keys(M.GRAUS), c?.pedido?.grau)}<label class="flab" style="margin:0">Porte</label>${sel('ca-p', M.PORTES, c?.pedido?.porte)}<label class="flab" style="margin:0">Família</label>${sel('ca-f', M.FAMILIAS, c?.pedido?.familia)}<button class="btn" data-act="criar-ass">Criar</button></div>
+    </div>
+    ${c?.b ? ficha(c.b, false) : ''}
+    ${(S.criados || []).length ? `<h3 style="margin-top:14px">Criados nesta campanha</h3><p class="small muted" style="margin:0 0 6px">Já aparecem no "Pôr um Assombro" da noite e do mapa.</p>${S.criados.map((b) => ficha(b, true)).join('')}` : ''}`;
+}
+async function salvarCriados(lista) {
+  const { error } = await sb.from('breu_state').upsert({ key: 'criados', value: { lista }, updated_at: new Date().toISOString() });
+  if (error) { toast('Não consegui guardar.'); return false; }
+  S.criados = lista; M.usarCriados(lista); return true;
 }
 
 async function virarFase() {
@@ -1016,6 +1043,16 @@ document.addEventListener('click', async (e) => {
   if (t.dataset.evoCaminho) { ui.evo = { caminho: t.dataset.evoCaminho }; rerender(); return; }
 
   const act = t.dataset.act;
+  if (route().name === 'noite' && isGM()) {
+  if (act === 'criar-ass') {
+      const v = (id, k) => { const el = $(id); return el ? el.value : (ui.criando?.pedido?.[k] || ''); };
+      const pedido = { grau: v('#ca-g', 'grau'), porte: v('#ca-p', 'porte'), familia: v('#ca-f', 'familia') };
+      if (pedido.grau === 'Velho' && pedido.porte && !['Grande', 'Enorme'].includes(pedido.porte)) toast('Velho só existe Grande ou Enorme: sorteei o porte.');
+      ui.criando = { pedido, b: M.criarAssombro(pedido) }; rerender(); return;
+    }
+  if (act === 'guardar-ass' && ui.criando?.b) { if (await salvarCriados([...(S.criados || []), ui.criando.b])) { toast(ui.criando.b.nome + ' está no bestiário.'); ui.criando = null; rerender(); } return; }
+  if (act === 'tirar-ass') { if (await salvarCriados((S.criados || []).filter((b) => b.id !== t.dataset.id))) { toast('Tirei do bestiário.'); rerender(); } return; }
+  }
   if (S.noite && route().name === 'noite') {
     const n = S.noite;
     if (act === 'evento') { const r = M.d(20); n.evento = { r, t: CT.EVENTOS_ESTRADA[r - 1] }; logNoite(`Estrada (${r}): ${n.evento.t}`); salvarNoite(); rerender(); return; }
@@ -1227,8 +1264,9 @@ let escondidoEm = 0;
 document.addEventListener('visibilitychange', async () => {
   if (document.hidden) { escondidoEm = Date.now(); return; }
   if (!S.me || Date.now() - escondidoEm < 15000) return;
-  const nt = await sb.from('breu_state').select('*').in('key', ['noite', 'mesa', 'pedido', 'guia', 'video', 'som']);
+  const nt = await sb.from('breu_state').select('*').in('key', ['noite', 'mesa', 'pedido', 'guia', 'video', 'som', 'criados']);
   const est = Object.fromEntries((nt.data || []).map((r) => [r.key, r.value]));
+  M.usarCriados(est.criados?.lista); S.criados = est.criados?.lista || [];
   if (est.noite && !noiteSalvando) S.noite = est.noite;
   if (est.mesa) S.mesa = est.mesa;
   MESA?.onPedido(est.pedido);

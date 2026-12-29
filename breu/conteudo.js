@@ -215,3 +215,14 @@ export const POUSOS = [
   ['Roda de pouso', 'O seu próprio círculo, só tão forte quanto quem riscou.'],
   ['Vila no caminho', 'O mais seguro, se abrirem a porta. O Embaixador ajuda; uma cabeça raspada atrapalha.'],
 ];
+
+// regras do 2.0 aprovadas em 29/12 (o texto do livro); os exemplos de cena entram depois
+export const REGRAS_20 = [
+  ['Nada acontece de graça', 'Todo efeito sobre alguém tem resistência ou passa pela Defesa. Quem sofre rola contra 12 com o atributo que faz sentido: Firmeza contra medo, sono e reza; Vigor contra o corpo; Juízo contra engano. O Assombro resiste com o dado de ataque. Contra um traço, rola contra a força dele.'],
+  ['Caderno de Nomes', 'Cada jogador anota os nomes que descobre. Um nome só tem poder sobre quem o carregou. Diga o nome em voz alta e role Presença; o alvo resiste com o dado de ataque. Se é o Assombro que aquela pessoa virou e você vence, ele para por uma rodada. Se é um Rasgado que conhecia a pessoa e você vence, ele perde a ação seguinte. Cada nome funciona uma vez por noite.'],
+  ['Queimar o morto', 'O corpo que não é queimado em até 24 horas vira uma fenda onde está. Dentro de um círculo, a fenda só engole o corpo; fora dele, saem Assombros. Quem conhecia o morto apaga o nome dele da ficha e só volta a escrever quando alguém disser esse nome de novo.'],
+  ['Marca de sangue', 'Quem recebe uma Marca feita com sangue de Assombro fica Ferido até a aurora seguinte. Com sete Marcas, a pessoa é Rasgada. Da oitava em diante, cada Marca pede Firmeza contra 20, e quem falha morre ali e vira fenda.'],
+  ['Convencer, negociar e investigar', 'A pessoa começa fechada, ouvindo ou disposta. Cada tentativa é uma rolagem contra 12 (Lábia para convencer e negociar; Percepção ou Saberes para investigar). Passou, ela anda um passo; falhou, fecha um passo. Três tentativas por conversa. Em disposta, ela ajuda, fecha o acordo ou conta o que sabe.'],
+  ['Munição', 'Depois da luta voltam todas as flechas que erraram e metade das que acertaram. No fim do dia, Sobrevivência ou Ofícios contra 12 rende 2 flechas marcadas (4 com 20 no dado). Três flechas custam um despojo; a aljava leva até 12.'],
+  ['Rasgados de dia', 'De dia os Rasgados ficam mais fracos e evitam lutar, mas atacam se provocados: alguém mexendo nas coisas deles, um ataque, uma ameaça a quem eles guardam.'],
+];

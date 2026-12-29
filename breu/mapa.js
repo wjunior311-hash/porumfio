@@ -1,10 +1,10 @@
 // Mapa compartilhado da mesa: cena, peças, escuro, círculos e movimento limitado por rodada.
 // Posições são guardadas de 0 a 1 (fração da largura e da altura da imagem).
-import * as M from './mestre-dados.js?v=2';
-import * as C from './combate.js?v=3';
-import { ASS_TEXTO, JOGADAS, JOGADA_BASE, FAMILIA, RASGADOS } from './ass-texto.js?v=5';
-import * as R from './regras.js?v=12';
-import * as RS from './riscar.js?v=3';
+import * as M from './mestre-dados.js?v=3';
+import * as C from './combate.js?v=4';
+import { ASS_TEXTO, JOGADAS, JOGADA_BASE, FAMILIA, RASGADOS } from './ass-texto.js?v=6';
+import * as R from './regras.js?v=13';
+import * as RS from './riscar.js?v=4';
 import { criarCenaViva, CENAS_VIVAS, ASPECTO_VIVO, horaDaNoite } from './cenas-vivas.js?v=23';
 
 const HORAS = [['', 'Seguir a noite'], [0.06, 'Tarde'], [0.2, 'Entardecer'], [0.34, 'Crepúsculo'], [0.52, 'Breu'], [0.7, 'Hora Morta'], [0.86, 'Antes da aurora'], [0.95, 'Aurora']];
@@ -236,7 +236,7 @@ export function criarMapa(ctx) {
   }
   // como narrar o Assombro: antes de aparecer, quando aparece, como luta, como morre
   function narraHtml(oculto, b) {
-    const T = ASS_TEXTO[b.id] || {};
+    const T = ASS_TEXTO[b.id] || b.texto || {};
     const leia = (rot, txt) => txt ? `<span class="lbl">${rot}</span><p class="mp-leia">${esc(txt)}</p>` : '';
     if (oculto) return `<div class="mp-narra">${leia('Ele ainda não apareceu. Leia o que se ouve:', T.chega || 'Um som lá fora, no escuro. Alguma coisa se mexe e para. Ninguém vê o que é.')}${leia('Quando ele aparecer, aperte Mostrar e leia:', T.aparece || T.desc)}</div>`;
     return `<details class="mp-narra"><summary>Como narrar ${esc(b.nome)}</summary>
@@ -247,7 +247,7 @@ export function criarMapa(ctx) {
   }
   // o que o bicho pode fazer: você anuncia a intenção no começo da rodada, e ele age depois dos jogadores
   function jogadasHtml(b) {
-    const js = JOGADAS[b.id] || [...JOGADA_BASE, FAMILIA[String(b.id).split('-')[0]]].filter(Boolean);
+    const js = JOGADAS[b.id] || [...JOGADA_BASE, FAMILIA[String(b.id).split('-')[0]], ...(b.tracos || []).map((x) => ({ n: x.n + ' (traço)', quando: 'Traço deste Assombro', diga: '', faz: x.d }))].filter(Boolean);
     return `<div class="mp-jogadas"><span class="lbl">O que ele pode fazer nesta rodada</span>
       <p class="mp-jn">No começo da rodada, escolha uma e leia a intenção. Os jogadores reagem, e ele age depois.</p>
       ${listaJog(js)}</div>`;
@@ -817,7 +817,7 @@ export function criarMapa(ctx) {
     const sel = MP.tokens.find((x) => x.id === MP.sel);
     // sem peça escolhida, entra na borda do mapa, fora da vila
     const ang = Math.random() * Math.PI * 2, x = sel ? Math.min(0.97, sel.x + 0.05) : 0.5 + Math.cos(ang) * 0.44, y = sel ? sel.y : 0.5 + Math.sin(ang) * 0.42;
-    const { data: novo, error } = await sb.from('breu_tokens').insert({ cena_id: c.id, kind: 'assombro', nome: b.nome + (n ? ' ' + (n + 1) : ''), img: `img/ass/${b.id}.webp`, x, y, ax: x, ay: y, passos: 6, visivel: false, data: { best: b.id, sangue: b.sangue, max: b.sangue } }).select().single();
+    const { data: novo, error } = await sb.from('breu_tokens').insert({ cena_id: c.id, kind: 'assombro', nome: b.nome + (n ? ' ' + (n + 1) : ''), img: b.img || `img/ass/${b.id}.webp`, x, y, ax: x, ay: y, passos: 6, visivel: false, data: { best: b.id, sangue: b.sangue, max: b.sangue } }).select().single();
     if (error) toast('Não consegui pôr o Assombro.'); else { await loadTokens(); MP.sel = novo?.id || MP.sel; draw(); paintSide(); toast(b.nome + ' está no mapa, escondido. Arraste e revele quando aparecer.'); }
   }
   async function revelarAssombro(id) {

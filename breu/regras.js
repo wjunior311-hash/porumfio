@@ -1,5 +1,5 @@
 // Regras de criação de personagem do Breu (capítulo 4 do Livro Básico).
-import * as C from './conteudo.js?v=3';
+import * as C from './conteudo.js?v=4';
 
 export const ATRIBUTOS = [
   { k: 'vigor', n: 'Vigor', d: 'Força, resistência, aguentar o tranco.' },
