@@ -18,7 +18,13 @@ import { criarSom } from './som.js?v=3';
 // Mesmo projeto e mesmas contas do Por Um Fio; as tabelas do Breu são separadas (breu_*).
 const SUPABASE_URL = 'https://pziqkepgluxvdikllfwq.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_J0n__8-3G6Tf6rnz4Xu_7A_uLIbfKbJ';
-const sb = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+// Cada campanha vê só os próprios dados: o banco filtra pelo cabeçalho x-campanha.
+// O link de sempre abre a Lua Nova; ?c=vila abre o arquivo de O Riscador da Vila.
+const CAMP = new URLSearchParams(location.search).get('c') === 'vila' ? 'vila' : 'lua-nova';
+const CAMP_NOME = CAMP === 'vila' ? 'O Riscador da Vila · arquivo' : 'Lua Nova';
+const sb = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true }, global: { headers: { 'x-campanha': CAMP } } });
+// o tempo real recebe as mudanças de todas as campanhas: ignora as que não são desta
+const daqui = (h) => (p) => { if (p.new?.campanha && p.new.campanha !== CAMP) return; h(p); };
 
 const S = { session: null, me: null, chars: [], members: [], invites: [], notes: {}, rolls: [], noite: null, mesa: {}, pedido: null, guia: null, video: null, ready: false };
 const ui = { invite: null, inviteErr: '', loginErr: '', busy: false, saved: '' };
@@ -108,7 +114,7 @@ let channel = null;
 function subscribe() {
   if (channel) sb.removeChannel(channel);
   channel = sb.channel('breu')
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'breu_characters' }, (p) => {
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'breu_characters' }, daqui((p) => {
       if (p.eventType === 'DELETE') S.chars = S.chars.filter((c) => c.id !== p.old.id);
       else {
         p.new.data = R.norm(p.new.data || {});
@@ -118,10 +124,10 @@ function subscribe() {
       }
       if (tvR()) { TV.pintar(); return; }
       if (!['criar', 'evoluir'].includes(route().name) || (route().name === 'evoluir' && !ui.evo?.tipo)) rerender();
-    })
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'breu_cenas' }, (p) => MAPA.onCena(p))
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'breu_tokens' }, (p) => MAPA.onToken(p))
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'breu_state' }, (p) => {
+    }))
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'breu_cenas' }, daqui((p) => MAPA.onCena(p)))
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'breu_tokens' }, daqui((p) => MAPA.onToken(p)))
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'breu_state' }, daqui((p) => {
       if (p.new?.key === 'cena') { MAPA.onAtiva(p.new.value); return; }
       if (p.new?.key === 'mesa') { S.mesa = p.new.value || {}; if (tvR()) { TV.pintar(); return; } if (proj()) { PRES?.pintar(); MAPA.redraw(); return; } if (naMesa() && MESA) { if (isGM()) MESA.repintar(); else MESA.pintarDock(); MAPA.redraw(); } return; }
       if (p.new?.key === 'pedido') { MESA.onPedido(p.new.value); return; }
@@ -138,13 +144,13 @@ function subscribe() {
       if (noiteSalvando) return;
       S.noite = p.new.value; if (['', 'noite'].includes(route().name)) rerender();
       else if (route().name === 'ficha') { const c = charById(route().arg), im = document.querySelector('.sheet-head .pic img'); if (c && im) im.src = picChar(c); } else if (proj()) { MAPA.redraw(); PRES?.pintar(); } else if (tvR()) TV.pintar(); else if (naMesa()) { MAPA.redraw(); MESA.onNoite(); }
-    })
-    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'breu_rolls' }, (p) => {
+    }))
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'breu_rolls' }, daqui((p) => {
       if (S.rolls.some((r) => r.id === p.new.id)) return;
       S.rolls.unshift(p.new); S.rolls = S.rolls.slice(0, 40);
       if (route().name === '') rerender();
       MESA.onRoll(p.new);
-    })
+    }))
     .subscribe();
 }
 
@@ -202,8 +208,8 @@ function render() {
 }
 
 function top(extra = '') {
-  return `<header class="top"><a href="#/" aria-label="Início"><img src="img/logo-horizontal.webp" alt="Breu"></a>
-    <div class="acts">${extra}<a class="btn sm ghost" href="#/mapa">${isGM() ? 'Mesa' : 'Mapa'}</a>${isGM() ? '<a class="btn sm ghost" href="#/noite">Montar noite</a>' : ''}${isAdmin() ? '<a class="btn sm ghost" href="#/admin">Convites</a>' : ''}<button class="btn sm ghost" data-act="logout">Sair</button></div></header>`;
+  return `<header class="top"><a href="#/" aria-label="Início" class="marca"><img src="img/logo-horizontal.webp" alt="Breu"><span class="camp">${CAMP_NOME}</span></a>
+    <div class="acts">${extra}${isGM() ? `<a class="btn sm ghost" href="${CAMP === 'vila' ? './' : '?c=vila'}#/">${CAMP === 'vila' ? 'Voltar à Lua Nova' : 'Arquivo da vila'}</a>` : ''}<a class="btn sm ghost" href="#/mapa">${isGM() ? 'Mesa' : 'Mapa'}</a>${isGM() ? '<a class="btn sm ghost" href="#/noite">Montar noite</a>' : ''}${isAdmin() ? '<a class="btn sm ghost" href="#/admin">Convites</a>' : ''}<button class="btn sm ghost" data-act="logout">Sair</button></div></header>`;
 }
 
 // ---------- entrar ----------

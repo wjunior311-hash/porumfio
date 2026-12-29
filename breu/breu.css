@@ -436,3 +436,6 @@ details.prontos summary { cursor: pointer; font-family: var(--label); letter-spa
 @keyframes bon-fumo { 0% { transform: translateY(0) scale(.6); opacity: 0; } 20% { opacity: .9; } 100% { transform: translateY(-120%) scale(1.6); opacity: 0; } }
 @property --c { syntax: '<color>'; inherits: true; initial-value: rgba(215,211,200,.9); }
 @media (prefers-reduced-motion: reduce) { .mp-tok.mp-bon img, .mp-tok.mp-bon::after { animation: none !important; } }
+.top .marca { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.top .camp { font: 600 11px/1 var(--label); letter-spacing: .1em; text-transform: uppercase; color: var(--claro); opacity: .7; }
+@media (max-width: 440px) { .top .camp { display: none; } }
